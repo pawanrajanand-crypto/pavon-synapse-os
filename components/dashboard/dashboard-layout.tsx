@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { BrandLogo } from "@/components/ui/brand-logo";
+import { ThemeTogglePill } from "@/components/ui/theme-toggle-pill";
 import {
   LayoutDashboard,
   ListOrdered,
@@ -78,7 +79,7 @@ export function DashboardLayout({
                   Denial Control Room
                 </span>
                 <span className="text-[10px] text-[#67E3F9] font-mono">
-                  Control Plane OS 4.2
+                  Control Plane OS 5.0
                 </span>
               </div>
             </Link>
@@ -172,8 +173,8 @@ export function DashboardLayout({
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top OS 4.2 Command Header */}
-        <header className="h-15 bg-[#070B13]/92 backdrop-blur-xl border-b border-[#1E293B] px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30 gap-3">
+        {/* Top OS 5.0 Command Header */}
+        <header className="h-15 bg-white/80 dark:bg-[#070B13]/92 backdrop-blur-2xl backdrop-saturate-180 border-b border-slate-900/[0.08] dark:border-[#1E293B] px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30 gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -186,7 +187,7 @@ export function DashboardLayout({
 
             {/* Breadcrumb */}
             <div className="flex items-center gap-2 text-xs font-mono shrink-0">
-              <span className="text-slate-500 hidden sm:inline">OS 4.2</span>
+              <span className="text-slate-500 hidden sm:inline">OS 5.0</span>
               <span className="text-slate-600 hidden sm:inline">/</span>
               <span className="text-[#F2F6FA] font-bold uppercase tracking-wider">
                 {navItems.find((i) => i.id === activeView)?.label || "Command Deck"}
@@ -214,7 +215,9 @@ export function DashboardLayout({
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            <ThemeTogglePill variant="compact" />
+
             <button
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent("dcr:open-cmdk"))}
