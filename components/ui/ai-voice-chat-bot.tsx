@@ -815,13 +815,13 @@ export function AiVoiceChatBot() {
             className="fixed bottom-2.5 sm:bottom-3 right-2.5 sm:right-3 flex items-center justify-end select-none pointer-events-none max-w-[calc(100vw-20px)]"
             style={{ zIndex: 2147483646 }}
           >
-            {/* Ambient Slow-Drifting Cyan & Emerald Refraction Glow Behind Floating PavON Bridge */}
+            {/* Ambient Slow-Drifting Electric Neon Pink & Magenta Beacon Glow Behind PavON Bridge */}
             <div
               aria-hidden="true"
-              className="animate-liquid-orb pointer-events-none absolute -inset-4 rounded-full blur-2xl"
+              className="animate-liquid-orb pointer-events-none absolute -inset-5 rounded-full blur-2xl"
               style={{
                 background:
-                  "radial-gradient(circle at 70% 50%, rgba(34,211,238,0.34) 0%, rgba(16,185,129,0.24) 55%, transparent 78%)",
+                  "radial-gradient(circle at 72% 50%, rgba(255,42,133,0.56) 0%, rgba(236,72,153,0.34) 48%, rgba(217,70,239,0.22) 72%, transparent 88%)",
               }}
             />
 
@@ -837,18 +837,18 @@ export function AiVoiceChatBot() {
                 if (e.pointerType !== "touch") scheduleCloseBar();
               }}
               onFocus={openHoverBar}
-              className="liquid-glass-elevated pointer-events-auto relative flex items-center h-[58px] sm:h-[62px] rounded-full overflow-hidden hover:border-cyan-300/65 shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.35),0_18px_46px_rgba(0,0,0,0.82),0_0_32px_rgba(34,211,238,0.28)] transition-[border-color,box-shadow] duration-300"
+              className="liquid-glass-elevated pointer-events-auto relative flex items-center h-[60px] sm:h-[64px] rounded-full overflow-hidden border-[#FF4FA3]/65 hover:border-[#FF2A85] shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.42),0_14px_38px_rgba(255,42,133,0.35),0_0_30px_rgba(236,72,153,0.40)] transition-[border-color,box-shadow] duration-300"
               role="region"
               aria-label="PavON AI Quick Dock"
             >
               {/* Glossy Top Specular Glass Rim */}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-3 top-0.5 h-1/2 rounded-t-full bg-gradient-to-b from-white/22 via-white/[0.04] to-transparent"
+                className="pointer-events-none absolute inset-x-3 top-0.5 h-1/2 rounded-t-full bg-gradient-to-b from-white/28 via-pink-300/[0.08] to-transparent"
               />
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-4 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/85 to-transparent"
+                className="pointer-events-none absolute inset-x-4 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#FF99CC] to-transparent"
               />
               <motion.span
                 aria-hidden="true"
@@ -857,10 +857,10 @@ export function AiVoiceChatBot() {
                 transition={{
                   duration: 1.5,
                   repeat: Infinity,
-                  repeatDelay: 3.0,
+                  repeatDelay: 2.8,
                   ease: "easeInOut",
                 }}
-                className="pointer-events-none absolute inset-y-0 w-16 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent"
+                className="pointer-events-none absolute inset-y-0 w-16 -skew-x-12 bg-gradient-to-r from-transparent via-pink-200/35 to-transparent"
               />
 
               {/* Window Action Shortcuts + Command Palette (⌘K) Bridge */}
@@ -877,30 +877,30 @@ export function AiVoiceChatBot() {
                   <button
                     type="button"
                     onClick={() => openConsoleTool("chat")}
-                    className="liquid-glass-pill px-2 sm:px-2.5 py-1.5 rounded-full hover:text-[#34E8B8] text-[11px] font-mono font-semibold text-slate-100 flex items-center gap-1 cursor-pointer"
+                    className="liquid-glass-pill px-2 sm:px-2.5 py-1.5 rounded-full hover:border-[#FF4FA3]/70 hover:text-[#FF2A85] dark:hover:text-[#FF6BB5] text-[11px] font-mono font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-1 cursor-pointer"
                     title="Causal Chat Copilot"
                   >
-                    <MessageSquare className="w-3.5 h-3.5 text-[#34E8B8]" />
+                    <MessageSquare className="w-3.5 h-3.5 text-[#FF2A85] dark:text-[#FF5CA8]" />
                     <span>Chat</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => openConsoleTool("voice")}
-                    className="liquid-glass-pill px-2 sm:px-2.5 py-1.5 rounded-full hover:text-[#35E8FF] text-[11px] font-mono font-semibold text-slate-100 flex items-center gap-1 cursor-pointer"
+                    className="liquid-glass-pill px-2 sm:px-2.5 py-1.5 rounded-full hover:border-[#FF4FA3]/70 hover:text-[#EC4899] dark:hover:text-[#FF7AC6] text-[11px] font-mono font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-1 cursor-pointer"
                     title="3D Voice HUD"
                   >
-                    <Mic className="w-3.5 h-3.5 text-[#35E8FF]" />
+                    <Mic className="w-3.5 h-3.5 text-[#EC4899] dark:text-[#FF7AC6]" />
                     <span>Voice</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => openConsoleTool("categories")}
-                    className="liquid-glass-pill px-2 sm:px-2.5 py-1.5 rounded-full hover:text-[#D8B4FE] text-[11px] font-mono font-semibold text-slate-100 flex items-center gap-1 cursor-pointer"
+                    className="liquid-glass-pill px-2 sm:px-2.5 py-1.5 rounded-full hover:border-[#D946EF]/70 hover:text-[#C026D3] dark:hover:text-[#F0ABFC] text-[11px] font-mono font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-1 cursor-pointer"
                     title="13-Category Denial Matrix"
                   >
-                    <Layers className="w-3.5 h-3.5 text-[#A78BFA]" />
+                    <Layers className="w-3.5 h-3.5 text-[#C026D3] dark:text-[#E879F9]" />
                     <span>Matrix</span>
                   </button>
 
@@ -910,7 +910,7 @@ export function AiVoiceChatBot() {
                       setIsBarExpanded(false);
                       window.dispatchEvent(new CustomEvent("dcr:open-cmdk"));
                     }}
-                    className="liquid-glass-pill px-2 py-1.5 rounded-full text-[11px] font-mono font-bold text-cyan-300 flex items-center gap-1 cursor-pointer"
+                    className="liquid-glass-pill px-2 py-1.5 rounded-full hover:border-[#FF4FA3]/70 text-[11px] font-mono font-bold text-[#D81B72] dark:text-[#FF6BB5] flex items-center gap-1 cursor-pointer"
                     title="Open PavON AI Bridge Command Palette (⌘K)"
                   >
                     <span>⌘K</span>
@@ -921,7 +921,7 @@ export function AiVoiceChatBot() {
                     onClick={() =>
                       openConsoleTool("chat", "Aetna CO-252 attachment denials on CPT 29881")
                     }
-                    className="px-2 sm:px-2.5 py-1.5 rounded-full bg-gradient-to-r from-[#34E8B8]/20 to-[#35E8FF]/20 hover:from-[#34E8B8] hover:to-[#35E8FF] border border-[#34E8B8]/50 text-[11px] font-mono font-bold text-[#34E8B8] hover:text-[#050B14] flex items-center gap-1 transition-all cursor-pointer"
+                    className="keep-light-ink px-2.5 sm:px-3 py-1.5 rounded-full bg-gradient-to-r from-[#FF2A85] via-[#EC4899] to-[#D946EF] hover:brightness-110 border border-[#FF99CC]/60 text-[11px] font-mono font-bold text-white flex items-center gap-1 shadow-[0_0_18px_rgba(255,42,133,0.48)] transition-all cursor-pointer"
                     title="Run Instant CO-252 Diagnosis"
                   >
                     <Sparkles className="w-3 h-3" />
@@ -931,10 +931,10 @@ export function AiVoiceChatBot() {
                 </div>
               </motion.div>
 
-              {/* Pinned Right Radiant Machine-Bridge Circle Orb */}
+              {/* Pinned Right Radiant Neon Pink Machine-Bridge Circle Orb */}
               <motion.button
                 type="button"
-                whileHover={{ scale: 1.07 }}
+                whileHover={{ scale: 1.08 }}
                 whileTap={{ scale: 0.94 }}
                 onClick={() => {
                   const isTouchOnly =
@@ -946,45 +946,45 @@ export function AiVoiceChatBot() {
                     openConsoleTool("chat");
                   }
                 }}
-                className="relative z-10 w-[56px] h-[56px] sm:w-[60px] sm:h-[60px] rounded-full shrink-0 flex items-center justify-center cursor-pointer bg-gradient-to-tr from-[#0B1C34] via-[#102E4F] to-[#134D5F] border-l border-cyan-300/35 shadow-[0_0_24px_rgba(34,211,238,0.45),inset_0_1px_2px_rgba(255,255,255,0.55)] overflow-hidden"
+                className="relative z-10 w-[58px] h-[58px] sm:w-[62px] sm:h-[62px] rounded-full shrink-0 flex items-center justify-center cursor-pointer bg-gradient-to-tr from-[#3B0622] via-[#A30E5C] to-[#FF2A85] border-l border-[#FF8AD0]/65 shadow-[0_0_32px_rgba(255,42,133,0.75),0_0_16px_rgba(236,72,153,0.55),inset_0_1px_2px_rgba(255,255,255,0.75)] overflow-hidden"
                 title="PavON AI Bridge — Hover for Bot Tools · Click for Copilot"
                 aria-label="Open PavON RCM Bridge"
               >
-                {/* Rotating Radiant Conic Bridge-Aurora Ring */}
+                {/* Rotating Radiant Conic Neon Pink-Magenta Aurora Ring */}
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute -inset-2 animate-spin [animation-duration:4s] opacity-75"
+                  className="pointer-events-none absolute -inset-2 animate-spin [animation-duration:3.2s] opacity-90"
                   style={{
                     background:
-                      "conic-gradient(from 0deg, transparent 0deg 160deg, rgba(52,232,184,0.8) 230deg, rgba(34,211,238,0.95) 295deg, rgba(167,139,250,0.6) 335deg, transparent 360deg)",
+                      "conic-gradient(from 0deg, transparent 0deg 115deg, #FF2A85 185deg, #FF7AC6 245deg, #FFFFFF 285deg, #D946EF 330deg, transparent 360deg)",
                   }}
                 />
-                {/* Dark Translucent Core Mask inside Spinning Bridge Rim */}
+                {/* Deep Neon Magenta Core Mask inside Spinning Bridge Rim */}
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-[2px] rounded-full bg-gradient-to-tr from-[#081326] via-[#0B203D] to-[#0E394A]"
+                  className="pointer-events-none absolute inset-[2.5px] rounded-full bg-gradient-to-tr from-[#260518] via-[#6B0D3F] to-[#D9167A]"
                 />
-                {/* Breathing Neon Halo */}
+                {/* Breathing Neon Pink Halo */}
                 <motion.span
                   aria-hidden="true"
-                  animate={{ scale: [0.85, 1.15, 0.85], opacity: [0.75, 0.2, 0.75] }}
+                  animate={{ scale: [0.84, 1.16, 0.84], opacity: [0.9, 0.25, 0.9] }}
                   transition={{
-                    duration: 2.2,
+                    duration: 2.0,
                     repeat: Infinity,
                     ease: "easeInOut",
                   }}
-                  className="pointer-events-none absolute inset-1.5 rounded-full border border-[#34E8B8]/80 shadow-[0_0_14px_rgba(52,232,184,0.5)]"
+                  className="pointer-events-none absolute inset-1.5 rounded-full border-2 border-[#FF8AD0]/90 shadow-[0_0_18px_rgba(255,42,133,0.85)]"
                 />
                 {/* Glossy Dome Shimmer */}
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-2.5 top-1 h-4 rounded-t-full bg-gradient-to-b from-white/40 to-transparent z-10"
+                  className="pointer-events-none absolute inset-x-2.5 top-1 h-4 rounded-t-full bg-gradient-to-b from-white/55 to-transparent z-10"
                 />
-                {/* Glowing Neural Machine-Bridge Emblem */}
-                <div className="pointer-events-none relative z-20 flex items-center justify-center drop-shadow-[0_0_12px_rgba(52,232,184,0.85)]">
-                  <BrandLogo size={28} />
+                {/* Glowing Neural Machine-Bridge Emblem (Neon Pink Variant) */}
+                <div className="pointer-events-none relative z-20 flex items-center justify-center drop-shadow-[0_0_14px_rgba(255,42,133,0.95)]">
+                  <BrandLogo size={30} variant="reference-neon" />
                 </div>
-                <span className="absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-[#34E8B8] border-2 border-[#081224] shadow-[0_0_10px_#34E8B8] animate-pulse z-30" />
+                <span className="absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-[#FF6BB5] border-2 border-[#260518] shadow-[0_0_12px_#FF2A85] animate-pulse z-30" />
               </motion.button>
             </motion.div>
           </div>
@@ -1005,27 +1005,27 @@ export function AiVoiceChatBot() {
               transition={{ duration: 0.24, ease: "easeOut" }}
               className={`liquid-glass-elevated pointer-events-auto w-full ${
                 isMinimized ? "h-auto" : "h-[min(680px,calc(100dvh-28px))]"
-              } rounded-3xl hover:border-cyan-300/50 shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.35),0_30px_75px_rgba(0,0,0,0.92),0_0_32px_rgba(34,211,238,0.2)] flex flex-col overflow-hidden font-sans select-none transition-[border-color,box-shadow]`}
+              } rounded-3xl border-[#FF4FA3]/45 hover:border-[#FF2A85]/70 shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.35),0_26px_70px_rgba(15,23,42,0.45),0_0_36px_rgba(255,42,133,0.28)] flex flex-col overflow-hidden font-sans select-none transition-[border-color,box-shadow]`}
             >
               {/* Top Telemetry Command Bar */}
               <div className="p-3.5 bg-white/[0.04] border-b border-white/15 flex items-center justify-between gap-2 relative">
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-6 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/60 to-transparent"
+                  className="pointer-events-none absolute inset-x-6 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#FF7AC6]/80 to-transparent"
                 />
                 <div className="flex items-center gap-2.5">
-                  <BrandLogo size={24} />
+                  <BrandLogo size={24} variant="reference-neon" />
                   <div>
                     <div className="flex items-center gap-1.5">
                       <span className="text-xs font-heading font-medium text-white tracking-wide">
-                        Pav<span className="text-[#34E8B8]">ON</span>
+                        Pav<span className="text-[#FF2A85] dark:text-[#FF5CA8] font-bold">ON</span>
                       </span>
-                      <span className="px-1.5 py-0.5 rounded bg-[#34E8B8]/15 text-[#34E8B8] border border-[#34E8B8]/35 text-[9px] font-mono font-bold">
+                      <span className="px-1.5 py-0.5 rounded bg-[#FF2A85]/15 text-[#D81B72] dark:text-[#FF6BB5] border border-[#FF4FA3]/40 text-[9px] font-mono font-bold">
                         ALWAYS ON · BRIDGE
                       </span>
                     </div>
                     <div className="text-[10px] font-mono text-slate-300 flex items-center gap-1.5 mt-0.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#34E8B8]" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#FF2A85] dark:bg-[#FF5CA8] shadow-[0_0_8px_#FF2A85]" />
                       Zero-Retention Enclave · Safe Harbor
                     </div>
                   </div>
@@ -1040,7 +1040,7 @@ export function AiVoiceChatBot() {
                       setIsConsoleOpen(false);
                       setIsBarExpanded(true);
                     }}
-                    className="p-1.5 rounded-lg bg-white/[0.05] border border-white/10 text-slate-300 hover:text-[#34E8B8] hover:border-[#34E8B8]/40 transition-colors cursor-pointer"
+                    className="p-1.5 rounded-lg bg-white/[0.05] border border-white/10 text-slate-300 hover:text-[#FF2A85] dark:hover:text-[#FF6BB5] hover:border-[#FF4FA3]/50 transition-colors cursor-pointer"
                     title="Collapse to Hover Bar"
                     aria-label="Collapse to Hover Bar"
                   >
@@ -1053,7 +1053,7 @@ export function AiVoiceChatBot() {
                       setIsConsoleOpen(false);
                       setIsBarExpanded(false);
                     }}
-                    className="p-1.5 rounded-lg bg-white/[0.05] border border-white/10 text-slate-300 hover:text-white hover:bg-rose-500/85 hover:border-rose-400 transition-all cursor-pointer"
+                    className="p-1.5 rounded-lg bg-white/[0.05] border border-white/10 text-slate-300 hover:text-white hover:bg-[#FF2A85] hover:border-[#FF7AC6] transition-all cursor-pointer"
                     title="Close PavON"
                     aria-label="Close PavON"
                   >
@@ -1062,7 +1062,7 @@ export function AiVoiceChatBot() {
                 </div>
               </div>
 
-            {/* 3-Way Mode Switcher Tabs with Neon Orange Highlighting */}
+            {/* 3-Way Mode Switcher Tabs with Electric Neon Pink Highlighting */}
             <div className="px-3 py-2 bg-[#050A14] border-b border-[#1E293B] flex items-center justify-between gap-2">
               <div className="flex items-center gap-1 p-1 rounded-xl bg-[#091122] border border-[#1E293B] w-full">
                 <button
@@ -1073,7 +1073,7 @@ export function AiVoiceChatBot() {
                   }}
                   className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-mono font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                     activeTab === "chat"
-                      ? "bg-[#F5F5F7] text-black shadow-[0_0_15px_rgba(167,139,250,0.5)] font-extrabold"
+                      ? "keep-light-ink bg-gradient-to-r from-[#FF2A85] to-[#D946EF] text-white shadow-[0_0_16px_rgba(255,42,133,0.48)] font-extrabold"
                       : "text-slate-400 hover:text-white"
                   }`}
                 >
@@ -1086,14 +1086,14 @@ export function AiVoiceChatBot() {
                   onClick={() => setActiveTab("voice")}
                   className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-mono font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                     activeTab === "voice"
-                      ? "bg-[#F5F5F7] text-black shadow-[0_0_15px_rgba(167,139,250,0.5)] font-extrabold"
+                      ? "keep-light-ink bg-gradient-to-r from-[#FF2A85] to-[#D946EF] text-white shadow-[0_0_16px_rgba(255,42,133,0.48)] font-extrabold"
                       : "text-slate-400 hover:text-white"
                   }`}
                 >
                   <Mic className="w-3.5 h-3.5" />
                   <span>3D Voice HUD</span>
                   {isSpeaking && (
-                    <span className="w-2 h-2 rounded-full bg-[#A78BFA] animate-ping" />
+                    <span className="w-2 h-2 rounded-full bg-white animate-ping" />
                   )}
                 </button>
 
@@ -1105,7 +1105,7 @@ export function AiVoiceChatBot() {
                   }}
                   className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-mono font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                     activeTab === "categories"
-                      ? "bg-[#F5F5F7] text-black shadow-[0_0_15px_rgba(167,139,250,0.5)] font-extrabold"
+                      ? "keep-light-ink bg-gradient-to-r from-[#FF2A85] to-[#D946EF] text-white shadow-[0_0_16px_rgba(255,42,133,0.48)] font-extrabold"
                       : "text-slate-400 hover:text-white"
                   }`}
                 >
@@ -1418,13 +1418,13 @@ export function AiVoiceChatBot() {
                         value={inputQuery}
                         onChange={(e) => setInputQuery(e.target.value)}
                         placeholder="Ping PavON — CARC/RARC, NSA IDR, 837P, or paste ISA*..."
-                        className="flex-1 bg-[#040810] border border-white/15 focus:border-[#34E8B8]/70 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none transition-all font-sans"
+                        className="flex-1 bg-[#040810] border border-white/15 focus:border-[#FF4FA3]/75 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none transition-all font-sans"
                       />
 
                       <button
                         type="submit"
                         disabled={!inputQuery.trim()}
-                        className="p-2.5 rounded-xl bg-gradient-to-r from-[#34E8B8] to-[#35E8FF] hover:brightness-110 disabled:opacity-40 text-[#050B14] font-bold transition-all shadow-[0_0_16px_rgba(52,232,184,0.35)] cursor-pointer disabled:cursor-not-allowed"
+                        className="keep-light-ink p-2.5 rounded-xl bg-gradient-to-r from-[#FF2A85] to-[#D946EF] hover:brightness-110 disabled:opacity-40 text-white font-bold transition-all shadow-[0_0_18px_rgba(255,42,133,0.45)] cursor-pointer disabled:cursor-not-allowed"
                         title="Send Message"
                       >
                         <Send className="w-4 h-4" />
