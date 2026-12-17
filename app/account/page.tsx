@@ -79,7 +79,7 @@ function AccountContent() {
   const currentPlanLabel = planLabels[profile?.plan_tier || "free"] || "Free Sandbox Tier";
 
   return (
-    <main className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 pb-24 space-y-8">
+    <main className="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 pb-28 space-y-8">
       {/* Stripe Checkout Return Banner */}
       {checkoutState === "success" && (
         <div className="p-5 rounded-2xl bg-[#34E8B8]/12 border border-[#34E8B8]/40 flex flex-wrap items-center justify-between gap-4">
@@ -119,10 +119,10 @@ function AccountContent() {
                 <Sparkles className="w-3.5 h-3.5" />
                 PavON™ Cloud Workspace
               </div>
-              <h1 className="text-2xl sm:text-3xl font-heading font-semibold text-[#F2F6FA]">
+              <h1 className="page-title text-2xl sm:text-[1.85rem] font-display font-bold text-[#F2F6FA] tracking-[-0.02em]">
                 {user ? profile?.full_name || user.email : "Guest Sandbox Workspace"}
               </h1>
-              <p className="text-xs font-mono text-slate-400 mt-1">
+              <p className="text-[13px] sm:text-sm font-mono text-slate-400 mt-1.5">
                 {user
                   ? `${user.email}${profile?.organization ? ` · ${profile.organization}` : ""}`
                   : "Sign in to sync Safe Harbor 835 audits & subscriptions across devices."}

@@ -9,7 +9,7 @@ export default function RoiPage() {
     <SaasSubpageShell
       moduleName="Revenue Yield & ROI Modeler"
       moduleTag="FINANCIAL ENGINE"
-      maxWidthClass="max-w-[1720px]"
+      maxWidthClass="max-w-[1360px]"
     >
       <RoiCalculatorSection headingAs="h1" />
     </SaasSubpageShell>

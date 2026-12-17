@@ -9,7 +9,7 @@ import { Linkedin, Github } from "@/components/ui/social-icons";
 export function FooterSection() {
   return (
     <footer className="bg-[#040810] border-t border-[#1E293B] text-slate-400 text-xs">
-      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12 pb-28 sm:pb-32">
+      <div className="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-14 pb-28 sm:pb-32">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
           {/* Brand Column */}
           <div className="lg:col-span-2 space-y-4">

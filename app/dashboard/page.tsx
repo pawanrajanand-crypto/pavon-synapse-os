@@ -28,10 +28,10 @@ export default function DashboardPage() {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h1 className="page-title text-xl sm:text-2xl font-heading font-medium text-[#F3FAFF] tracking-tight">
+              <h1 className="page-title text-2xl sm:text-[1.75rem] font-display font-bold text-[#F3FAFF] tracking-[-0.02em]">
                 Prioritized <strong className="keyword-cyan">Denial</strong> Work Queue &amp; <strong className="keyword-teal">Revenue Recovery</strong>
               </h1>
-              <p className="text-xs font-body text-[#A7B4C7] mt-1">
+              <p className="text-[13.5px] sm:text-sm font-body text-[#A7B4C7] mt-1.5 leading-[1.6] max-w-[68ch]">
                 30 active claim adjustments ranked by expected cash yield: (Recoverable $ × Overturn P(win)) ÷ Staff Minutes.
               </p>
             </div>
@@ -64,10 +64,10 @@ export default function DashboardPage() {
       {activeView === "era-audit" && (
         <div className="space-y-5">
           <div>
-            <h1 className="page-title text-xl sm:text-2xl font-heading font-medium text-[#F2F6FA] tracking-tight">
+            <h1 className="page-title text-2xl sm:text-[1.75rem] font-display font-bold text-[#F2F6FA] tracking-[-0.02em]">
               Multi-Claim <strong className="keyword-teal">X12 835 ERA</strong> Audit &amp; Executive Export
             </h1>
-            <p className="text-xs font-body text-slate-400 mt-1">
+            <p className="text-[13.5px] sm:text-sm font-body text-slate-400 mt-1.5 leading-[1.6] max-w-[68ch]">
               Upload or edit synthetic ANSI X12 835 remittances to detect PLB offsets, rank claims by cash yield, and download CSV worklists or print-ready PDF audit briefs.
             </p>
           </div>
@@ -78,10 +78,10 @@ export default function DashboardPage() {
       {activeView === "kpi" && (
         <div className="space-y-6">
           <div>
-            <h1 className="page-title text-xl sm:text-2xl font-heading font-medium text-[#F3FAFF] tracking-tight">
+            <h1 className="page-title text-2xl sm:text-[1.75rem] font-display font-bold text-[#F3FAFF] tracking-[-0.02em]">
               Executive <strong className="keyword-cyan">Denial Intelligence</strong> &amp; RCM Dashboard
             </h1>
-            <p className="text-xs font-body text-[#A7B4C7] mt-1">
+            <p className="text-[13.5px] sm:text-sm font-body text-[#A7B4C7] mt-1.5 leading-[1.6] max-w-[68ch]">
               Real-time monitoring of initial denial velocity, recoverable cash yield, and first-pass acceptance across health plan contracts.
             </p>
           </div>
@@ -167,10 +167,10 @@ export default function DashboardPage() {
       {activeView === "roi" && (
         <div className="space-y-4">
           <div>
-            <h1 className="page-title text-xl sm:text-2xl font-heading font-medium text-[#F3FAFF] tracking-tight">
+            <h1 className="page-title text-2xl sm:text-[1.75rem] font-display font-bold text-[#F3FAFF] tracking-[-0.02em]">
               Financial Impact &amp; <strong className="keyword-teal">Recoverable Revenue</strong> Modeling
             </h1>
-            <p className="text-xs font-body text-[#A7B4C7] mt-1">
+            <p className="text-[13.5px] sm:text-sm font-body text-[#A7B4C7] mt-1.5 leading-[1.6] max-w-[68ch]">
               Model annual recovered revenue and labor capacity gains based on hospital NPR and initial denial rates.
             </p>
           </div>
@@ -181,10 +181,10 @@ export default function DashboardPage() {
       {activeView === "glossary" && (
         <div className="space-y-6">
           <div>
-            <h1 className="page-title text-xl sm:text-2xl font-heading font-medium text-[#F3FAFF] tracking-tight text-glow-cyan">
+            <h1 className="page-title text-2xl sm:text-[1.75rem] font-display font-bold text-[#F3FAFF] tracking-[-0.02em] text-glow-cyan">
               Official CARC / RARC Code Glossary
             </h1>
-            <p className="text-xs font-body text-[#A7B4C7] mt-1">
+            <p className="text-[13.5px] sm:text-sm font-body text-[#A7B4C7] mt-1.5 leading-[1.6] max-w-[68ch]">
               Quick dictionary mapping Claim Adjustment Reason Codes to root causes and appeal win rates.
             </p>
           </div>
@@ -215,10 +215,10 @@ export default function DashboardPage() {
       {activeView === "security" && (
         <div className="space-y-4">
           <div>
-            <h1 className="page-title text-xl sm:text-2xl font-heading font-medium text-[#F3FAFF] tracking-tight text-glow-cyan">
-              Enterprise Security & HIPAA Controls
+            <h1 className="page-title text-2xl sm:text-[1.75rem] font-display font-bold text-[#F3FAFF] tracking-[-0.02em] text-glow-cyan">
+              Enterprise Security &amp; HIPAA Controls
             </h1>
-            <p className="text-xs font-body text-[#A7B4C7] mt-1">
+            <p className="text-[13.5px] sm:text-sm font-body text-[#A7B4C7] mt-1.5 leading-[1.6] max-w-[68ch]">
               Cryptographic safeguards, role-based access, and zero PHI retention guarantees.
             </p>
           </div>

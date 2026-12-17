@@ -76,7 +76,7 @@ export function MotionHeader({
       >
         <HeadingTag
           className={cn(
-            "text-2xl sm:text-4xl lg:text-[2.75rem] font-heading font-bold tracking-[-0.03em] heading-liquid-silver leading-[1.15] text-balance",
+            "text-[1.85rem] sm:text-4xl lg:text-[2.65rem] font-display font-bold tracking-[-0.024em] heading-liquid-silver leading-[1.14] text-balance",
             titleClassName
           )}
         >
@@ -84,7 +84,7 @@ export function MotionHeader({
         </HeadingTag>
       </motion.div>
 
-      {/* Subtitle / Description (Optimal 64ch editorial reading measure) */}
+      {/* Subtitle / Description (Optimal 60ch editorial reading measure) */}
       {description && (
         <motion.p
           initial={{ opacity: 0.92, y: 10 }}
@@ -92,8 +92,8 @@ export function MotionHeader({
           viewport={{ once: true, amount: "some" }}
           transition={{ duration: 0.45, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
           className={cn(
-            "mt-4 text-sm sm:text-base md:text-[1.0625rem] text-slate-300 font-body font-normal leading-[1.68] text-pretty",
-            isCenter ? "max-w-[64ch] mx-auto" : "max-w-[64ch]"
+            "mt-3.5 sm:mt-4 text-[15px] sm:text-base lg:text-[17px] text-slate-300 font-body font-normal leading-[1.68] text-pretty",
+            isCenter ? "max-w-[60ch] mx-auto" : "max-w-[60ch]"
           )}
         >
           {description}

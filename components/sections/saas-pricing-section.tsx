@@ -64,22 +64,22 @@ export function SaasPricingSection() {
   return (
     <section
       id="pricing"
-      className="py-16 sm:py-22 bg-[#060A13] border-b border-white/[0.08] relative overflow-hidden"
+      className="py-16 sm:py-20 lg:py-24 bg-[#060A13] border-b border-white/[0.08] relative overflow-hidden"
     >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[880px] h-[300px] bg-[radial-gradient(ellipse_at_top,rgba(52,232,184,0.1),transparent_70%)]"
       />
 
-      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Header + Animated Billing Cycle Switch */}
         <SaasReveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full liquid-glass-pill border border-[#34E8B8]/30 text-[#34E8B8] text-[11px] font-mono font-semibold uppercase tracking-widest mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full liquid-glass-pill border border-[#34E8B8]/30 text-[#34E8B8] text-[11px] font-mono font-semibold uppercase tracking-widest mb-3.5">
               <CreditCard className="w-3.5 h-3.5" />
               Real-Time SaaS Checkout · Stripe Powered
             </div>
-            <h2 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-heading font-medium text-[#F2F6FA] tracking-[-0.012em] leading-[1.16] text-balance">
+            <h2 className="text-[1.85rem] sm:text-4xl lg:text-[2.65rem] font-display font-bold text-[#F2F6FA] tracking-[-0.022em] leading-[1.15] text-balance">
               Start Self-Serve at $79/mo.{" "}
               <span className="text-clinical-gradient">Zero Percent-of-Collections Tax.</span>
             </h2>

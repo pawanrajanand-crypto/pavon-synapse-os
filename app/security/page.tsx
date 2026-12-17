@@ -9,7 +9,7 @@ export default function SecurityPage() {
     <SaasSubpageShell
       moduleName="Trust & Zero-Retention Enclave"
       moduleTag="SAFE HARBOR SPEC"
-      maxWidthClass="max-w-[1720px]"
+      maxWidthClass="max-w-[1360px]"
     >
       <SecurityComplianceSection headingAs="h1" />
     </SaasSubpageShell>

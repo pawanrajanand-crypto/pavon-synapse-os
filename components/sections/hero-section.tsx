@@ -123,14 +123,14 @@ export function HeroSection() {
           initial={{ opacity: 0.25, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
-          className="text-center max-w-4xl mx-auto mb-7"
+          className="text-center max-w-4xl mx-auto mb-8"
         >
-          <h1 className="text-3xl sm:text-5xl lg:text-[4.25rem] font-extrabold font-display tracking-[-0.035em] leading-[1.06] text-balance max-w-4xl mx-auto">
+          <h1 className="hero-title text-[2.15rem] sm:text-5xl lg:text-[4.15rem] font-extrabold font-display tracking-[-0.032em] leading-[1.07] text-balance max-w-4xl mx-auto">
             <span className="heading-liquid-silver">Prevent Claim Denials</span>{" "}
             <span className="text-clinical-gradient">Before Adjudication.</span>
           </h1>
 
-          <p className="mt-4 sm:mt-5 text-sm sm:text-base lg:text-[17.5px] text-slate-600 dark:text-[#CBD5E1] font-sans leading-[1.65] text-pretty max-w-[58ch] mx-auto">
+          <p className="mt-5 text-[15px] sm:text-base lg:text-[17.5px] text-slate-600 dark:text-[#CBD5E1] font-sans leading-[1.68] text-pretty max-w-[58ch] mx-auto">
             <strong className="text-slate-900 dark:text-[#F5F5F7]">PavON Denial Control Room OS</strong> is the autonomous pre-flight firewall and counter-adjudication control plane for medical billing companies, clinics, and health systems — neutralizing payer bots in{" "}
             <span className="font-mono text-sky-700 dark:text-[#67E3F9] font-semibold">140ms</span> without EHR rip-and-replace.
           </p>

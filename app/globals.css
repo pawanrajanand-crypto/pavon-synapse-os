@@ -95,25 +95,32 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Plus Jakarta Sans 600–800: Display headings with tight -0.03em optical tracking */
+  /* Plus Jakarta Sans: Optical display scale calibrated per heading level */
   h1,
   h1.hero-title,
   .hero-headline,
   .title-hero {
     font-family: var(--font-heading);
     font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 1.08;
+    letter-spacing: -0.032em;
+    line-height: 1.07;
     text-wrap: balance;
   }
 
-  h1.page-title,
+  h1.page-title {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.18;
+    text-wrap: balance;
+  }
+
   h2,
   .section-heading {
     font-family: var(--font-heading);
     font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1.18;
+    letter-spacing: -0.022em;
+    line-height: 1.16;
     text-wrap: balance;
   }
 
@@ -126,8 +133,8 @@
   .brand-name {
     font-family: var(--font-heading);
     font-weight: 600;
-    letter-spacing: -0.02em;
-    line-height: 1.24;
+    letter-spacing: -0.014em;
+    line-height: 1.28;
     text-wrap: balance;
   }
 
@@ -137,7 +144,7 @@
     font-weight: 600;
   }
 
-  /* MuseoModerno keyword highlights inside headings only */
+  /* Inline keyword highlights inside headings only */
   h1 strong,
   h2 strong,
   h3 strong,
@@ -162,13 +169,13 @@
   .operational-content {
     font-family: var(--font-body);
     font-weight: 400;
-    letter-spacing: -0.006em;
+    letter-spacing: -0.004em;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
   p,
   li {
-    line-height: 1.65;
+    line-height: 1.66;
     text-wrap: pretty;
   }
 
@@ -179,10 +186,10 @@
   .badge-label {
     font-family: var(--font-body);
     font-weight: 500;
-    letter-spacing: -0.005em;
+    letter-spacing: -0.004em;
   }
 
-  /* JetBrains Mono 400–700: CARC/RARC codes, telemetry, latency & tabular numerals */
+  /* JetBrains Mono 400–700: Natural glyph tracking for CARC/RARC codes & EDI telemetry */
   code,
   pre,
   .carc-code,
@@ -193,7 +200,7 @@
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum";
-    letter-spacing: -0.01em;
+    letter-spacing: 0em;
   }
 }
 

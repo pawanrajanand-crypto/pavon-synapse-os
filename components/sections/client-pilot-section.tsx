@@ -139,23 +139,23 @@ export function ClientPilotSection() {
   return (
     <section
       id="pilot"
-      className="py-16 sm:py-22 bg-[#060A13] border-b border-[#1E293B] relative overflow-hidden"
+      className="py-16 sm:py-20 lg:py-24 bg-[#060A13] border-b border-[#1E293B] relative overflow-hidden"
     >
-      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-10">
+      <div className="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-10">
         {/* Section Header */}
-        <SaasReveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+        <SaasReveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#34E8B8]/12 border border-[#34E8B8]/30 text-[#34E8B8] text-[11px] font-mono font-semibold uppercase tracking-widest mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#34E8B8]/12 border border-[#34E8B8]/30 text-[#34E8B8] text-[11px] font-mono font-semibold uppercase tracking-widest mb-3.5">
               <Rocket className="w-3.5 h-3.5" />
               30-Day Non-Invasive Rollout · Zero IT Backlog
             </div>
-            <h2 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-heading font-medium text-[#F2F6FA] tracking-[-0.012em] leading-[1.16] text-balance">
+            <h2 className="text-[1.85rem] sm:text-4xl lg:text-[2.65rem] font-display font-bold text-[#F2F6FA] tracking-[-0.022em] leading-[1.15] text-balance">
               Live in 30 Days — Not 18 Months.{" "}
               <span className="text-clinical-gradient">Configure Your 14-Day Pilot.</span>
             </h2>
           </div>
 
-          <p className="text-sm text-slate-400 font-body leading-[1.68] max-w-[48ch] text-pretty">
+          <p className="text-[15px] sm:text-base text-slate-400 font-body leading-[1.68] max-w-[46ch] text-pretty">
             Skip multi-quarter EHR overhauls. Start read-only on historical 835/837 files, validate recoverable cash in shadow mode, and activate closed-loop prevention in four weeks.
           </p>
         </SaasReveal>

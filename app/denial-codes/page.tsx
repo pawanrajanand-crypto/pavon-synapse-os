@@ -155,10 +155,10 @@ export default function DenialCodesPage() {
     <SaasSubpageShell
       moduleName="79 CARC & 30 RARC Intelligence Engine"
       moduleTag="ANSI X12 5010"
-      maxWidthClass="max-w-[1720px]"
+      maxWidthClass="max-w-[1360px]"
     >
-      <main className="flex-1 py-8 md:py-10 pb-32">
-        <div className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8">
+      <main className="flex-1 py-10 sm:py-12 pb-32">
+        <div className="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header */}
           <div className="mb-8">
             <MotionHeader

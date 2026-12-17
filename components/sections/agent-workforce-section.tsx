@@ -143,25 +143,25 @@ export function AgentWorkforceSection() {
   return (
     <section
       id="agents"
-      className="py-16 sm:py-22 bg-[#060A13] border-b border-[#1E293B] relative overflow-hidden"
+      className="py-16 sm:py-20 lg:py-24 bg-[#060A13] border-b border-[#1E293B] relative overflow-hidden"
     >
-      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-8">
+      <div className="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-10">
         {/* CFO-Aligned Header: Capacity Creation > Headcount Hype */}
-        <SaasReveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+        <SaasReveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#B8A8FF]/12 border border-[#B8A8FF]/30 text-[#B8A8FF] text-[11px] font-mono font-semibold uppercase tracking-widest mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#B8A8FF]/12 border border-[#B8A8FF]/30 text-[#B8A8FF] text-[11px] font-mono font-semibold uppercase tracking-widest mb-3.5">
               <Cpu className="w-3.5 h-3.5" />
               Specialized Agentic RCM Workforce
             </div>
-            <h2 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-heading font-medium text-[#F2F6FA] tracking-[-0.012em] leading-[1.16] text-balance">
+            <h2 className="text-[1.85rem] sm:text-4xl lg:text-[2.65rem] font-display font-bold text-[#F2F6FA] tracking-[-0.022em] leading-[1.15] text-balance">
               Four Purpose-Built AI Agents.{" "}
               <span className="text-clinical-gradient">Built to Multiply Your Team&apos;s Capacity.</span>
             </h2>
           </div>
 
-          <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[#0B1220] border border-[#1E293B] max-w-md text-xs text-slate-300">
+          <div className="flex items-start gap-2.5 p-4 rounded-2xl bg-[#0B1220] border border-[#1E293B] max-w-md text-[13px] sm:text-sm text-slate-300">
             <Users className="w-4 h-4 text-[#34E8B8] shrink-0 mt-0.5" />
-            <p className="leading-relaxed">
+            <p className="leading-[1.65]">
               <strong className="text-[#F2F6FA]">Capacity Creation, Not Black-Box Replacement:</strong>{" "}
               Each agent automates repetitive X12/FHIR grunt work so billing specialists focus 100% on high-yield exceptions.
             </p>

@@ -84,7 +84,7 @@ export function SaasBentoSection() {
   return (
     <section
       id="platform"
-      className="py-16 sm:py-22 bg-[#070B13] border-b border-[#1E293B] relative overflow-hidden"
+      className="py-16 sm:py-20 lg:py-24 bg-[#070B13] border-b border-[#1E293B] relative overflow-hidden"
     >
       {/* Subtle top-down architectural glow */}
       <div
@@ -92,7 +92,7 @@ export function SaasBentoSection() {
         className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[280px] bg-[radial-gradient(ellipse_at_top,rgba(103,227,249,0.08),transparent_70%)]"
       />
 
-      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-10">
+      <div className="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-10">
         {/* Crisp SaaS Product Header */}
         <SaasReveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-2xl">
@@ -100,13 +100,13 @@ export function SaasBentoSection() {
               <Sparkles className="w-3.5 h-3.5" />
               Autonomous Control Plane
             </div>
-            <h2 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-heading font-medium text-[#F2F6FA] tracking-[-0.012em] leading-[1.16] text-balance">
+            <h2 className="text-[1.85rem] sm:text-4xl lg:text-[2.65rem] font-display font-bold text-[#F2F6FA] tracking-[-0.022em] leading-[1.15] text-balance">
               One OS to Intercept Denials, Defeat Payer Bots, and{" "}
               <span className="text-clinical-gradient">Accelerate Cash.</span>
             </h2>
           </div>
 
-          <p className="text-sm sm:text-[15px] text-slate-400 font-body leading-[1.68] max-w-[46ch] text-pretty">
+          <p className="text-[15px] sm:text-base text-slate-400 font-body leading-[1.68] max-w-[46ch] text-pretty">
             Replace fragmented billing queues with deterministic pre-flight validation, real-time FHIR R4 policy intelligence, and automated appeal synthesis.
           </p>
         </SaasReveal>

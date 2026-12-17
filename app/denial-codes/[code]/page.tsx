@@ -142,14 +142,14 @@ export default async function CarcCodeSeoPage({
     <SaasSubpageShell
       moduleName={`CARC ${item.code} · ${item.category}`}
       moduleTag="ANSI X12 PLAYBOOK"
-      maxWidthClass="max-w-[1280px]"
+      maxWidthClass="max-w-[1360px]"
     >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
 
-      <main className="w-full max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-10 pb-24 space-y-8">
+      <main className="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 pb-28 space-y-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/denial-codes"
@@ -170,10 +170,10 @@ export default async function CarcCodeSeoPage({
               <ShieldAlert className="w-3.5 h-3.5" />
               <span>ANSI X12 CARC {item.code}</span>
             </div>
-            <h1 className="text-2xl sm:text-4xl font-heading font-semibold text-[#F2F6FA] tracking-[-0.012em] leading-[1.18] text-balance">
+            <h1 className="page-title text-2xl sm:text-4xl lg:text-[2.35rem] font-display font-bold text-[#F2F6FA] tracking-[-0.02em] leading-[1.16] text-balance">
               {item.code}: {item.name}
             </h1>
-            <p className="text-sm sm:text-base text-slate-300 leading-[1.7] max-w-[70ch] text-pretty">
+            <p className="text-[15px] sm:text-base text-slate-300 leading-[1.7] max-w-[66ch] text-pretty">
               {item.description}
             </p>
           </div>

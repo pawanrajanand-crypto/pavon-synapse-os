@@ -153,17 +153,17 @@ export function CompetitorComparisonSection() {
   return (
     <section
       id="compare-market"
-      className="py-16 sm:py-22 bg-[#070B13] border-b border-[#1E293B] relative overflow-hidden"
+      className="py-16 sm:py-20 lg:py-24 bg-[#070B13] border-b border-[#1E293B] relative overflow-hidden"
     >
-      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-8">
+      <div className="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-10">
         {/* Header */}
-        <SaasReveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+        <SaasReveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#67E3F9]/12 border border-[#67E3F9]/30 text-[#67E3F9] text-[11px] font-mono font-semibold uppercase tracking-widest mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#67E3F9]/12 border border-[#67E3F9]/30 text-[#67E3F9] text-[11px] font-mono font-semibold uppercase tracking-widest mb-3.5">
               <Scale className="w-3.5 h-3.5" />
               Market Positioning &amp; Buyer Fit
             </div>
-            <h2 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-heading font-medium text-[#F2F6FA] tracking-[-0.012em] leading-[1.16] text-balance">
+            <h2 className="text-[1.85rem] sm:text-4xl lg:text-[2.65rem] font-display font-bold text-[#F2F6FA] tracking-[-0.022em] leading-[1.15] text-balance">
               Why Health Systems Choose a{" "}
               <span className="text-clinical-gradient">Unified Control Plane</span> Over Point Tools.
             </h2>

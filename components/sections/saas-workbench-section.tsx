@@ -173,22 +173,22 @@ export function SaasWorkbenchSection() {
         style={{ background: "radial-gradient(circle, rgba(16,185,129,0.15) 0%, transparent 72%)" }}
       />
 
-      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Crisp SaaS Product Suite Header */}
-        <SaasReveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8">
+        <SaasReveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
           <div className="max-w-2xl">
-            <div className="liquid-glass-pill inline-flex items-center gap-2 px-3 py-1 rounded-full text-cyan-100/85 text-[10.5px] font-mono font-semibold uppercase tracking-[0.12em] mb-3">
+            <div className="liquid-glass-pill inline-flex items-center gap-2 px-3 py-1 rounded-full text-cyan-100/85 text-[10.5px] font-mono font-semibold uppercase tracking-[0.12em] mb-3.5">
               <Terminal className="w-3.5 h-3.5 text-[#22D3EE]" />
               Interactive Cloud Sandbox
             </div>
-            <h2 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-display font-bold tracking-[-0.03em] leading-[1.12] text-balance">
+            <h2 className="text-[1.85rem] sm:text-4xl lg:text-[2.65rem] font-display font-bold tracking-[-0.022em] leading-[1.15] text-balance">
               <span className="heading-liquid-silver">Test Every</span>{" "}
               <span className="text-clinical-gradient">Autonomous Engine</span>{" "}
               <span className="heading-liquid-silver">Live.</span>
             </h2>
           </div>
 
-          <p className="text-sm sm:text-[15px] text-slate-400 font-body leading-[1.68] max-w-[48ch] text-pretty">
+          <p className="text-[15px] sm:text-base text-slate-400 font-body leading-[1.68] max-w-[46ch] text-pretty">
             Switch instantaneously across all six live RCM modules inside one unified control deck — backed by real X12 837P/835 parsers and Next.js API endpoints.
           </p>
         </SaasReveal>
