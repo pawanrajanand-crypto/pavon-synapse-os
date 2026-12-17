@@ -206,11 +206,11 @@ export function SpatialFirewall3D() {
           transformStyle: isSpatialEnabled ? "preserve-3d" : "flat",
         }}
       >
-        {/* LAYER 3 (Z = +82px on md+): Floating 837P Clearinghouse Release Badge */}
+        {/* LAYER 3 (Z = +64px on md+): Floating 837P Clearinghouse Release Badge */}
         <div
-          className="relative z-30 flex justify-center md:justify-end md:pr-6 mb-3 md:-mb-5 px-2 sm:px-0"
+          className="relative z-30 flex justify-center md:justify-end md:pr-2 mb-3 px-2 sm:px-0"
           style={{
-            transform: isSpatialEnabled ? "translateZ(82px)" : "none",
+            transform: isSpatialEnabled ? "translateZ(64px)" : "none",
           }}
         >
           <div className="liquid-glass-elevated inline-flex items-center justify-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-2xl sm:rounded-full border-emerald-300/45 shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.35),0_12px_30px_rgba(0,0,0,0.55),0_0_24px_rgba(16,185,129,0.2)] max-w-full">
@@ -222,24 +222,32 @@ export function SpatialFirewall3D() {
           </div>
         </div>
 
-        {/* LAYER 1 (Z = 0px): 6-Gate 837P Firewall Chassis (Translucent Liquid Glass) */}
+        {/* LAYER 1 CONTAINER (preserve-3d wrapper so Layer 1 backdrop-filter never flattens Layer 2 and chassis always frames Layer 2 cleanly at all widths) */}
         <div
-          className="liquid-glass relative z-10 rounded-3xl p-4 sm:p-6 overflow-hidden"
+          className="relative z-10 rounded-3xl p-4 sm:p-6 space-y-4 sm:space-y-5"
           style={{
-            transform: isSpatialEnabled ? "translateZ(0px)" : "none",
+            transformStyle: isSpatialEnabled ? "preserve-3d" : "flat",
           }}
         >
-          {/* Animated Horizontal Laser Scan Sweep */}
-          <motion.div
+          {/* LAYER 1 BACKPLANE (Z = 0px): Translucent Liquid Glass Chassis + Clipped Laser Sweep */}
+          <div
             aria-hidden="true"
-            animate={{ x: ["-30%", "130%"] }}
-            transition={{
-              duration: 4.2,
-              repeat: Infinity,
-              ease: "linear",
+            className="liquid-glass pointer-events-none absolute inset-0 rounded-3xl overflow-hidden"
+            style={{
+              transform: isSpatialEnabled ? "translateZ(0px)" : "none",
             }}
-            className="pointer-events-none absolute inset-y-0 w-32 bg-gradient-to-r from-transparent via-cyan-400/[0.08] to-transparent"
-          />
+          >
+            {/* Animated Horizontal Laser Scan Sweep */}
+            <motion.div
+              animate={{ x: ["-30%", "130%"] }}
+              transition={{
+                duration: 4.2,
+                repeat: Infinity,
+                ease: "linear",
+              }}
+              className="pointer-events-none absolute inset-y-0 w-32 bg-gradient-to-r from-transparent via-cyan-400/[0.08] to-transparent"
+            />
+          </div>
 
           {/* Chassis Top Bar: Interactive CARC Selector Pills */}
           <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-700/60">
@@ -299,7 +307,7 @@ export function SpatialFirewall3D() {
           </div>
 
           {/* 6 Pre-Adjudication Gates Matrix */}
-          <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 mt-4 mb-5 md:mb-10">
+          <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
             {PRE_ADJUDICATION_GATES.map((gate) => {
               const isIntercepted = gate.id === activeScenario.activeGateId;
               return (
@@ -338,17 +346,13 @@ export function SpatialFirewall3D() {
             })}
           </div>
 
-          {/* Spacer reservation on md+ for Layer 2 Floating Card */}
-          <div className="hidden md:block h-28" aria-hidden="true" />
-        </div>
-
-        {/* LAYER 2 (Z = +48px on md+): Floating Interceptor Card (Translucent Liquid Glass + Strictly Masked Border Beam) */}
-        <div
-          className="relative z-20 mt-4 md:-mt-32 md:mx-6"
-          style={{
-            transform: isSpatialEnabled ? "translateZ(48px)" : "none",
-          }}
-        >
+          {/* LAYER 2 (Z = +42px on md+): Floating Interceptor Card (Nested cleanly inside chassis flow — zero seam/border overlap at any viewport) */}
+          <div
+            className="relative z-20"
+            style={{
+              transform: isSpatialEnabled ? "translateZ(42px)" : "none",
+            }}
+          >
           <div className="liquid-glass-elevated relative rounded-2xl shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.35),0_24px_60px_rgba(0,0,0,0.75),0_0_32px_rgba(34,211,238,0.16)] overflow-hidden">
             {/* Rotating Conic-Gradient Glowing Border Beam (Strictly 1.5px Perimeter Mask) */}
             <div
@@ -432,6 +436,7 @@ export function SpatialFirewall3D() {
                 </div>
               </div>
             </div>
+          </div>
           </div>
         </div>
       </div>
