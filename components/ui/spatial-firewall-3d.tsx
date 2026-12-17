@@ -1,0 +1,440 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
+import {
+  ShieldCheck,
+  CheckCircle2,
+  Pause,
+  Play,
+  Sparkles,
+  Zap,
+  Lock,
+  ArrowUpRight,
+} from "lucide-react";
+
+type CarcKey = "CO-197" | "CO-50" | "CO-16" | "CO-97";
+
+interface GateSpec {
+  id: string;
+  label: string;
+  short: string;
+}
+
+const PRE_ADJUDICATION_GATES: GateSpec[] = [
+  { id: "G1", label: "G1: X12 Schema", short: "Syntax & Luhn" },
+  { id: "G2", label: "G2: 278 Auth Gate", short: "Prior Auth Sync" },
+  { id: "G3", label: "G3: Eligibility 271", short: "Active Benefits" },
+  { id: "G4", label: "G4: LCD Necessity", short: "Clinical Rationale" },
+  { id: "G5", label: "G5: NCCI Modifiers", short: "PTP Bundling Check" },
+  { id: "G6", label: "G6: Timely Filing", short: "Payer Cutoff SLA" },
+];
+
+interface CarcScenario {
+  code: CarcKey;
+  title: string;
+  gateTag: string;
+  activeGateId: string;
+  patchApplied: string;
+  blockedRevenue: string;
+  payerExample: string;
+  x12Segment: string;
+}
+
+const CARC_SCENARIOS: CarcScenario[] = [
+  {
+    code: "CO-197",
+    title: "CO-197 Prior Auth Absent → Gate 02 • 278 Auth Gate + Retro-Auth",
+    gateTag: "GATE 02 INTERCEPTED",
+    activeGateId: "G2",
+    patchApplied:
+      "Auto-queried X12 278 clearinghouse, retrieved Auth #PA-884120, injected into Loop 2300 REF*G1",
+    blockedRevenue: "+$1,420.00",
+    payerExample: "UHC Commercial · CPT 72148",
+    x12Segment: "REF*G1*PA-884120~",
+  },
+  {
+    code: "CO-50",
+    title: "CO-50 Medical Necessity / LCD → Gate 04 • LCD Necessity + Chart NLP",
+    gateTag: "GATE 04 INTERCEPTED",
+    activeGateId: "G4",
+    patchApplied:
+      "Extracted failed conservative PT notes from EHR and attached CMS LCD L34001 clinical addendum into Loop 2300 PWK",
+    blockedRevenue: "+$3,250.00",
+    payerExample: "Aetna PPO · CPT 27447",
+    x12Segment: "PWK*OZ*EL*AC*01~",
+  },
+  {
+    code: "CO-16",
+    title: "CO-16 Missing Claim Info → Gate 01 • X12 Schema + NPI Checksum",
+    gateTag: "GATE 01 INTERCEPTED",
+    activeGateId: "G1",
+    patchApplied:
+      "Validated referring NPI Luhn checksum, repaired CLM05-3 bill type, and populated missing Loop 2310B PRV*PE taxonomy",
+    blockedRevenue: "+$1,890.00",
+    payerExample: "BCBS Texas · CPT 99215",
+    x12Segment: "PRV*PE*PXC*207X00000X~",
+  },
+  {
+    code: "CO-97",
+    title: "CO-97 NCCI Bundling Edit → Gate 05 • NCCI Modifiers + Distinct Site",
+    gateTag: "GATE 05 INTERCEPTED",
+    activeGateId: "G5",
+    patchApplied:
+      "Verified separate encounter documentation against CMS NCCI PTP table and appended Modifier XS to Loop 2400 SV101-3",
+    blockedRevenue: "+$2,140.00",
+    payerExample: "Medicare MAC · CPT 99214 + 93000",
+    x12Segment: "SV1*HC:93000:XS*165*UN*1~",
+  },
+];
+
+export function SpatialFirewall3D() {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [isAutoCycling, setIsAutoCycling] = useState(true);
+  const [isSpatialEnabled, setIsSpatialEnabled] = useState(false);
+
+  const activeScenario = CARC_SCENARIOS[selectedIndex] ?? CARC_SCENARIOS[0];
+
+  // Auto-cycle CARCs every 4.5s until visitor clicks any code
+  useEffect(() => {
+    if (!isAutoCycling) return;
+    const timer = setInterval(() => {
+      setSelectedIndex((prev) => (prev + 1) % CARC_SCENARIOS.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [isAutoCycling]);
+
+  // Enable smooth rAF CSS 3D parallax strictly on desktop (>=768px) and non-reduced-motion
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mqDesktop = window.matchMedia("(min-width: 768px)");
+    const mqReduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const updateMode = () => {
+      setIsSpatialEnabled(mqDesktop.matches && !mqReduced.matches);
+    };
+    updateMode();
+    mqDesktop.addEventListener("change", updateMode);
+    mqReduced.addEventListener("change", updateMode);
+
+    let rafId = 0;
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
+
+    const tick = () => {
+      currentX += (targetX - currentX) * 0.1;
+      currentY += (targetY - currentY) * 0.1;
+      if (stageRef.current) {
+        if (mqDesktop.matches && !mqReduced.matches) {
+          stageRef.current.style.transform = `rotateX(${currentY.toFixed(2)}deg) rotateY(${currentX.toFixed(2)}deg)`;
+        } else {
+          stageRef.current.style.transform = "none";
+        }
+      }
+      if (Math.abs(targetX - currentX) > 0.01 || Math.abs(targetY - currentY) > 0.01) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = 0;
+      }
+    };
+
+    const schedule = () => {
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    };
+
+    const handleMove = (e: MouseEvent) => {
+      if (!stageRef.current || !mqDesktop.matches || mqReduced.matches) return;
+      const rect = stageRef.current.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const nx = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
+      const ny = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
+      const clampedX = Math.max(-1, Math.min(1, nx));
+      const clampedY = Math.max(-1, Math.min(1, ny));
+      targetX = clampedX * 5.5;
+      targetY = -clampedY * 4.5;
+      schedule();
+    };
+
+    const handleLeave = () => {
+      targetX = 0;
+      targetY = 0;
+      schedule();
+    };
+
+    const node = stageRef.current;
+    node?.addEventListener("mousemove", handleMove, { passive: true });
+    node?.addEventListener("mouseleave", handleLeave);
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      node?.removeEventListener("mousemove", handleMove);
+      node?.removeEventListener("mouseleave", handleLeave);
+      mqDesktop.removeEventListener("change", updateMode);
+      mqReduced.removeEventListener("change", updateMode);
+    };
+  }, []);
+
+  const handleSelectCarc = (idx: number) => {
+    setSelectedIndex(idx);
+    setIsAutoCycling(false);
+  };
+
+  return (
+    <div
+      className="relative w-full max-w-[1160px] mx-auto pt-3 pb-2"
+      style={{ perspective: isSpatialEnabled ? "1400px" : "none" }}
+    >
+      {/* Ambient Cyan & Emerald Refractive Orbs Behind 3D 6-Gate Firewall */}
+      <div aria-hidden="true" className="pointer-events-none absolute -inset-x-6 inset-y-0 overflow-visible">
+        <div
+          className="animate-liquid-orb absolute -top-10 left-[12%] w-80 h-80 rounded-full blur-[90px]"
+          style={{ background: "radial-gradient(circle, rgba(34,211,238,0.22) 0%, transparent 70%)" }}
+        />
+        <div
+          className="animate-liquid-orb absolute -bottom-8 right-[14%] w-80 h-80 rounded-full blur-[90px] [animation-delay:-7s]"
+          style={{ background: "radial-gradient(circle, rgba(16,185,129,0.22) 0%, transparent 70%)" }}
+        />
+      </div>
+
+      <div
+        ref={stageRef}
+        className="relative w-full transition-shadow duration-300"
+        style={{
+          transformStyle: isSpatialEnabled ? "preserve-3d" : "flat",
+        }}
+      >
+        {/* LAYER 3 (Z = +82px on md+): Floating 837P Clearinghouse Release Badge */}
+        <div
+          className="relative z-30 flex justify-center md:justify-end md:pr-6 mb-3 md:-mb-5 px-2 sm:px-0"
+          style={{
+            transform: isSpatialEnabled ? "translateZ(82px)" : "none",
+          }}
+        >
+          <div className="liquid-glass-elevated inline-flex items-center justify-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-2xl sm:rounded-full border-emerald-300/45 shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.35),0_12px_30px_rgba(0,0,0,0.55),0_0_24px_rgba(16,185,129,0.2)] max-w-full">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300 shrink-0 hidden sm:inline-block" />
+            <span className="text-[10px] sm:text-[10.5px] font-mono font-semibold tracking-[0.12em] uppercase text-cyan-100/90 text-center leading-snug sm:whitespace-nowrap">
+              CLEARINGHOUSE RELEASED • Zero-PHI Safe Harbor • Clean-Pass Verified
+            </span>
+          </div>
+        </div>
+
+        {/* LAYER 1 (Z = 0px): 6-Gate 837P Firewall Chassis (Translucent Liquid Glass) */}
+        <div
+          className="liquid-glass relative z-10 rounded-3xl p-4 sm:p-6 overflow-hidden"
+          style={{
+            transform: isSpatialEnabled ? "translateZ(0px)" : "none",
+          }}
+        >
+          {/* Animated Horizontal Laser Scan Sweep */}
+          <motion.div
+            aria-hidden="true"
+            animate={{ x: ["-30%", "130%"] }}
+            transition={{
+              duration: 4.2,
+              repeat: Infinity,
+              ease: "linear",
+            }}
+            className="pointer-events-none absolute inset-y-0 w-32 bg-gradient-to-r from-transparent via-cyan-400/[0.08] to-transparent"
+          />
+
+          {/* Chassis Top Bar: Interactive CARC Selector Pills */}
+          <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-700/60">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-xl bg-cyan-400/10 border border-cyan-400/35 flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-4 h-4 text-cyan-400" />
+              </div>
+              <div className="text-left">
+                <div className="text-[10.5px] font-mono font-semibold uppercase tracking-[0.12em] text-cyan-100/80">
+                  6-Gate 837P Pre-Adjudication Chassis
+                </div>
+                <div className="text-[10px] font-mono text-slate-300/80">
+                  ANSI X12 5010 Outbound Scrub · Real-Time Gate Interception
+                </div>
+              </div>
+            </div>
+
+            {/* Interactive CARC Pill Selector (Pauses Auto-Cycle on Click) */}
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Select CARC Code to Inspect">
+              {CARC_SCENARIOS.map((sc, idx) => {
+                const isActive = idx === selectedIndex;
+                return (
+                  <button
+                    key={sc.code}
+                    type="button"
+                    onClick={() => handleSelectCarc(idx)}
+                    className={`px-2.5 py-1 rounded-lg font-mono text-[11px] font-bold transition-all cursor-pointer border ${
+                      isActive
+                        ? "bg-gradient-to-r from-emerald-400/25 to-cyan-400/25 border-cyan-300 text-white shadow-[0_0_14px_rgba(34,211,238,0.28)]"
+                        : "bg-slate-950/75 border-slate-700/70 text-slate-300 hover:border-cyan-400/45 hover:text-white"
+                    }`}
+                  >
+                    {sc.code}
+                  </button>
+                );
+              })}
+
+              <button
+                type="button"
+                onClick={() => setIsAutoCycling((v) => !v)}
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-950/75 border border-slate-700/70 hover:border-slate-500 text-[10px] font-mono text-slate-300 hover:text-white transition-colors cursor-pointer"
+                title={isAutoCycling ? "Auto-cycling active (click to pause)" : "Paused (click to resume auto-cycle)"}
+              >
+                {isAutoCycling ? (
+                  <>
+                    <Pause className="w-2.5 h-2.5 text-emerald-400" />
+                    <span className="hidden md:inline">Auto</span>
+                  </>
+                ) : (
+                  <>
+                    <Play className="w-2.5 h-2.5 text-amber-400" />
+                    <span className="hidden md:inline">Paused</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* 6 Pre-Adjudication Gates Matrix */}
+          <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 mt-4 mb-5 md:mb-10">
+            {PRE_ADJUDICATION_GATES.map((gate) => {
+              const isIntercepted = gate.id === activeScenario.activeGateId;
+              return (
+                <div
+                  key={gate.id}
+                  className={`relative p-2.5 rounded-xl border text-left transition-all shadow-[inset_0_1px_0_0_rgba(255,255,255,0.18)] ${
+                    isIntercepted
+                      ? "bg-cyan-400/15 border-cyan-300/65 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.28),0_0_18px_rgba(34,211,238,0.2)]"
+                      : "bg-white/[0.04] border-white/15 text-slate-200"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1 mb-1">
+                    <span
+                      className={`text-[10px] font-mono font-bold ${
+                        isIntercepted ? "text-cyan-300" : "text-slate-400"
+                      }`}
+                    >
+                      {gate.id}
+                    </span>
+                    <span
+                      className={`w-2 h-2 rounded-full ${
+                        isIntercepted
+                          ? "bg-amber-400 shadow-[0_0_8px_#f59e0b] animate-pulse"
+                          : "bg-emerald-400/80"
+                      }`}
+                    />
+                  </div>
+                  <div className="text-[11px] font-mono font-semibold text-white leading-tight">
+                    {gate.label.replace(/^G\d:\s*/, "")}
+                  </div>
+                  <div className="text-[10px] font-mono text-slate-400 mt-0.5">
+                    {isIntercepted ? "Patching Live" : gate.short}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Spacer reservation on md+ for Layer 2 Floating Card */}
+          <div className="hidden md:block h-28" aria-hidden="true" />
+        </div>
+
+        {/* LAYER 2 (Z = +48px on md+): Floating Interceptor Card (Translucent Liquid Glass + Strictly Masked Border Beam) */}
+        <div
+          className="relative z-20 mt-4 md:-mt-32 md:mx-6"
+          style={{
+            transform: isSpatialEnabled ? "translateZ(48px)" : "none",
+          }}
+        >
+          <div className="liquid-glass-elevated relative rounded-2xl shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.35),0_24px_60px_rgba(0,0,0,0.75),0_0_32px_rgba(34,211,238,0.16)] overflow-hidden">
+            {/* Rotating Conic-Gradient Glowing Border Beam (Strictly 1.5px Perimeter Mask) */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 rounded-2xl p-[1.5px] overflow-hidden"
+              style={{
+                WebkitMask:
+                  "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+                WebkitMaskComposite: "xor",
+                maskComposite: "exclude",
+              }}
+            >
+              <div
+                className="w-[200%] h-[200%] -translate-x-1/4 -translate-y-1/4 animate-spin [animation-duration:5s]"
+                style={{
+                  background:
+                    "conic-gradient(from 0deg, transparent 0deg 225deg, #22d3ee 285deg, #10b981 335deg, transparent 360deg)",
+                }}
+              />
+            </div>
+
+            <div className="relative z-10 p-4 sm:p-5 text-left">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="space-y-2 min-w-0 flex-1">
+                  {/* Gate & Scenario Alert Badges */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/45 text-amber-300 text-[10px] font-mono font-bold tracking-wider uppercase">
+                      <Zap className="w-3 h-3" />
+                      {activeScenario.gateTag}
+                    </span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-slate-300 text-[10px] font-mono">
+                      {activeScenario.payerExample}
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-cyan-500/12 dark:bg-cyan-950/60 border border-cyan-600/30 dark:border-cyan-400/35 text-cyan-800 dark:text-cyan-300 text-[10px] font-mono">
+                      {activeScenario.x12Segment}
+                    </span>
+                  </div>
+
+                  {/* Active CARC Heading */}
+                  <h2 className="text-sm sm:text-base lg:text-lg font-heading font-bold tracking-[-0.03em] heading-liquid-silver leading-snug">
+                    {activeScenario.title}
+                  </h2>
+
+                  {/* Auto-Patch Box */}
+                  <div className="p-2.5 sm:p-3 rounded-xl bg-white/[0.05] border border-emerald-400/35 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.18)] flex items-start gap-2.5">
+                    <Sparkles className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                    <div className="text-xs font-mono text-slate-100 leading-relaxed break-words min-w-0">
+                      <span className="text-emerald-300 font-bold">Auto-Patch Applied: </span>
+                      {activeScenario.patchApplied}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right Blocked Revenue Stat + Safe Harbor Action */}
+                <div className="lg:w-56 shrink-0 flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end justify-between gap-3 pt-3 lg:pt-0 border-t lg:border-t-0 lg:border-l border-white/15 lg:pl-5">
+                  <div className="text-left lg:text-right">
+                    <div className="text-[10px] font-mono font-semibold uppercase tracking-[0.12em] text-cyan-100/80">
+                      Blocked Denial Leakage
+                    </div>
+                    <div className="text-2xl sm:text-3xl font-mono font-bold text-emerald-400 tabular-nums mt-0.5">
+                      {activeScenario.blockedRevenue}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      window.dispatchEvent(
+                        new CustomEvent("dcr:ask-pavon", {
+                          detail: {
+                            query: `Explain the ${activeScenario.code} pre-adjudication auto-patch (${activeScenario.x12Segment}) and appeal strategy.`,
+                          },
+                        })
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-400 text-emerald-300 hover:text-slate-950 border border-emerald-400/45 font-mono font-bold text-[11px] transition-all cursor-pointer whitespace-nowrap"
+                  >
+                    <Lock className="w-3 h-3" />
+                    <span>Inspect in PavON AI</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
