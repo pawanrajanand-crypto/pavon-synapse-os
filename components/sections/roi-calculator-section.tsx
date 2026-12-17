@@ -114,7 +114,7 @@ export function RoiCalculatorSection({
   return (
     <section
       id="roi"
-      className="py-16 md:py-20 bg-[#04070f] border-b border-white/10 relative font-sans overflow-hidden"
+      className="py-20 md:py-24 bg-[#05070B] border-b border-slate-900/[0.06] dark:border-white/[0.06] relative font-sans overflow-hidden"
     >
       {/* Ambient Cyan & Emerald Light Orbs behind Glass ROI Modeler */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -166,7 +166,7 @@ export function RoiCalculatorSection({
                 key={p.id}
                 type="button"
                 onClick={() => setScenario(p.id)}
-                className={`px-3 py-1.5 rounded-lg border transition-all cursor-pointer ${
+                className={`apple-gel-press px-3.5 py-1.5 rounded-full border transition-all cursor-pointer ${
                   active
                     ? "bg-[#151F30] border-[#34E8B8]/60 text-[#34E8B8] font-bold shadow-[0_0_14px_rgba(52,232,184,0.18)]"
                     : "bg-slate-900/75 border-slate-700/70 text-slate-300 hover:text-white hover:border-[#34E8B8]/40"
@@ -179,7 +179,7 @@ export function RoiCalculatorSection({
           <button
             type="button"
             onClick={handleReset}
-            className="px-3 py-1.5 rounded-lg bg-slate-900/75 border border-slate-800 text-slate-400 hover:text-white flex items-center gap-1 transition-colors ml-1 cursor-pointer"
+            className="apple-gel-press px-3.5 py-1.5 rounded-full bg-slate-900/75 border border-slate-800 text-slate-400 hover:text-white flex items-center gap-1 transition-colors ml-1 cursor-pointer"
             title="Reset parameters to default"
           >
             <RotateCcw className="w-3 h-3" />
@@ -194,7 +194,7 @@ export function RoiCalculatorSection({
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: "some" }}
             transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="liquid-glass lg:col-span-6 rounded-2xl hover:border-cyan-300/45 p-6 sm:p-8 space-y-6 transition-all"
+            className="apple-content-card lg:col-span-6 rounded-[28px] p-6 sm:p-8 space-y-6"
           >
             <h3 className="text-base font-heading font-semibold text-white tracking-tight pb-3 border-b border-white/15 flex items-center justify-between">
               <span>Clinic &amp; Health System Inputs</span>
@@ -302,7 +302,7 @@ export function RoiCalculatorSection({
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: "some" }}
             transition={{ duration: 0.55, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className="liquid-glass lg:col-span-6 rounded-2xl hover:border-emerald-300/50 p-6 sm:p-8 flex flex-col justify-between space-y-6 transition-all"
+            className="apple-content-card lg:col-span-6 rounded-[28px] p-6 sm:p-8 flex flex-col justify-between space-y-6"
           >
             <div>
               <div className="flex items-center justify-between pb-3 border-b border-white/15">
@@ -333,7 +333,7 @@ export function RoiCalculatorSection({
 
               {/* Outputs 2 & 3: Clean-Claim Rate Lift + Days in A/R Reduction */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-4 font-mono">
-                <div className="liquid-glass-elevated p-4 rounded-xl">
+                <div className="p-4 rounded-[16px] bg-slate-50/90 dark:bg-white/[0.03] border border-slate-900/[0.06] dark:border-white/[0.08]">
                   <div className="flex items-center gap-1.5 text-cyan-100/80 text-[10.5px] font-semibold uppercase tracking-[0.12em]">
                     <TrendingUp className="w-3.5 h-3.5 text-cyan-400" />
                     Clean-Claim Rate Lift
@@ -346,7 +346,7 @@ export function RoiCalculatorSection({
                   </div>
                 </div>
 
-                <div className="liquid-glass-elevated p-4 rounded-xl">
+                <div className="p-4 rounded-[16px] bg-slate-50/90 dark:bg-white/[0.03] border border-slate-900/[0.06] dark:border-white/[0.08]">
                   <div className="flex items-center gap-1.5 text-cyan-100/80 text-[10.5px] font-semibold uppercase tracking-[0.12em]">
                     <Zap className="w-3.5 h-3.5 text-emerald-400" />
                     Days in A/R Reduction
@@ -361,7 +361,7 @@ export function RoiCalculatorSection({
               </div>
 
               {/* Output 4: FTE Hours Reclaimed */}
-              <div className="liquid-glass-elevated p-4 rounded-xl space-y-1.5">
+              <div className="p-4 rounded-[16px] bg-slate-50/90 dark:bg-white/[0.03] border border-slate-900/[0.06] dark:border-white/[0.08] space-y-1.5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-slate-200 flex items-center gap-1.5 font-semibold">
                     <Clock className="w-4 h-4 text-[#34E8B8]" />
@@ -385,7 +385,7 @@ export function RoiCalculatorSection({
               <button
                 type="button"
                 onClick={handleOpenAudit}
-                className="saas-cta-shimmer w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-[#34E8B8] via-[#4FF2C8] to-[#67E3F9] hover:brightness-110 text-[#060B14] font-mono font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-[0_10px_30px_rgba(52,232,184,0.3)] transition-all cursor-pointer"
+                className="apple-gel-press saas-cta-shimmer w-full py-3.5 px-5 rounded-full bg-gradient-to-r from-[#34E8B8] via-[#4FF2C8] to-[#67E3F9] hover:brightness-110 text-[#060B14] font-mono font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-[0_10px_30px_rgba(52,232,184,0.3)] transition-all cursor-pointer"
               >
                 <FileSpreadsheet className="w-4 h-4 shrink-0" />
                 <span>Request Free 835 Leakage Audit</span>

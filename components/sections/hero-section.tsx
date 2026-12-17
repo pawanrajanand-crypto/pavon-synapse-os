@@ -59,100 +59,91 @@ export function HeroSection() {
   return (
     <section
       id="hero"
-      className="relative overflow-hidden bg-[#04070f] pt-7 pb-14 sm:pt-10 sm:pb-16 border-b border-white/[0.08]"
+      className="relative overflow-hidden bg-[#05070B] pt-8 pb-16 sm:pt-12 sm:pb-20 border-b border-slate-900/[0.06] dark:border-white/[0.06]"
     >
-      {/* 2026 Spatial Ambient Cyan (#22d3ee) & Emerald (#10b981) Refractive Light Orbs (GPU-Accelerated) */}
+      {/* Whisper-Soft Apple Ambient Luminance Veil (Provides Living Color Behind Floating Liquid Glass Capsules) */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div
-          className="animate-liquid-orb absolute -top-28 left-[18%] w-[640px] h-[440px] rounded-full blur-[96px]"
+          className="animate-liquid-orb absolute -top-36 left-[16%] w-[620px] h-[400px] rounded-full blur-[120px] opacity-65 dark:opacity-80"
           style={{
             background:
-              "radial-gradient(circle at center, rgba(34,211,238,0.24) 0%, rgba(16,185,129,0.12) 48%, transparent 74%)",
+              "radial-gradient(circle at center, rgba(34,211,238,0.18) 0%, rgba(16,185,129,0.08) 50%, transparent 74%)",
           }}
         />
         <div
-          className="animate-liquid-orb absolute top-[32%] right-[12%] w-[560px] h-[420px] rounded-full blur-[100px] [animation-delay:-5s]"
+          className="animate-liquid-orb absolute top-[28%] right-[10%] w-[540px] h-[380px] rounded-full blur-[120px] opacity-60 dark:opacity-75 [animation-delay:-6s]"
           style={{
             background:
-              "radial-gradient(circle at center, rgba(16,185,129,0.22) 0%, rgba(34,211,238,0.1) 52%, transparent 74%)",
-          }}
-        />
-        <div
-          className="animate-liquid-orb absolute bottom-8 left-1/2 -translate-x-1/2 w-[820px] h-[340px] rounded-full blur-[110px] [animation-delay:-9s]"
-          style={{
-            background:
-              "radial-gradient(ellipse at center, rgba(34,211,238,0.18) 0%, rgba(16,185,129,0.16) 45%, transparent 75%)",
+              "radial-gradient(circle at center, rgba(16,185,129,0.16) 0%, rgba(56,189,248,0.08) 52%, transparent 74%)",
           }}
         />
       </div>
 
-      {/* Fine Spatial Dot-Grid + Specular Mask */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 saas-noise-overlay [mask-image:radial-gradient(ellipse_75%_60%_at_50%_0%,#000_55%,transparent_100%)] opacity-80 pointer-events-none"
-      />
-      <div
-        aria-hidden="true"
-        className="hero-spatial-grid absolute inset-0 [mask-image:radial-gradient(ellipse_70%_50%_at_50%_0%,#000_60%,transparent_100%)] opacity-25 pointer-events-none"
-      />
-
-      <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Liquid-Glass PavON Release Pill */}
+      <div className="relative z-10 w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Apple Floating Liquid Glass Eyebrow Capsule (Consolidates v5.0 Live Status + Zero-PHI Audit) */}
         <motion.div
           initial={{ opacity: 0.25, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="flex justify-center mb-5"
+          className="flex justify-center mb-6"
         >
-          <button
-            type="button"
-            onClick={() =>
-              window.dispatchEvent(
-                new CustomEvent("dcr:open-audit-modal", { detail: { source: "Hero Release Pill" } })
-              )
-            }
-            className="liquid-glass-pill group inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full text-xs cursor-pointer"
-          >
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#10B981]/25 to-[#22D3EE]/25 border border-[#22D3EE]/40 text-cyan-100 font-mono text-[10px] font-bold tracking-[0.12em] uppercase whitespace-nowrap shrink-0">
-              <Sparkles className="w-3 h-3 shrink-0" />
-              PavON™ OS 5.0
+          <div className="liquid-glass-pill inline-flex flex-wrap items-center justify-center gap-2 px-2.5 py-1.5 rounded-full text-xs">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-800 dark:text-[#34E8B8] font-mono text-[10px] font-bold tracking-[0.1em] uppercase whitespace-nowrap shrink-0">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-[#34E8B8] animate-pulse" />
+              PavON™ OS 5.0 LIVE
             </span>
-            <span className="hidden sm:inline font-mono text-[#E2ECF5] text-[11px]">
-              Free De-Identified 835 Leakage Audit · CMS-0057-F &amp; 6-Gate 837P Firewall
-            </span>
-            <span className="sm:hidden font-mono text-[#E2ECF5] text-[11px]">
-              Free 835 Audit · 6-Gate Firewall
-            </span>
-            <ArrowRight className="w-3.5 h-3.5 text-[#67E3F9] group-hover:translate-x-0.5 transition-transform" />
-          </button>
+            <button
+              type="button"
+              onClick={() =>
+                window.dispatchEvent(
+                  new CustomEvent("dcr:open-audit-modal", { detail: { source: "Hero Release Pill" } })
+                )
+              }
+              className="group inline-flex items-center gap-1.5 px-1.5 font-mono text-slate-700 dark:text-[#E2ECF5] hover:text-slate-950 dark:hover:text-white text-[11px] transition-colors cursor-pointer"
+            >
+              <span className="hidden sm:inline">
+                Zero-PHI Safe Harbor · 6-Gate 837P Firewall &amp; CMS-0057-F
+              </span>
+              <span className="sm:hidden">Zero-PHI · 6-Gate Firewall</span>
+              <ArrowRight className="w-3.5 h-3.5 text-sky-700 dark:text-[#67E3F9] group-hover:translate-x-0.5 transition-transform" />
+            </button>
+            <span className="hidden md:inline h-3.5 w-px bg-slate-900/10 dark:bg-white/15" />
+            <Link
+              href="/security"
+              className="hidden md:inline-flex items-center gap-1 pr-1.5 font-mono text-[10.5px] font-semibold text-sky-700 dark:text-[#67E3F9] hover:underline"
+            >
+              <ShieldCheck className="w-3 h-3" />
+              <span>Trust Spec</span>
+            </Link>
+          </div>
         </motion.div>
 
-        {/* Flagship Headline */}
+        {/* Flagship Apple Optical Display Headline */}
         <motion.div
           initial={{ opacity: 0.25, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
-          className="text-center max-w-5xl mx-auto mb-6"
+          className="text-center max-w-4xl mx-auto mb-7"
         >
-          <h1 className="text-3xl sm:text-5xl lg:text-[4.05rem] font-extrabold font-display tracking-[-0.03em] leading-[1.08] text-balance max-w-4xl mx-auto">
+          <h1 className="text-3xl sm:text-5xl lg:text-[4.25rem] font-extrabold font-display tracking-[-0.035em] leading-[1.06] text-balance max-w-4xl mx-auto">
             <span className="heading-liquid-silver">Prevent Claim Denials</span>{" "}
             <span className="text-clinical-gradient">Before Adjudication.</span>
           </h1>
 
-          <p className="mt-4 text-sm sm:text-base lg:text-[17px] text-[#CBD5E1] font-body leading-[1.68] text-pretty max-w-[62ch] mx-auto">
-            <strong className="text-[#F2F6FA]">PavON Denial Control Room OS</strong> is the autonomous pre-flight firewall and counter-adjudication control plane for medical billing companies, clinics, and health systems — neutralizing payer bots in{" "}
-            <span className="font-mono text-[#67E3F9] font-medium">140ms</span> without EHR rip-and-replace.
+          <p className="mt-4 sm:mt-5 text-sm sm:text-base lg:text-[17.5px] text-slate-600 dark:text-[#CBD5E1] font-sans leading-[1.65] text-pretty max-w-[58ch] mx-auto">
+            <strong className="text-slate-900 dark:text-[#F5F5F7]">PavON Denial Control Room OS</strong> is the autonomous pre-flight firewall and counter-adjudication control plane for medical billing companies, clinics, and health systems — neutralizing payer bots in{" "}
+            <span className="font-mono text-sky-700 dark:text-[#67E3F9] font-semibold">140ms</span> without EHR rip-and-replace.
           </p>
         </motion.div>
 
-        {/* Clean 2-Action High-Contrast Hero CTA Row */}
+        {/* Tactile Apple Capsule CTA Row */}
         <motion.div
           initial={{ opacity: 0.25, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3.5 max-w-md sm:max-w-none mx-auto mb-7"
+          className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3.5 max-w-md sm:max-w-none mx-auto mb-9"
         >
-          <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+          <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}>
             <button
               type="button"
               onClick={() =>
@@ -160,7 +151,7 @@ export function HeroSection() {
                   new CustomEvent("dcr:open-audit-modal", { detail: { source: "Hero Primary CTA" } })
                 )
               }
-              className="saas-cta-shimmer w-full sm:w-auto px-6 py-3.5 rounded-2xl font-mono font-bold text-sm text-[#060B14] bg-gradient-to-r from-[#34E8B8] via-[#4FF2C8] to-[#67E3F9] hover:brightness-110 flex items-center justify-center gap-2 shadow-[0_10px_35px_rgba(52,232,184,0.34)] transition-all cursor-pointer"
+              className="apple-gel-press saas-cta-shimmer w-full sm:w-auto px-7 py-3.5 rounded-full font-mono font-bold text-sm text-[#060B14] bg-gradient-to-r from-[#34E8B8] via-[#4FF2C8] to-[#67E3F9] hover:brightness-105 flex items-center justify-center gap-2 shadow-[0_10px_30px_rgba(16,185,129,0.28)] transition-all cursor-pointer"
             >
               <FileSpreadsheet className="w-4 h-4 shrink-0" />
               <span>Request Free 835 Leakage Audit</span>
@@ -168,10 +159,10 @@ export function HeroSection() {
             </button>
           </motion.div>
 
-          <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+          <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}>
             <Link
               href="/#workspace"
-              className="liquid-glass-pill w-full sm:w-auto px-5 py-3.5 rounded-2xl text-[#F2F6FA] font-semibold text-sm flex items-center justify-center gap-2"
+              className="apple-gel-press liquid-glass-pill w-full sm:w-auto px-6 py-3.5 rounded-full text-slate-900 dark:text-[#F5F5F7] font-semibold text-sm flex items-center justify-center gap-2"
             >
               <Terminal className="w-4 h-4 text-[#22D3EE] shrink-0" />
               <span>Try Live 6-Engine Sandbox</span>
@@ -189,23 +180,23 @@ export function HeroSection() {
           <SpatialFirewall3D />
         </motion.div>
 
-        {/* Full-Width Glass Bento Telemetry Strip (Unobstructed Below 3D Stage) */}
+        {/* Full-Width Apple Content-Layer Bento Telemetry Strip (Serene Un-Glassed Data Surface) */}
         <motion.div
           initial={{ opacity: 0.25, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
-          className="w-full max-w-[1160px] mx-auto grid grid-cols-2 lg:grid-cols-4 gap-3.5"
+          className="w-full max-w-[1160px] mx-auto grid grid-cols-2 lg:grid-cols-4 gap-4"
         >
           {LIVE_TELEMETRY.map((metric) => (
             <div
               key={metric.label}
-              className="liquid-glass p-3 sm:px-4 sm:py-3.5 rounded-2xl hover:border-cyan-300/45 flex flex-col justify-between transition-all min-w-0"
+              className="apple-content-card p-4 sm:px-5 sm:py-4 rounded-[24px] flex flex-col justify-between min-w-0"
             >
-              <div className="flex items-center gap-1.5 text-[10px] sm:text-[10.5px] font-mono font-semibold text-cyan-100/80 uppercase tracking-[0.12em] leading-tight">
-                <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${metric.dot} animate-pulse`} />
+              <div className="flex items-center gap-1.5 text-[10px] sm:text-[10.5px] font-mono font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-[0.11em] leading-tight">
+                <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${metric.dot}`} />
                 <span>{metric.label}</span>
               </div>
-              <div className={`mt-2 font-mono text-sm sm:text-xl font-bold leading-snug break-words tabular-nums ${metric.color}`}>
+              <div className={`mt-2.5 font-mono text-base sm:text-xl font-bold leading-snug break-words tabular-nums ${metric.color}`}>
                 <AnimatedMetricValue
                   target={metric.value}
                   prefix={metric.prefix}
@@ -213,7 +204,7 @@ export function HeroSection() {
                   decimals={metric.decimals}
                 />
               </div>
-              <div className="text-[10.5px] sm:text-[11px] font-mono text-slate-200/85 mt-1 truncate">
+              <div className="text-[11px] font-sans text-slate-500 dark:text-slate-400 mt-1 truncate">
                 {metric.sub}
               </div>
             </div>

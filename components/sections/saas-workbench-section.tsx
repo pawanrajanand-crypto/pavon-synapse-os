@@ -151,7 +151,7 @@ export function SaasWorkbenchSection() {
   return (
     <section
       id="workspace"
-      className="py-16 sm:py-22 bg-[#04070f] border-b border-white/10 relative overflow-hidden"
+      className="py-20 sm:py-24 bg-[#05070B] border-b border-slate-900/[0.06] dark:border-white/[0.06] relative overflow-hidden"
     >
       {/* Hidden backward-compatible anchor landmarks so direct hashes never break */}
       <div id="pre-clearinghouse" className="sr-only" aria-hidden="true" />
@@ -171,10 +171,6 @@ export function SaasWorkbenchSection() {
         aria-hidden="true"
         className="animate-liquid-orb pointer-events-none absolute bottom-10 right-[12%] w-[520px] h-[380px] rounded-full blur-[110px] [animation-delay:-7s]"
         style={{ background: "radial-gradient(circle, rgba(16,185,129,0.15) 0%, transparent 72%)" }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#0D1628_1px,transparent_1px),linear-gradient(to_bottom,#0D1628_1px,transparent_1px)] bg-[size:3.5rem_3.5rem] opacity-20"
       />
 
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -201,7 +197,7 @@ export function SaasWorkbenchSection() {
         <DenialRiskSimulator />
 
         {/* Unified Cloud Console App Frame (Refractive Liquid Glass) */}
-        <div className="liquid-glass rounded-3xl overflow-hidden">
+        <div className="apple-content-card rounded-[28px] overflow-hidden">
           {/* Specular Top Accent Line */}
           <div
             className="h-[2px] w-full transition-all duration-500"

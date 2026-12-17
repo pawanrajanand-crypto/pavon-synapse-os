@@ -72,11 +72,11 @@ export function DepthScrollRail() {
     >
       {/* 3D Glassmorphic HUD Capsule tilted in spatial perspective */}
       <motion.div
-        initial={{ opacity: 0, x: 25, rotateY: -15 }}
-        animate={{ opacity: 1, x: 0, rotateY: -10 }}
-        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        whileHover={{ rotateY: 0, scale: 1.02 }}
-        className="liquid-glass-elevated relative hover:border-cyan-300/50 p-2.5 rounded-2xl flex flex-col items-center gap-2 transition-all"
+        initial={{ opacity: 0, x: 20 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ type: "spring", stiffness: 320, damping: 30 }}
+        whileHover={{ scale: 1.03 }}
+        className="liquid-glass-pill apple-optical-lens relative px-1.5 py-2.5 rounded-full flex flex-col items-center gap-2"
         style={{
           transformStyle: "preserve-3d",
         }}

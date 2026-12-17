@@ -47,7 +47,7 @@ const RoiCalculatorSection = dynamic(
 
 export default function Home() {
   return (
-    <main className="min-h-screen max-w-[100vw] overflow-x-clip bg-[#04070f] text-[#f8fafc] flex flex-col selection:bg-[#34E8B8]/30 selection:text-white relative">
+    <main className="min-h-screen max-w-[100vw] overflow-x-clip bg-[#05070B] text-[#F5F5F7] flex flex-col selection:bg-[#34E8B8]/30 selection:text-white relative">
       {/* Spatial Scroll Progress & Section Navigator */}
       <Scroll3DHud />
 

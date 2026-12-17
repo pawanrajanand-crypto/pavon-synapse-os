@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Inter, JetBrains_Mono } from "next/font/google";
 import { Cursor3D } from "@/components/ui/cursor-3d";
+import { LiquidGlassOptics } from "@/components/ui/liquid-glass-optics";
 import { AiVoiceChatBot } from "@/components/ui/ai-voice-chat-bot";
 import { CommandPalette } from "@/components/ui/command-palette";
 import { AuditLeadModal } from "@/components/ui/audit-lead-modal";
@@ -170,12 +171,13 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen w-full max-w-[100vw] overflow-x-clip bg-[#04070f] text-[#f8fafc] font-sans flex flex-col selection:bg-[#20D9B7]/30 selection:text-white">
+      <body className="min-h-screen w-full max-w-[100vw] overflow-x-clip bg-[#05070B] text-[#F5F5F7] font-sans flex flex-col selection:bg-[#20D9B7]/30 selection:text-white">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <ThemeProvider>
+          <LiquidGlassOptics />
           <AuthProvider>
             <AiModeProvider>
               <CommandPalette />

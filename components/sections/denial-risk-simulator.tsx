@@ -266,7 +266,7 @@ export function DenialRiskSimulator() {
   };
 
   return (
-    <div className="liquid-glass mb-8 rounded-3xl p-4 sm:p-6">
+    <div className="apple-content-card mb-8 rounded-[28px] p-5 sm:p-7">
       {/* Section Strip Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 mb-6 border-b border-white/15">
         <div>
@@ -285,12 +285,12 @@ export function DenialRiskSimulator() {
         <div
           role="group"
           aria-label="Simulator View Mode"
-          className="inline-flex items-center p-1 rounded-xl bg-slate-950 border border-slate-700/80 font-mono text-xs self-start md:self-auto"
+          className="apple-glass-segmented inline-flex items-center p-1 rounded-full font-mono text-xs self-start md:self-auto"
         >
           <button
             type="button"
             onClick={() => setViewMode("control")}
-            className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-semibold transition-all cursor-pointer ${
+            className={`apple-gel-press px-3.5 py-1.5 rounded-full flex items-center gap-1.5 font-semibold transition-all cursor-pointer ${
               viewMode === "control"
                 ? "bg-gradient-to-r from-emerald-400/25 to-cyan-400/25 text-white border border-cyan-400/50"
                 : "text-slate-400 hover:text-white border border-transparent"
@@ -302,7 +302,7 @@ export function DenialRiskSimulator() {
           <button
             type="button"
             onClick={() => setViewMode("edi")}
-            className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-semibold transition-all cursor-pointer ${
+            className={`apple-gel-press px-3.5 py-1.5 rounded-full flex items-center gap-1.5 font-semibold transition-all cursor-pointer ${
               viewMode === "edi"
                 ? "bg-gradient-to-r from-cyan-400/25 to-emerald-400/25 text-white border border-cyan-400/50"
                 : "text-slate-400 hover:text-white border border-transparent"
@@ -391,7 +391,7 @@ export function DenialRiskSimulator() {
         </div>
 
         {/* Right Column: Interactive Output (Refractive Glass Panel) */}
-        <div className="liquid-glass lg:col-span-7 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div className="lg:col-span-7 rounded-[20px] bg-slate-50/80 dark:bg-white/[0.025] border border-slate-900/[0.06] dark:border-white/[0.07] p-4 sm:p-5 space-y-4">
           {/* Active Telemetry Summary Bar */}
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
             <div className="flex flex-wrap items-center gap-2">
