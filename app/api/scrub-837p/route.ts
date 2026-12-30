@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   DEMO_EVALUATION_DATE,
   GATE_NAMES,
+  NCCI_BYPASS_MODIFIERS,
   SAMPLE_837P_PRESETS,
   isValidIsoDate,
   parse837p,
@@ -140,19 +141,54 @@ export async function POST(req: NextRequest) {
               const la = claim.lines[a];
               const lb = claim.lines[b];
               if (!la.cpt || !lb.cpt || la.cpt === lb.cpt) continue;
-              const ncci = lookupCmsNcciPair(la.cpt, lb.cpt);
-              if (ncci.hit?.ccmi === "0") {
-                const pairKey = `${ncci.hit.col1}|${ncci.hit.col2}|${la.line_num}|${lb.line_num}`;
-                if (seenNcciPairs.has(pairKey)) continue;
-                seenNcciPairs.add(pairKey);
+
+              // Only evaluate NCCI PTP edits across lines sharing the same DOS (or missing line DOS)
+              const dosA = la.dos || claim.claim_dos || "";
+              const dosB = lb.dos || claim.claim_dos || "";
+              if (dosA && dosB && dosA !== dosB) continue;
+              const pairDos = dosA || dosB || evaluationDate.replace(/-/g, "");
+
+              const ncci = lookupCmsNcciPair(la.cpt, lb.cpt, "pra");
+              if (!ncci.hit) continue;
+
+              // Respect CMS effective date so future edits never flag earlier dates of service
+              if (ncci.hit.effectiveDate && /^\d{8}$/.test(ncci.hit.effectiveDate) && /^\d{8}$/.test(pairDos)) {
+                if (pairDos < ncci.hit.effectiveDate) continue;
+              }
+
+              const pairKey = `${ncci.hit.col1}|${ncci.hit.col2}|${pairDos}`;
+              if (seenNcciPairs.has(pairKey)) continue;
+              seenNcciPairs.add(pairKey);
+
+              if (ncci.hit.ccmi === "0") {
                 resRow.alerts.push({
                   gate: "3. NCCI & Modifiers",
                   severity: "BLOCK",
                   predicted_carc: "CO-97",
                   segment: `SV1*HC:${ncci.hit.col2} (Lines ${la.line_num}/${lb.line_num})`,
-                  reason: `CMS NCCI PTP edit (${ncci.hit.col1}/${ncci.hit.col2}) has CCMI=0: modifier bypass is NOT permitted.`,
+                  reason: `CMS NCCI PTP edit (${ncci.hit.col1}/${ncci.hit.col2}, eff ${ncci.hit.effectiveDate || "active"}) has CCMI=0: modifier bypass is NOT permitted.`,
                   fix_action: `Do not bill ${ncci.hit.col2} with ${ncci.hit.col1} on the same DOS (no modifier can override CCMI=0).`,
                 });
+              } else if (ncci.hit.ccmi === "1") {
+                const alreadyCovered = resRow.alerts.some(
+                  (al) =>
+                    al.gate === "3. NCCI & Modifiers" &&
+                    al.reason.includes(ncci.hit!.col1) &&
+                    al.reason.includes(ncci.hit!.col2)
+                );
+                const hasBypassMod =
+                  la.modifiers.some((m) => NCCI_BYPASS_MODIFIERS.has(m)) ||
+                  lb.modifiers.some((m) => NCCI_BYPASS_MODIFIERS.has(m));
+                if (!alreadyCovered && !hasBypassMod) {
+                  resRow.alerts.push({
+                    gate: "3. NCCI & Modifiers",
+                    severity: "HOLD_FOR_AI",
+                    predicted_carc: "CO-97",
+                    segment: `SV1*HC:${ncci.hit.col2} (Lines ${la.line_num}/${lb.line_num})`,
+                    reason: `CMS NCCI PTP edit (${ncci.hit.col1}/${ncci.hit.col2}, eff ${ncci.hit.effectiveDate || "active"}) has CCMI=1: billed on same DOS without an NCCI-associated modifier.`,
+                    fix_action: `Verify distinct service/site documentation before appending an appropriate modifier (e.g. XS/XE/XP/XU/59/25) to ${ncci.hit.col2} or ${ncci.hit.col1}.`,
+                  });
+                }
               }
             }
           }
@@ -161,6 +197,8 @@ export async function POST(req: NextRequest) {
         resRow.alert_count = resRow.alerts.length;
         if (resRow.alerts.some((a) => a.severity === "BLOCK")) {
           resRow.verdict = "BLOCK_BEFORE_CLEARINGHOUSE";
+        } else if (resRow.alerts.some((a) => a.severity === "HOLD_FOR_AI")) {
+          resRow.verdict = "HOLD_FOR_AI_POLICY_REVIEW";
         }
         resRow.gate_statuses = GATE_NAMES.map((gate) => {
           const gateAlerts = resRow.alerts.filter((a) => a.gate === gate);
@@ -211,8 +249,11 @@ export async function POST(req: NextRequest) {
         cms_full_rulesets: {
           icd10_loaded: cmsStats.icd10.loaded,
           icd10_count: cmsStats.icd10.count,
+          icd10_version: cmsStats.icd10.loaded ? cmsStats.icd10.version : null,
           ncci_loaded: cmsStats.ncciPtp.loaded,
           ncci_count: cmsStats.ncciPtp.count,
+          ncci_version: cmsStats.ncciPtp.loaded ? cmsStats.ncciPtp.version : null,
+          ncci_oph_count: cmsStats.ncciOph.count,
         },
         ...(fingerprintStore ? { fingerprint_store: fingerprintStore } : {}),
       },

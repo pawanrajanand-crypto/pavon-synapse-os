@@ -295,7 +295,52 @@ try {
   assert.equal(parsedNcci["29881|29870"].ccmi, "0");
   assert.equal(parsedNcci["99214|11102"].ccmi, "1");
 
-  console.log("ALL_ENGINE_TESTS_PASSED (14/14 suites)");
+  // 15. Hardened 837P SV101/SV102/SV104/SV107 & multi-DOS Gate 3 guards
+  const badSv1Edi = [
+    "ISA*00*          *00*          *ZZ*SENDER         *ZZ*RECEIVER       *261205*1030*^*00501*000000001*0*P*:",
+    "NM1*85*2*METRO CLINIC*****XX*1234567893",
+    "NM1*IL*1*DOE*JOHN****MI*MEM998877",
+    "NM1*PR*2*UNITEDHEALTHCARE*****PI*87726",
+    "CLM*BAD_SV1*100.00***11:B:1*Y*A*Y*Y",
+    "HI*ABK:M5450",
+    "NM1*82*1*SMITH*JANE****XX*1234567893",
+    "SV1*HC:992*0.00*UN*0***2",
+    "DTP*472*D8*20261125",
+    "CLM*MULTI_DOS_OK*350.00***11:B:1*Y*A*Y*Y",
+    "HI*ABK:M5450",
+    "NM1*82*1*SMITH*JANE****XX*1234567893",
+    "SV1*HC:99214*200.00*UN*1***1",
+    "DTP*472*D8*20261120",
+    "SV1*HC:11102*150.00*UN*1***1",
+    "DTP*472*D8*20261125",
+    "CLM*LOWER_OK*350.00***11:B:1*Y*A*Y*Y",
+    "HI*ABK:m54.50",
+    "NM1*82*1*SMITH*JANE****XX*1234567893",
+    "SV1*HC:99214:25*200.00*UN*1***1",
+    "DTP*472*D8*20261125",
+    "SV1*HC:11102*150.00*UN*1***1",
+    "DTP*472*D8*20261125",
+  ].join("~") + "~";
+  const sv1Rep = pre.scrubEdi837pBatch(badSv1Edi, "2026-12-05");
+  const badRow = sv1Rep.results.find((r) => r.claim_id === "BAD_SV1");
+  assert.equal(badRow.verdict, "BLOCK_BEFORE_CLEARINGHOUSE");
+  assert.ok(badRow.alerts.some((a) => a.segment === "SV101 (Line 1)"), "Invalid CPT must BLOCK");
+  assert.ok(badRow.alerts.some((a) => a.segment === "SV102 (Line 1)"), "Zero charge must BLOCK");
+  assert.ok(badRow.alerts.some((a) => a.segment === "SV104 (Line 1)"), "Zero units must BLOCK");
+  assert.ok(badRow.alerts.some((a) => a.segment === "SV107 (Line 1)"), "Out-of-range dx pointer must BLOCK");
+
+  const multiDosRow = sv1Rep.results.find((r) => r.claim_id === "MULTI_DOS_OK");
+  assert.equal(multiDosRow.verdict, "PASS_TO_CLEARINGHOUSE", "Different DOS must not trigger NCCI bundling block");
+
+  const lowerRow = sv1Rep.results.find((r) => r.claim_id === "LOWER_OK");
+  assert.equal(lowerRow.verdict, "PASS_TO_CLEARINGHOUSE", "Lowercase HI dx must normalize cleanly");
+
+  // 16. QA0x ICD-10-CM code support & exported NCCI bypass modifier registry
+  const qaParsed = parseIcd10Text("QA00101 SCN2A-related neurodevelopmental disorder\nBAD     Not a real code\nQA08    Other neurodevelopmental disorders");
+  assert.equal(Object.keys(qaParsed).length, 2, "Must accept QA00101/QA08 and reject non-digit BAD");
+  assert.ok(pre.NCCI_BYPASS_MODIFIERS.has("25") && pre.NCCI_BYPASS_MODIFIERS.has("XS") && pre.NCCI_BYPASS_MODIFIERS.has("59"));
+
+  console.log("ALL_ENGINE_TESTS_PASSED (16/16 suites)");
 } finally {
   fs.rmSync(outDir, { recursive: true, force: true });
 }

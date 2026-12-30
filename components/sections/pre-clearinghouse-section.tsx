@@ -14,6 +14,7 @@ import {
 } from "@/lib/pre-clearinghouse-engine";
 import { scrubX12PhiInBrowser } from "@/lib/phi-safe-harbor-scrubber";
 import { EdiAutoFixPanel } from "@/components/edi/edi-autofix-panel";
+import { CmsRulesLookupBar } from "@/components/edi/cms-rules-lookup-bar";
 import {
   AlertTriangle,
   Bot,
@@ -443,6 +444,10 @@ export function PreClearinghouseSection({ embedded = false }: { embedded?: boole
           <p className="mt-3 text-xs text-slate-400">
             {SAMPLE_837P_PRESETS[activePresetIdx]?.description}
           </p>
+
+          <div className="mt-4">
+            <CmsRulesLookupBar />
+          </div>
 
           {/* Split-Screen Engine Workspace */}
           <div className="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">

@@ -3,6 +3,7 @@ import {
   getCmsRulesetStats,
   lookupCmsIcd10Code,
   lookupCmsNcciPair,
+  type NcciTableKind,
 } from "@/lib/cms-ruleset-store";
 import {
   BUNDLING_MODIFIER_RULES,
@@ -73,12 +74,15 @@ export async function GET(req: NextRequest) {
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }
-    const full = lookupCmsNcciPair(cptA, cptB);
+    const tableParam = (sp.get("table") || "pra").trim().toLowerCase();
+    const table: NcciTableKind = tableParam === "oph" ? "oph" : "pra";
+    const full = lookupCmsNcciPair(cptA, cptB, table);
     if (full.loaded) {
       return NextResponse.json(
         {
           ok: true,
-          source: "cms-full-ncci-ptp",
+          source: table === "oph" ? "cms-full-ncci-oph" : "cms-full-ncci-pra",
+          table,
           cptA,
           cptB,
           bundled: Boolean(full.hit),

@@ -188,11 +188,22 @@ export const MEDICAL_NECESSITY_LCD: Record<string, string[]> = {
   "45385": ["K635", "Z1211", "K921", "D126", "K5090", "R195"], // Colonoscopy w/ snare removal
 };
 
+export const NCCI_BYPASS_MODIFIERS = new Set([
+  "24", "25", "27", "57", "58", "59", "78", "79", "91",
+  "XE", "XS", "XP", "XU",
+  "LT", "RT", "50",
+  "E1", "E2", "E3", "E4",
+  "FA", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9",
+  "TA", "T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9",
+  "LC", "LD", "LM", "RC", "RI",
+]);
+
 export interface ServiceLine {
   line_num: number;
   cpt: string;
   modifiers: string[];
   charge: number;
+  units?: number;
   dx_pointers: string[];
   dos: string | null;
 }
@@ -472,14 +483,17 @@ export function parse837p(rawEdi: string): {
         }
       } else if (tag === "SV1" && els.length > 7) {
         const procParts = els[1].split(subSep);
-        const cpt = procParts.length > 1 ? procParts[1] : "";
-        const mods = procParts.slice(2).filter(Boolean);
-        const pointers = els[7].split(subSep).filter(Boolean);
+        const cpt = (procParts.length > 1 ? procParts[1] : "").trim().toUpperCase();
+        const mods = procParts.slice(2).map((m) => m.trim().toUpperCase()).filter(Boolean);
+        const pointers = els[7].split(subSep).map((p) => p.trim()).filter(Boolean);
+        const rawUnits = (els[4] || "").trim();
+        const units = rawUnits === "" ? 1 : Number(rawUnits);
         currentClaim.lines.push({
           line_num: currentClaim.lines.length + 1,
           cpt,
           modifiers: mods,
           charge: parseFloat(els[2] || "0") || 0,
+          units: Number.isFinite(units) ? units : 0,
           dx_pointers: pointers,
           dos: null,
         });
@@ -570,14 +584,45 @@ export class PreClearinghouseEngine {
       }
     }
 
-    // --- GATE 3: NCCI BUNDLING & MODIFIER CHECKS ---
-    const cptMap = new Map<string, ServiceLine>();
+    // --- GATE 3a: CPT FORMAT, LINE CHARGE & UNITS GUARDS ---
     for (const line of claim.lines) {
-      if (!cptMap.has(line.cpt)) cptMap.set(line.cpt, line);
+      if (!/^[A-Z0-9]{5}$/.test(line.cpt)) {
+        alerts.push({
+          gate: "3. NCCI & Modifiers",
+          severity: "BLOCK",
+          predicted_carc: "CO-16",
+          segment: `SV101 (Line ${line.line_num})`,
+          reason: `Procedure code '${line.cpt || "(blank)"}' is not a valid 5-character CPT/HCPCS code.`,
+          fix_action: "Correct SV101-2 to a valid 5-character CPT/HCPCS code.",
+        });
+      }
+      if (!Number.isFinite(line.charge) || line.charge <= 0) {
+        alerts.push({
+          gate: "3. NCCI & Modifiers",
+          severity: "BLOCK",
+          predicted_carc: "CO-16",
+          segment: `SV102 (Line ${line.line_num})`,
+          reason: `Service line charge ($${Number.isFinite(line.charge) ? line.charge.toFixed(2) : "invalid"}) must be greater than $0.00.`,
+          fix_action: "Enter a valid positive billed charge in SV102.",
+        });
+      }
+      if (line.units !== undefined && (!Number.isFinite(line.units) || line.units <= 0)) {
+        alerts.push({
+          gate: "3. NCCI & Modifiers",
+          severity: "BLOCK",
+          predicted_carc: "CO-16",
+          segment: `SV104 (Line ${line.line_num})`,
+          reason: `Service line units (${line.units}) must be greater than 0.`,
+          fix_action: "Correct SV104 to the actual positive unit count billed.",
+        });
+      }
     }
+
+    // --- GATE 3: NCCI BUNDLING & MODIFIER CHECKS ---
     // Gate 3b: Same-CPT duplicate service line check without laterality/repeat modifier
     const cptCounts = new Map<string, ServiceLine[]>();
     for (const line of claim.lines) {
+      if (!line.cpt) continue;
       const bucket = cptCounts.get(line.cpt) ?? [];
       bucket.push(line);
       cptCounts.set(line.cpt, bucket);
@@ -600,18 +645,25 @@ export class PreClearinghouseEngine {
       }
     }
     for (const rule of BUNDLING_MODIFIER_RULES) {
-      const lineA = cptMap.get(rule.cptA);
-      const lineB = cptMap.get(rule.cptB);
+      const linesA = cptCounts.get(rule.cptA) ?? [];
+      const linesB = cptCounts.get(rule.cptB) ?? [];
+      if (linesA.length === 0 || linesB.length === 0) continue;
       const accepted = [rule.requiredModifier, ...(rule.alternateModifiers ?? [])];
-      const hasValidMod = lineA
-        ? lineA.modifiers.some((m) => accepted.includes(m))
-        : false;
-      if (lineA && lineB && !hasValidMod) {
+      const matchedPair = linesA.find((la) =>
+        linesB.some((lb) => {
+          const dosA = la.dos || claim.claim_dos || "";
+          const dosB = lb.dos || claim.claim_dos || "";
+          return !dosA || !dosB || dosA === dosB;
+        })
+      );
+      if (!matchedPair) continue;
+      const hasValidMod = matchedPair.modifiers.some((m) => accepted.includes(m));
+      if (!hasValidMod) {
         alerts.push({
           gate: "3. NCCI & Modifiers",
           severity: "BLOCK",
           predicted_carc: "CO-97 / CO-4",
-          segment: `SV1*HC:${rule.cptA} (Line ${lineA.line_num})`,
+          segment: `SV1*HC:${rule.cptA} (Line ${matchedPair.line_num})`,
           reason: `CPT ${rule.cptA} billed alongside ${rule.cptB} without required Modifier ${accepted.join("/")}.`,
           fix_action: `Verify separate documentation and append Modifier ${accepted.join(" or ")} to ${rule.cptA}.`,
         });
@@ -644,6 +696,20 @@ export class PreClearinghouseEngine {
           reason: `Missing diagnosis pointer on CPT ${line.cpt}.`,
           fix_action: "Map at least one valid ICD-10 pointer in SV107.",
         });
+      } else {
+        for (const ptr of line.dx_pointers) {
+          const idx = /^\d+$/.test(ptr) ? Number(ptr) : 0;
+          if (idx < 1 || idx > claim.diagnoses.length) {
+            alerts.push({
+              gate: "4. Medical Necessity",
+              severity: "BLOCK",
+              predicted_carc: "CO-16 (M76)",
+              segment: `SV107 (Line ${line.line_num})`,
+              reason: `Diagnosis pointer '${ptr}' on CPT ${line.cpt} does not match any HI diagnosis (claim has ${claim.diagnoses.length}).`,
+              fix_action: `Update SV107 to point between 1 and ${Math.max(1, claim.diagnoses.length)} or add the missing ICD-10 in HI.`,
+            });
+          }
+        }
       }
       const allowedDx = MEDICAL_NECESSITY_LCD[line.cpt];
       if (allowedDx) {
