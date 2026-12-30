@@ -33,7 +33,7 @@ export function PlaceholdersAndVanishInput({
 
   return (
     <form
-      className="w-full relative max-w-2xl mx-auto bg-[#0B1220] h-12 rounded-2xl overflow-hidden shadow-xl border border-[#223356] transition duration-200 focus-within:border-[#2DE1C2]"
+      className="w-full relative max-w-2xl mx-auto bg-[#0B1220] h-12 rounded-2xl overflow-hidden shadow-xl border border-[#223356] transition duration-200 focus-within:border-white/70"
       onSubmit={onSubmit}
     >
       <input

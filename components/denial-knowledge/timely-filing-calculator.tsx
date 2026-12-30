@@ -1,17 +1,11 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { motion } from "framer-motion";
 import {
   Clock,
-  Calendar,
   AlertTriangle,
   CheckCircle2,
   FileCheck,
-  ShieldAlert,
-  ArrowRight,
-  Sparkles,
-  Info,
 } from "lucide-react";
 
 interface PayerDeadlineProfile {
@@ -205,7 +199,7 @@ export function TimelyFilingCalculator() {
       );
     }
     return (
-      <span className="px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-mono font-bold flex items-center gap-1">
+      <span className="px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-white/30 text-xs font-mono font-bold flex items-center gap-1">
         <CheckCircle2 className="w-3.5 h-3.5" />
         SAFE ({daysRemaining}d left)
       </span>
@@ -344,7 +338,7 @@ export function TimelyFilingCalculator() {
               Due By: {calculations.decisionMandateStr}
             </div>
           </div>
-          <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold self-start">
+          <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-white/30 font-bold self-start">
             Prompt Payment Enforced
           </span>
         </div>

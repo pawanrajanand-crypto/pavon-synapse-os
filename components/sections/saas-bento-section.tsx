@@ -9,18 +9,16 @@ import {
   SaasReveal,
   AnimatedMetricValue,
 } from "@/components/ui/saas-motion";
+import { GovernanceKingCard } from "@/components/ui/governance-king-card";
 import {
   ShieldCheck,
   Swords,
   Scale,
   FileSignature,
   ListOrdered,
-  Lock,
   ArrowUpRight,
   Sparkles,
-  CheckCircle2,
   AlertTriangle,
-  Zap,
   TrendingDown,
 } from "lucide-react";
 
@@ -34,7 +32,7 @@ const TELEMETRY_DELTAS = [
     decimals: 1,
     delta: "-88% Leakage",
     accent: "text-[#34E8B8]",
-    badgeClass: "bg-[#34E8B8]/12 text-[#34E8B8] border-[#34E8B8]/30",
+    badgeClass: "bg-[#34E8B8]/12 text-[#34E8B8] border-white/30",
   },
   {
     metric: "First-Pass Auto-Cure",
@@ -84,7 +82,7 @@ export function SaasBentoSection() {
   return (
     <section
       id="platform"
-      className="py-16 sm:py-20 lg:py-24 bg-[#070B13] border-b border-[#1E293B] relative overflow-hidden"
+      className="scroll-mt-24 py-12 sm:py-14 lg:py-16 bg-[#070B13] border-b border-[#1E293B] relative overflow-hidden"
     >
       {/* Subtle top-down architectural glow */}
       <div
@@ -92,22 +90,22 @@ export function SaasBentoSection() {
         className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[280px] bg-[radial-gradient(ellipse_at_top,rgba(103,227,249,0.08),transparent_70%)]"
       />
 
-      <div className="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-10">
+      <div className="w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-10">
         {/* Crisp SaaS Product Header */}
         <SaasReveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#34E8B8]/10 border border-[#34E8B8]/25 text-[#34E8B8] text-[11px] font-mono font-semibold uppercase tracking-widest mb-3.5">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.07] border border-white/35 text-[#34E8B8] text-[11px] font-mono font-semibold uppercase tracking-widest mb-3.5">
               <Sparkles className="w-3.5 h-3.5" />
-              Autonomous Control Plane
+              Core Platform
             </div>
             <h2 className="text-[1.85rem] sm:text-4xl lg:text-[2.65rem] font-display font-bold text-[#F2F6FA] tracking-[-0.022em] leading-[1.15] text-balance">
-              One OS to Intercept Denials, Defeat Payer Bots, and{" "}
-              <span className="text-clinical-gradient">Accelerate Cash.</span>
+              Catch Preventable Denials Before Submission and{" "}
+              <span className="text-clinical-gradient">Speed Up Appeals.</span>
             </h2>
           </div>
 
           <p className="text-[15px] sm:text-base text-slate-400 font-body leading-[1.68] max-w-[46ch] text-pretty">
-            Replace fragmented billing queues with deterministic pre-flight validation, real-time FHIR R4 policy intelligence, and automated appeal synthesis.
+            Bring 837P claim scrubbing, 835 remittance auditing, live CMS lookups, and appeal drafting into one workspace.
           </p>
         </SaasReveal>
 
@@ -156,7 +154,7 @@ export function SaasBentoSection() {
             <SaasGlowCard className="p-6 h-full flex flex-col justify-between gap-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-xl bg-[#34E8B8]/12 border border-[#34E8B8]/30 text-[#34E8B8]">
+                  <div className="p-2.5 rounded-xl bg-white/[0.07] border border-white/35 text-[#34E8B8]">
                     <ShieldCheck className="w-5 h-5" />
                   </div>
                   <div>
@@ -164,7 +162,7 @@ export function SaasBentoSection() {
                       <h3 className="text-lg font-heading font-medium text-[#F2F6FA]">
                         6-Gate Pre-Flight 837P Firewall
                       </h3>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#34E8B8]/12 text-[#34E8B8] border border-[#34E8B8]/30">
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/[0.07] text-[#34E8B8] border border-white/35">
                         LIVE ENGINE
                       </span>
                     </div>
@@ -187,7 +185,7 @@ export function SaasBentoSection() {
                 {PREFLIGHT_GATES.map((gate, i) => {
                   const tone =
                     gate.status === "PASS"
-                      ? "border-[#34E8B8]/25 bg-[#34E8B8]/8 text-[#34E8B8]"
+                      ? "border-white/35 bg-white/[0.06] text-[#34E8B8]"
                       : gate.status === "BLOCKED"
                       ? "border-[#FB7D95]/35 bg-[#FB7D95]/10 text-[#FB7D95]"
                       : "border-[#F2C97D]/30 bg-[#F2C97D]/10 text-[#F2C97D]";
@@ -357,7 +355,7 @@ export function SaasBentoSection() {
                   Expected-Yield Queue Ranking
                 </h3>
                 <p className="text-xs sm:text-[13px] text-slate-400 mt-1">
-                  Prioritizes every claim by Net Cash Yield × Overturn Probability ÷ Effort — delivering 3.8× cash per analyst hour.
+                  Prioritizes every claim by Net Cash Yield × Overturn Probability ÷ Effort — modeled at 3.8× cash per analyst hour.
                 </p>
               </div>
 
@@ -374,41 +372,9 @@ export function SaasBentoSection() {
             </SaasGlowCard>
           </SaasReveal>
 
-          {/* Tile 6 (Span 3): Human-in-the-Loop Policy Gate Bar */}
+          {/* Tile 6 (Span 3): Flagship Bing/Fluent Governance & Causal RCA King Card */}
           <SaasReveal delay={0.14} className="md:col-span-2 lg:col-span-3">
-            <div className="rounded-2xl border border-[#34E8B8]/25 bg-gradient-to-r from-[#0B1525] via-[#0A1322] to-[#0B1525] p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-              <div className="flex items-center gap-3.5">
-                <div className="p-2.5 rounded-xl bg-[#34E8B8]/12 border border-[#34E8B8]/30 text-[#34E8B8] shrink-0">
-                  <Lock className="w-5 h-5" />
-                </div>
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-sm sm:text-base font-heading font-medium text-[#F2F6FA]">
-                      Zero Autonomous Malpractice · Human-in-the-Loop Cryptographic Gate
-                    </h3>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#34E8B8]/12 text-[#34E8B8] border border-[#34E8B8]/30">
-                      2FA SIGNED
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-400 mt-0.5">
-                    Every appeal letter, modifier change, and EHR scheduling hard-stop requires explicit credentialed supervisor sign-off before commit.
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 shrink-0 font-mono text-[11px]">
-                <span className="inline-flex items-center gap-1.5 text-[#34E8B8]">
-                  <CheckCircle2 className="w-4 h-4" />
-                  Audit Log Active
-                </span>
-                <Link
-                  href="/platform/root-cause-analysis"
-                  className="px-3.5 py-2 rounded-xl bg-[#101A2F] hover:bg-[#172440] border border-[#1E293B] text-[#F2F6FA] inline-flex items-center gap-1.5 transition-colors"
-                >
-                  <Zap className="w-3.5 h-3.5 text-[#67E3F9]" />
-                  <span>Explore Causal RCA</span>
-                </Link>
-              </div>
-            </div>
+            <GovernanceKingCard />
           </SaasReveal>
         </div>
       </div>

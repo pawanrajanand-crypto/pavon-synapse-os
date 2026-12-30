@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { SaasBorderBeam, SaasGlowCard, SaasReveal } from "@/components/ui/saas-motion";
 import { STRIPE_PLANS, type PlanTierId } from "@/lib/stripe-plans";
 import { useAuth } from "@/components/context/auth-context";
+import { getSupabaseBrowserClient } from "@/lib/supabase";
 import {
   CheckCircle2,
   Sparkles,
@@ -35,24 +36,33 @@ export function SaasPricingSection() {
     setLoadingPlan(planId);
     setCheckoutNotice(null);
     try {
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      const sb = getSupabaseBrowserClient();
+      if (sb) {
+        const { data } = await sb.auth.getSession();
+        if (data.session?.access_token) {
+          headers.Authorization = `Bearer ${data.session.access_token}`;
+        }
+      }
+
       const res = await fetch("/api/stripe/checkout", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({
           planId,
           billingCycle,
-          userId: user?.id,
+          userId: headers.Authorization ? user?.id : undefined,
           email: user?.email,
         }),
       });
       const json = (await res.json()) as { url?: string; error?: string; configured?: boolean };
       if (res.ok && json.url) {
-        window.location.href = json.url;
+        window.location.assign(json.url);
         return;
       }
       setCheckoutNotice(
         json.error ||
-          "Stripe checkout is ready — add STRIPE_SECRET_KEY in Netlify Environment Variables to accept live cards."
+          "Online checkout isn't active in this sandbox yet. Request a free 835 audit or contact us to activate a plan."
       );
     } catch {
       setCheckoutNotice("Could not reach checkout endpoint. Try requesting a Free 835 Audit below.");
@@ -64,24 +74,24 @@ export function SaasPricingSection() {
   return (
     <section
       id="pricing"
-      className="py-16 sm:py-20 lg:py-24 bg-[#060A13] border-b border-white/[0.08] relative overflow-hidden"
+      className="py-6 sm:py-8 bg-[#060A13] border-b border-white/[0.08] relative overflow-hidden"
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[880px] h-[300px] bg-[radial-gradient(ellipse_at_top,rgba(52,232,184,0.1),transparent_70%)]"
+        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[880px] h-[220px] bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.09),transparent_70%)]"
       />
 
-      <div className="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Header + Animated Billing Cycle Switch */}
-        <SaasReveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        <SaasReveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-4">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full liquid-glass-pill border border-[#34E8B8]/30 text-[#34E8B8] text-[11px] font-mono font-semibold uppercase tracking-widest mb-3.5">
-              <CreditCard className="w-3.5 h-3.5" />
-              Real-Time SaaS Checkout · Stripe Powered
+            <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-white/[0.08] border border-slate-900/15 dark:border-white/35 text-emerald-700 dark:text-[#34E8B8] text-[10px] font-mono font-semibold uppercase tracking-widest mb-2">
+              <CreditCard className="w-3 h-3" />
+              Self-Serve Analyst Tool · Guided Pilots for Teams
             </div>
-            <h2 className="text-[1.85rem] sm:text-4xl lg:text-[2.65rem] font-display font-bold text-[#F2F6FA] tracking-[-0.022em] leading-[1.15] text-balance">
-              Start Self-Serve at $79/mo.{" "}
-              <span className="text-clinical-gradient">Zero Percent-of-Collections Tax.</span>
+            <h2 className="text-[1.6rem] sm:text-3xl lg:text-[2.1rem] font-display font-bold text-[#F2F6FA] tracking-[-0.022em] leading-[1.12] text-balance">
+              Start at {billingCycle === "annual" ? "$79" : "$99"}/mo.{" "}
+              <span className="text-clinical-gradient">No Percent-of-Collections Fee.</span>
             </h2>
           </div>
 
@@ -94,22 +104,22 @@ export function SaasPricingSection() {
                   key={cycle}
                   type="button"
                   onClick={() => setBillingCycle(cycle)}
-                  className={`relative px-4 py-2 rounded-lg text-xs font-mono font-semibold transition-colors cursor-pointer ${
-                    isActive ? "text-[#060B14]" : "text-slate-400 hover:text-slate-200"
+                  className={`tab-bubble-outpush relative px-4 py-2 rounded-xl text-xs font-mono font-semibold transition-colors cursor-pointer ${
+                    isActive ? "tab-bubble-active text-[#060B14]" : "text-slate-400 hover:text-slate-200"
                   }`}
                 >
                   {isActive && (
                     <motion.span
                       layoutId="billingCyclePill"
-                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                      className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#34E8B8] to-[#67E3F9]"
+                      transition={{ type: "spring", stiffness: 520, damping: 20 }}
+                      className="absolute inset-0 rounded-xl bg-gradient-to-b from-[#5FF5CE] via-[#34E8B8] to-[#38BDF8] shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.6)]"
                     />
                   )}
                   <span className="relative z-10 flex items-center gap-1.5">
                     {cycle === "annual" ? "Annual" : "Monthly"}
                     {cycle === "annual" && (
                       <span
-                        className={`text-[10px] px-1.5 py-0.2 rounded ${
+                        className={`text-[10px] px-1.5 py-0.5 rounded ${
                           isActive
                             ? "bg-[#060B14]/15 text-[#060B14]"
                             : "bg-[#34E8B8]/15 text-[#34E8B8]"
@@ -146,46 +156,49 @@ export function SaasPricingSection() {
           </div>
         )}
 
-        {/* 4 Commercial Tiers (3 Live Stripe Self-Serve + 1 Custom Clearinghouse API) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 items-stretch">
+        {/* 4 Commercial Tiers (1 Self-Serve Stripe Tool + 2 Guided 30-Day Shadow Pilots + 1 Custom Clearinghouse API) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
           {STRIPE_PLANS.map((tier, idx) => {
             const Icon = PLAN_ICONS[tier.id];
             const activePrice =
               billingCycle === "annual" ? tier.annualDisplay : tier.monthlyDisplay;
             const isLoading = loadingPlan === tier.id;
+            const isSelfServe = tier.checkoutMode === "stripe";
 
             const cardBody = (
-              <div className="p-6 h-full flex flex-col justify-between gap-6">
+              <div className="p-4 h-full flex flex-col justify-between gap-3">
                 <div>
-                  <div className="flex items-center justify-between gap-2 mb-3.5">
-                    <div className="flex items-center gap-2">
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <div className="flex items-center gap-2 min-w-0">
                       <div
-                        className={`p-2 rounded-xl border ${
+                        className={`p-1.5 rounded-xl border shrink-0 ${
                           tier.featured
-                            ? "bg-[#34E8B8]/15 border-[#34E8B8]/40 text-[#34E8B8]"
+                            ? "bg-[#34E8B8]/15 border-white/40 text-[#34E8B8]"
                             : "bg-[#101827] border-[#1E293B] text-[#67E3F9]"
                         }`}
                       >
                         <Icon className="w-4 h-4" />
                       </div>
-                      <h3 className="text-base font-heading font-semibold text-[#F2F6FA]">
+                      <h3 className="text-[14.5px] font-heading font-semibold text-[#F2F6FA] leading-tight">
                         {tier.name}
                       </h3>
                     </div>
                   </div>
 
-                  {tier.badge && (
-                    <span className="inline-block mb-2.5 text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#34E8B8]/15 text-[#34E8B8] border border-[#34E8B8]/35">
-                      {tier.badge}
-                    </span>
-                  )}
+                  <div className="min-h-[22px] mb-1.5 flex items-center">
+                    {tier.badge && (
+                      <span className="inline-block text-[9.5px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-white/[0.08] text-[#34E8B8] border border-slate-900/15 dark:border-white/35">
+                        {tier.badge}
+                      </span>
+                    )}
+                  </div>
 
-                  <p className="text-xs text-slate-400 leading-relaxed min-h-[2.75rem]">
+                  <p className="text-[11px] text-slate-400 leading-snug min-h-[2.85rem]">
                     {tier.tagline}
                   </p>
 
                   {/* Animated Price Swap */}
-                  <div className="my-4 pb-4 border-b border-white/[0.08] flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                  <div className="my-2.5 pb-2.5 border-b border-white/[0.08] flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                     <div className="flex items-baseline gap-1 whitespace-nowrap">
                       <AnimatePresence mode="wait">
                         <motion.span
@@ -194,23 +207,23 @@ export function SaasPricingSection() {
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0.2, y: -6 }}
                           transition={{ duration: 0.18 }}
-                          className="text-3xl font-heading font-semibold text-[#F2F6FA] tabular-nums"
+                          className="text-2xl sm:text-[1.65rem] font-heading font-semibold text-[#F2F6FA] tabular-nums leading-none"
                         >
                           {activePrice}
                         </motion.span>
                       </AnimatePresence>
-                      <span className="text-xs font-mono text-slate-400">/ mo</span>
+                      <span className="text-[11px] font-mono text-slate-400">/ mo</span>
                     </div>
                     {billingCycle === "annual" && (
-                      <span className="text-[11px] font-mono text-slate-400 whitespace-nowrap">
+                      <span className="text-[10px] font-mono text-slate-400 whitespace-nowrap">
                         billed yearly
                       </span>
                     )}
                   </div>
 
-                  <ul className="space-y-2 text-xs text-slate-300">
+                  <ul className="space-y-1 text-[11px] text-slate-300">
                     {tier.features.map((feat) => (
-                      <li key={feat} className="flex items-start gap-2">
+                      <li key={feat} className="flex items-start gap-1.5">
                         <CheckCircle2 className="w-3.5 h-3.5 text-[#34E8B8] shrink-0 mt-0.5" />
                         <span className="leading-snug">{feat}</span>
                       </li>
@@ -218,40 +231,64 @@ export function SaasPricingSection() {
                   </ul>
                 </div>
 
-                <div className="pt-2">
-                  <button
-                    type="button"
-                    disabled={Boolean(loadingPlan)}
-                    onClick={() => handleCheckout(tier.id)}
-                    className={`w-full py-3 px-4 rounded-xl font-mono font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60 ${
-                      tier.featured || tier.id === "pro_biller"
-                        ? "saas-cta-shimmer bg-gradient-to-r from-[#34E8B8] to-[#67E3F9] text-[#060B14] shadow-[0_8px_28px_rgba(52,232,184,0.28)]"
-                        : "bg-white/[0.05] hover:bg-white/[0.1] text-[#F2F6FA] border border-white/[0.12] hover:border-[#34E8B8]/45"
-                    }`}
-                  >
-                    {isLoading ? (
-                      <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        <span>Opening Stripe…</span>
-                      </>
-                    ) : (
-                      <>
-                        <CreditCard className="w-3.5 h-3.5" />
-                        <span>{tier.ctaLabel}</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </>
-                    )}
-                  </button>
+                <div className="pt-1">
+                  {isSelfServe ? (
+                    <button
+                      type="button"
+                      disabled={Boolean(loadingPlan)}
+                      onClick={() => handleCheckout(tier.id)}
+                      className="w-full py-2.5 px-3.5 rounded-xl font-mono font-bold text-[11.5px] flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-60 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-[#34E8B8] border border-emerald-600/35 dark:border-[#34E8B8]/55"
+                    >
+                      {isLoading ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <span>Opening Stripe…</span>
+                        </>
+                      ) : (
+                        <>
+                          <CreditCard className="w-3.5 h-3.5" />
+                          <span>{tier.ctaLabel}</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </>
+                      )}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        window.dispatchEvent(
+                          new CustomEvent("dcr:open-audit-modal", {
+                            detail: {
+                              source: `Pricing Tier: ${tier.name} (${activePrice}/mo ${billingCycle})`,
+                              orgType: tier.auditOrgType,
+                              monthlyVolume: tier.auditVolume,
+                              primaryPain: tier.auditPrimaryPain,
+                              planInterest: `${tier.name} (${activePrice}/mo ${billingCycle})`,
+                            },
+                          })
+                        )
+                      }
+                      className={`w-full py-2.5 px-3.5 rounded-xl font-mono font-bold text-[11.5px] flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                        tier.featured
+                          ? "saas-cta-shimmer bg-gradient-to-r from-[#34E8B8] to-[#67E3F9] text-[#060B14] border border-white/60 shadow-[0_8px_28px_rgba(255,255,255,0.22)]"
+                          : "bg-white/[0.05] hover:bg-white/[0.1] text-[#F2F6FA] border border-white/25 hover:border-white/55"
+                      }`}
+                    >
+                      <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                      <span>{tier.ctaLabel}</span>
+                      <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                    </button>
+                  )}
                 </div>
               </div>
             );
 
             return (
-              <SaasReveal key={tier.id} delay={idx * 0.05}>
+              <SaasReveal key={tier.id} delay={idx * 0.05} className="h-full">
                 {tier.featured ? (
                   <SaasBorderBeam
                     accent="mint"
-                    className="h-full shadow-[0_24px_70px_-20px_rgba(52,232,184,0.24)]"
+                    className="h-full shadow-[0_24px_70px_-20px_rgba(255,255,255,0.20)]"
                     innerClassName="h-full bg-[#0A1222]"
                   >
                     {cardBody}
@@ -264,43 +301,45 @@ export function SaasPricingSection() {
           })}
 
           {/* 4th Card: Custom Clearinghouse / BAA Enclave */}
-          <SaasReveal delay={0.15}>
+          <SaasReveal delay={0.15} className="h-full">
             <SaasGlowCard className="h-full">
-              <div className="p-6 h-full flex flex-col justify-between gap-6">
+              <div className="p-4 h-full flex flex-col justify-between gap-3">
                 <div>
-                  <div className="flex items-center gap-2 mb-3.5">
-                    <div className="p-2 rounded-xl bg-[#101827] border border-[#1E293B] text-[#B8A8FF]">
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="p-1.5 rounded-xl bg-[#101827] border border-[#1E293B] text-[#B8A8FF] shrink-0">
                       <Server className="w-4 h-4" />
                     </div>
-                    <h3 className="text-base font-heading font-semibold text-[#F2F6FA]">
+                    <h3 className="text-[14.5px] font-heading font-semibold text-[#F2F6FA] leading-tight">
                       Clearinghouse API
                     </h3>
                   </div>
 
-                  <span className="inline-block mb-2.5 text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#B8A8FF]/15 text-[#B8A8FF] border border-[#B8A8FF]/35">
-                    DEDICATED VPC + BAA
-                  </span>
-
-                  <p className="text-xs text-slate-400 leading-relaxed min-h-[2.75rem]">
-                    Single-tenant HIPAA BAA enclave &amp; sub-100ms REST/EDI clearinghouse infrastructure.
-                  </p>
-
-                  <div className="my-4 pb-4 border-b border-white/[0.08] flex items-baseline gap-1.5">
-                    <span className="text-3xl font-heading font-semibold text-[#F2F6FA]">
-                      Custom
+                  <div className="min-h-[22px] mb-1.5 flex items-center">
+                    <span className="inline-block text-[9.5px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#B8A8FF]/15 text-[#B8A8FF] border border-[#B8A8FF]/35">
+                      DEDICATED VPC + BAA
                     </span>
-                    <span className="text-xs font-mono text-slate-400">annual SLA</span>
                   </div>
 
-                  <ul className="space-y-2 text-xs text-slate-300">
+                  <p className="text-[11px] text-slate-400 leading-snug min-h-[2.85rem]">
+                    Single-tenant HIPAA BAA enclave and dedicated REST/EDI clearinghouse API.
+                  </p>
+
+                  <div className="my-2.5 pb-2.5 border-b border-white/[0.08] flex items-baseline gap-1.5">
+                    <span className="text-2xl sm:text-[1.65rem] font-heading font-semibold text-[#F2F6FA] leading-none">
+                      Custom
+                    </span>
+                    <span className="text-[11px] font-mono text-slate-400">annual SLA</span>
+                  </div>
+
+                  <ul className="space-y-1 text-[11px] text-slate-300">
                     {[
                       "Dedicated HIPAA BAA AWS/GCP VPC enclave",
-                      "Sub-100ms p99 SLA across /scrub-837p & /counter-ai",
-                      "Custom regional payer bot playbooks & fee schedules",
-                      "White-label multi-client BPO partner licensing",
-                      "2FA cryptographic human-in-the-loop audit exports",
+                      "Dedicated SLA for batch 837P scrubbing & 835 auditing",
+                      "Custom payer rulesets & contract fee schedules",
+                      "Multi-client billing company partner licensing",
+                      "Supervisor sign-off & exportable audit logs",
                     ].map((feat) => (
-                      <li key={feat} className="flex items-start gap-2">
+                      <li key={feat} className="flex items-start gap-1.5">
                         <CheckCircle2 className="w-3.5 h-3.5 text-[#B8A8FF] shrink-0 mt-0.5" />
                         <span className="leading-snug">{feat}</span>
                       </li>
@@ -308,7 +347,7 @@ export function SaasPricingSection() {
                   </ul>
                 </div>
 
-                <div className="pt-2">
+                <div className="pt-1">
                   <button
                     type="button"
                     onClick={() =>
@@ -317,11 +356,13 @@ export function SaasPricingSection() {
                           detail: {
                             source: "Enterprise Clearinghouse Tier",
                             orgType: "Hospital / Health System",
+                            monthlyVolume: "250,000+ claims / mo (Multi-Client)",
+                            planInterest: "Clearinghouse API (Custom Annual SLA)",
                           },
                         })
                       )
                     }
-                    className="w-full py-3 px-4 rounded-xl font-mono font-semibold text-xs bg-white/[0.05] hover:bg-white/[0.1] text-[#F2F6FA] border border-white/[0.12] hover:border-[#B8A8FF]/50 flex items-center justify-center gap-2 transition-all cursor-pointer"
+                    className="w-full py-2.5 px-3.5 rounded-xl font-mono font-semibold text-[11.5px] bg-white/[0.05] hover:bg-white/[0.1] text-[#F2F6FA] border border-white/[0.12] hover:border-[#B8A8FF]/50 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5 text-[#B8A8FF]" />
                     <span>Request Enclave Proposal</span>
@@ -334,10 +375,10 @@ export function SaasPricingSection() {
         </div>
 
         {/* Compliance & Safe Harbor Note */}
-        <div className="mt-6 flex items-center justify-center gap-2 text-[11px] font-mono text-slate-400 text-center">
+        <div className="mt-3 flex items-center justify-center gap-2 text-[10.5px] font-mono text-slate-400 text-center">
           <ShieldCheck className="w-3.5 h-3.5 text-[#34E8B8] shrink-0" />
           <span>
-            Self-serve plans operate strictly on browser-scrubbed Safe Harbor (`45 CFR § 164.514(b)`) Zero-PHI data · Upgrade to dedicated BAA enclave for live PHI ingestion.
+            Self-serve Pro Biller operates strictly on browser-scrubbed Safe Harbor (45 CFR § 164.514(b)) Zero-PHI data · Clinic Growth &amp; Health System tiers begin with a free de-identified 835 audit and BAA-gated 30-day shadow pilot.
           </span>
         </div>
       </div>

@@ -134,7 +134,7 @@ export function KpiGrid() {
           viewport={{ once: true, amount: "some" }}
           transition={{ duration: 0.35, delay: idx * 0.03, ease: [0.16, 1, 0.3, 1] }}
           whileHover={{ y: -4, transition: { duration: 0.2 } }}
-          className="rounded-xl border border-[#1E293B] bg-[#0B1220] p-4 sm:p-5 flex flex-col justify-between hover:border-[#20D9B7]/50 hover:shadow-[0_10px_25px_-8px_rgba(32,217,183,0.18)] transition-all shadow-sm relative overflow-hidden"
+          className="rounded-xl border border-[#1E293B] bg-[#0B1220] p-4 sm:p-5 flex flex-col justify-between hover:border-white/50 hover:shadow-[0_10px_25px_-8px_rgba(255,255,255,0.18)] transition-all shadow-sm relative overflow-hidden"
         >
           <div>
             <div className="flex items-center justify-between text-xs text-white/90 mb-1 font-heading font-medium tracking-tight">

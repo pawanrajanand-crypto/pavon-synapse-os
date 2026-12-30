@@ -9,10 +9,8 @@ import {
   Send,
   X,
   Minimize2,
-  Maximize2,
   Sparkles,
   Bot,
-  Radio,
   Copy,
   Check,
   Square,
@@ -21,17 +19,17 @@ import {
   Layers,
   CheckCircle2,
   GitFork,
-  Flame,
   ShieldAlert,
   Zap,
+  DollarSign,
 } from "lucide-react";
-import { BrandLogo } from "@/components/ui/brand-logo";
+import { ClinicalPulseOrb } from "@/components/ui/clinical-pulse-orb";
 import { InlineRichText } from "@/components/ui/inline-rich-text";
 import {
-  runSmartCopilotTurn,
   type CopilotMemory,
   type SmartCopilotResponse,
 } from "@/lib/smart-copilot-engine";
+import { scrubFreeTextPhiInBrowser } from "@/lib/phi-safe-harbor-scrubber";
 
 interface DenialCategoryInfo {
   id: string;
@@ -366,7 +364,7 @@ const INITIAL_MESSAGES: ChatMessage[] = [
   {
     id: "welcome-1",
     sender: "bot",
-    text: "Hey — **PavON** here (**Pavan Raj. G**, always **ON** across the bridge). Think of me as your direct line inside Denial Control Room: I stay tuned into Front Desk (`270/271`), Prior Auth (`278`), `837P` scrubbing, `835` remits, and appeals (`79 CARCs · 30 RARCs · 8 Payers · NSA IDR`) so zero revenue slips through. What are we clearing right now?",
+    text: "Hey — **PavON** here (**Pavan Raj. G**, always **ON** across the bridge). Think of me as your direct line inside Denial Control Room: I stay tuned into Front Desk (`270/271`), Prior Auth (`278`), `837P` scrubbing, `835` remits, and appeals (`100 CARCs · 45 RARCs · 14 PLBs · 16 277CA · 19 Prompt-Pay States`) so zero revenue slips through. What are we clearing right now?",
     timestamp: "Just now",
     category: DENIAL_CATEGORIES[0],
   },
@@ -374,24 +372,24 @@ const INITIAL_MESSAGES: ChatMessage[] = [
 
 const CONSOLE_QUICK_CHIPS = [
   {
-    label: "Battle of Bots",
-    query: "How do we crack the Battle of the Bots (PxDx vs 837P + CMS-0057-F)?",
+    label: "PLB*WO Clawback",
+    query: "How do I dispute a contested PLB*WO recoupment clawback?",
+  },
+  {
+    label: "TX Prompt-Pay",
+    query: "Calculate Texas prompt-pay interest penalty on $18,000 unpaid 75 days",
+  },
+  {
+    label: "277CA A7:507",
+    query: "How do I fix clearinghouse 277CA A7:507 rejection?",
   },
   {
     label: "837P Scrub",
     query: "Scrub sample X12 837P batch across all 6 pre-clearinghouse gates",
   },
   {
-    label: "$38 Arbitrage",
-    query: "Should we appeal or write off a $38 CO-97 denial?",
-  },
-  {
-    label: "CMS-0057-F",
-    query: "Show CMS-0057-F counter-bot defense against nH Predict statistical cutoffs",
-  },
-  {
-    label: "CO-252 Attach",
-    query: "Aetna CO-252 attachment denials on CPT 29881",
+    label: "Ortho Playbook",
+    query: "Show orthopedic spine surgery denial playbook and CMS-0057-F rules",
   },
 ] as const;
 
@@ -428,17 +426,29 @@ export function AiVoiceChatBot() {
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
     const params = new URLSearchParams(window.location.search);
-    if (
+    const shouldOpen = Boolean(
       params.get("bot") ||
-      params.get("chat") ||
-      params.get("voice") ||
-      params.get("categories")
-    ) {
-      setIsConsoleOpen(true);
-    }
-    if (params.get("voice") === "open") setActiveTab("voice");
-    else if (params.get("categories") === "open") setActiveTab("categories");
+        params.get("chat") ||
+        params.get("voice") ||
+        params.get("categories")
+    );
+    const nextTab =
+      params.get("voice") === "open"
+        ? "voice"
+        : params.get("categories") === "open"
+          ? "categories"
+          : null;
+    if (!shouldOpen && !nextTab) return;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      if (shouldOpen) setIsConsoleOpen(true);
+      if (nextTab) setActiveTab(nextTab);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const [isMinimized, setIsMinimized] = useState(false);
@@ -462,9 +472,11 @@ export function AiVoiceChatBot() {
     setCopilotMemory(clean);
   };
 
-  // Voice State
+  // Voice State & Zero-PHI Hardware Lock
   const [isListening, setIsListening] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [cloudMicLocked, setCloudMicLocked] = useState(false);
+  const [voicePhiAlert, setVoicePhiAlert] = useState<string | null>(null);
   const [voiceTranscript, setVoiceTranscript] = useState(
     "Tap to talk live with PavON — ask about CO-197, RARC MA130, NSA IDR, or any payer bottleneck."
   );
@@ -552,16 +564,17 @@ export function AiVoiceChatBot() {
     }
   }, []);
 
-  // Multi-Turn Smart RCM Copilot Synthesizer
+  // Multi-Turn Smart RCM Copilot Synthesizer (lazy-loads reasoning engine on first query)
   const synthesizeDenialIntelligence = useCallback(
-    (
+    async (
       query: string
-    ): {
+    ): Promise<{
       text: string;
       spokenText: string;
       category: DenialCategoryInfo;
       smartMeta: ChatMessage["smartMeta"];
-    } => {
+    }> => {
+      const { runSmartCopilotTurn } = await import("@/lib/smart-copilot-engine");
       const smart = runSmartCopilotTurn(query, copilotMemoryRef.current);
       copilotMemoryRef.current = smart.updatedMemory;
       setCopilotMemory(smart.updatedMemory);
@@ -612,34 +625,35 @@ export function AiVoiceChatBot() {
       setVoiceTranscript(spokenText);
       setIsListening(false);
 
-      const intelligence = synthesizeDenialIntelligence(spokenText);
-      setSelectedCategory(intelligence.category);
+      void synthesizeDenialIntelligence(spokenText).then((intelligence) => {
+        setSelectedCategory(intelligence.category);
 
-      idCounterRef.current += 1;
-      const uId = `voice-u-${idCounterRef.current}`;
-      idCounterRef.current += 1;
-      const bId = `voice-b-${idCounterRef.current}`;
+        idCounterRef.current += 1;
+        const uId = `voice-u-${idCounterRef.current}`;
+        idCounterRef.current += 1;
+        const bId = `voice-b-${idCounterRef.current}`;
 
-      setTimeout(() => {
-        speakText(intelligence.spokenText);
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: uId,
-            sender: "user",
-            text: spokenText,
-            timestamp: "Voice Input",
-          },
-          {
-            id: bId,
-            sender: "bot",
-            text: intelligence.text,
-            timestamp: "Voice Synthesis",
-            category: intelligence.category,
-            smartMeta: intelligence.smartMeta,
-          },
-        ]);
-      }, 400);
+        setTimeout(() => {
+          speakText(intelligence.spokenText);
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: uId,
+              sender: "user",
+              text: spokenText,
+              timestamp: "Voice Input",
+            },
+            {
+              id: bId,
+              sender: "bot",
+              text: intelligence.text,
+              timestamp: "Voice Synthesis",
+              category: intelligence.category,
+              smartMeta: intelligence.smartMeta,
+            },
+          ]);
+        }, 400);
+      });
     },
     [synthesizeDenialIntelligence, speakText]
   );
@@ -672,10 +686,26 @@ export function AiVoiceChatBot() {
 
         recognition.onresult = (event: CustomSpeechRecognitionEvent) => {
           const current = event.resultIndex;
-          const transcript = event.results[current][0].transcript;
-          setVoiceTranscript(transcript);
+          const rawTranscript = event.results[current][0].transcript;
+          const scrubbed = scrubFreeTextPhiInBrowser(rawTranscript);
+          if (scrubbed.redactions > 0) {
+            // Hard Zero-PHI Voice Auto-Stop: abort mic immediately and drop raw utterance
+            try {
+              recognition.stop();
+            } catch {
+              // ignore
+            }
+            setIsListening(false);
+            setVoicePhiAlert(
+              "PHI pattern detected in speech — microphone auto-stopped and utterance dropped before processing."
+            );
+            setVoiceTranscript("[BLOCKED BY ZERO-PHI VOICE LOCK]");
+            return;
+          }
+          setVoicePhiAlert(null);
+          setVoiceTranscript(scrubbed.scrubbedText);
           if (event.results[current].isFinal) {
-            handleVoiceCommandRef.current(transcript);
+            handleVoiceCommandRef.current(scrubbed.scrubbedText);
           }
         };
 
@@ -705,9 +735,14 @@ export function AiVoiceChatBot() {
     }
   }, [messages, isTyping]);
 
-  // Toggle Microphone
+  // Toggle Microphone (respects Zero-PHI Cloud Mic Hard-Lock)
   const toggleListening = () => {
     stopSpeaking();
+    if (cloudMicLocked) {
+      setVoicePhiAlert("Cloud microphone is hard-locked OFF for HIPAA Safe Harbor mode. Use encrypted text chat.");
+      return;
+    }
+    setVoicePhiAlert(null);
     if (isListening) {
       recognitionRef.current?.stop();
       setIsListening(false);
@@ -725,10 +760,11 @@ export function AiVoiceChatBot() {
     }
   };
 
-  // Send Chat Message
+  // Send Chat Message (client-side Zero-PHI scrubbed before dispatch)
   const handleSendMessage = (textToSend?: string) => {
-    const text = (textToSend || inputQuery).trim();
-    if (!text) return;
+    const rawText = (textToSend || inputQuery).trim();
+    if (!rawText) return;
+    const text = scrubFreeTextPhiInBrowser(rawText).scrubbedText;
 
     idCounterRef.current += 1;
     const userMsgId = `usr-${idCounterRef.current}`;
@@ -745,27 +781,30 @@ export function AiVoiceChatBot() {
     setIsTyping(true);
 
     setTimeout(() => {
-      const intelligence = synthesizeDenialIntelligence(text);
-      setSelectedCategory(intelligence.category);
-      idCounterRef.current += 1;
-      const botMsgId = `bot-${idCounterRef.current}`;
+      void synthesizeDenialIntelligence(text).then((intelligence) => {
+        setSelectedCategory(intelligence.category);
+        idCounterRef.current += 1;
+        const botMsgId = `bot-${idCounterRef.current}`;
 
-      const botMsg: ChatMessage = {
-        id: botMsgId,
-        sender: "bot",
-        text: intelligence.text,
-        timestamp: "Just now",
-        category: intelligence.category,
-        smartMeta: intelligence.smartMeta,
-      };
+        const botMsg: ChatMessage = {
+          id: botMsgId,
+          sender: "bot",
+          text: intelligence.text,
+          timestamp: "Just now",
+          category: intelligence.category,
+          smartMeta: intelligence.smartMeta,
+        };
 
-      setMessages((prev) => [...prev, botMsg]);
-      setIsTyping(false);
+        setMessages((prev) => [...prev, botMsg]);
+        setIsTyping(false);
+      });
     }, 320);
   };
 
   const sendRef = useRef(handleSendMessage);
-  sendRef.current = handleSendMessage;
+  useEffect(() => {
+    sendRef.current = handleSendMessage;
+  });
 
   // Listen for global Cmd+K or UI triggers to open PavON with an optional prompt
   useEffect(() => {
@@ -808,23 +847,13 @@ export function AiVoiceChatBot() {
 
   return (
     <>
-      {/* Resting Circle Orb -> Hover Extends Leftward Into Glossy Tool Bar (Layered Over Bottom-Right Corner) */}
+      {/* Dollar-Shaped Neon Yellow Floating Bot -> Hover Extends Leftward Into Glossy Tool Bar */}
       <AnimatePresence>
         {!isConsoleOpen && (
           <div
-            className="fixed bottom-2.5 sm:bottom-3 right-2.5 sm:right-3 flex items-center justify-end select-none pointer-events-none max-w-[calc(100vw-20px)]"
-            style={{ zIndex: 2147483646 }}
+            className="fixed bottom-3 sm:bottom-5 right-3 sm:right-6 flex items-center justify-end select-none pointer-events-none max-w-[calc(100vw-24px)] max-sm:scale-[0.86] max-sm:origin-bottom-right will-change-transform"
+            style={{ zIndex: 2147483646, transform: "translateZ(0)", contain: "layout style" }}
           >
-            {/* Ambient Slow-Drifting Dark Citrus & Burnt Tangerine Glow Behind PavON Bridge */}
-            <div
-              aria-hidden="true"
-              className="animate-liquid-orb pointer-events-none absolute -inset-5 rounded-full blur-2xl"
-              style={{
-                background:
-                  "radial-gradient(circle at 72% 50%, rgba(234,88,12,0.52) 0%, rgba(194,65,12,0.34) 48%, rgba(217,119,6,0.22) 72%, transparent 88%)",
-              }}
-            />
-
             <motion.div
               initial={{ opacity: 0, scale: 0.85 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -837,104 +866,93 @@ export function AiVoiceChatBot() {
                 if (e.pointerType !== "touch") scheduleCloseBar();
               }}
               onFocus={openHoverBar}
-              className="liquid-glass-elevated pointer-events-auto relative flex items-center h-[60px] sm:h-[64px] rounded-full overflow-hidden border-[#EA580C]/65 hover:border-[#F97316] shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.42),0_14px_38px_rgba(194,65,12,0.36),0_0_30px_rgba(234,88,12,0.38)] transition-[border-color,box-shadow] duration-300"
+              data-pavon-bot="true"
+              className="pointer-events-auto relative flex items-center gap-2"
               role="region"
-              aria-label="PavON AI Quick Dock"
+              aria-label="pavON Clinical Pulse AI Quick Dock"
             >
-              {/* Glossy Top Specular Glass Rim */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-3 top-0.5 h-1/2 rounded-t-full bg-gradient-to-b from-white/28 via-orange-300/[0.08] to-transparent"
-              />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-4 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#FDBA74] to-transparent"
-              />
-              <motion.span
-                aria-hidden="true"
-                initial={{ x: "-140%" }}
-                animate={{ x: ["-140%", "240%"] }}
-                transition={{
-                  duration: 1.5,
-                  repeat: Infinity,
-                  repeatDelay: 2.8,
-                  ease: "easeInOut",
-                }}
-                className="pointer-events-none absolute inset-y-0 w-16 -skew-x-12 bg-gradient-to-r from-transparent via-amber-200/35 to-transparent"
-              />
-
-              {/* Window Action Shortcuts + Command Palette (⌘K) Bridge */}
+              {/* High-Contrast Slide-Out Tool Bar When Hovered / Expanded */}
               <motion.div
                 initial={false}
                 animate={{
                   width: isBarExpanded ? "auto" : 0,
                   opacity: isBarExpanded ? 1 : 0,
                 }}
-                transition={{ type: "spring", stiffness: 460, damping: 32, mass: 0.7 }}
+                transition={{ type: "spring", stiffness: 620, damping: 36, mass: 0.55 }}
                 className="overflow-hidden flex items-center shrink-0 relative z-10"
               >
-                <div className="flex items-center gap-1 sm:gap-1.5 pl-2.5 sm:pl-3 pr-1.5 whitespace-nowrap">
+                <div className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-2 rounded-full bg-white/95 dark:bg-[#080E1C]/96 border border-slate-900/20 dark:border-white/30 shadow-[0_14px_38px_rgba(15,23,42,0.22)] dark:shadow-[0_16px_42px_rgba(0,0,0,0.78)] whitespace-nowrap">
                   <button
                     type="button"
+                    data-no-nested-blur="true"
+                    data-liquid-tactile="true"
                     onClick={() => openConsoleTool("chat")}
-                    className="liquid-glass-pill px-2 sm:px-2.5 py-1.5 rounded-full hover:border-[#EA580C]/70 hover:text-[#C2410C] dark:hover:text-[#FDBA74] text-[11px] font-mono font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-1 cursor-pointer"
+                    className="apple-gel-press px-2.5 py-1.5 rounded-full bg-slate-900/[0.08] dark:bg-white/[0.12] hover:bg-slate-900/[0.15] dark:hover:bg-white/[0.22] border border-slate-900/20 dark:border-white/25 text-[11px] font-mono font-bold text-slate-950 dark:text-white flex items-center gap-1 cursor-pointer transition-colors"
                     title="Causal Chat Copilot"
                   >
-                    <MessageSquare className="w-3.5 h-3.5 text-[#EA580C] dark:text-[#FB923C]" />
-                    <span>Chat</span>
+                    <MessageSquare className="w-3.5 h-3.5 relative z-10" />
+                    <span className="relative z-10">Chat</span>
                   </button>
 
                   <button
                     type="button"
+                    data-no-nested-blur="true"
+                    data-liquid-tactile="true"
                     onClick={() => openConsoleTool("voice")}
-                    className="liquid-glass-pill px-2 sm:px-2.5 py-1.5 rounded-full hover:border-[#D97706]/70 hover:text-[#B45309] dark:hover:text-[#FCD34D] text-[11px] font-mono font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-1 cursor-pointer"
+                    className="apple-gel-press px-2.5 py-1.5 rounded-full bg-slate-900/[0.08] dark:bg-white/[0.12] hover:bg-slate-900/[0.15] dark:hover:bg-white/[0.22] border border-slate-900/20 dark:border-white/25 text-[11px] font-mono font-bold text-slate-950 dark:text-white flex items-center gap-1 cursor-pointer transition-colors"
                     title="3D Voice HUD"
                   >
-                    <Mic className="w-3.5 h-3.5 text-[#D97706] dark:text-[#FBBF24]" />
-                    <span>Voice</span>
+                    <Mic className="w-3.5 h-3.5 relative z-10" />
+                    <span className="relative z-10">Voice</span>
                   </button>
 
                   <button
                     type="button"
+                    data-no-nested-blur="true"
+                    data-liquid-tactile="true"
                     onClick={() => openConsoleTool("categories")}
-                    className="liquid-glass-pill px-2 sm:px-2.5 py-1.5 rounded-full hover:border-[#C2410C]/70 hover:text-[#9A3412] dark:hover:text-[#FB923C] text-[11px] font-mono font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-1 cursor-pointer"
+                    className="apple-gel-press px-2.5 py-1.5 rounded-full bg-slate-900/[0.08] dark:bg-white/[0.12] hover:bg-slate-900/[0.15] dark:hover:bg-white/[0.22] border border-slate-900/20 dark:border-white/25 text-[11px] font-mono font-bold text-slate-950 dark:text-white flex items-center gap-1 cursor-pointer transition-colors"
                     title="13-Category Denial Matrix"
                   >
-                    <Layers className="w-3.5 h-3.5 text-[#C2410C] dark:text-[#F97316]" />
-                    <span>Matrix</span>
+                    <Layers className="w-3.5 h-3.5 relative z-10" />
+                    <span className="relative z-10">Matrix</span>
                   </button>
 
                   <button
                     type="button"
+                    data-no-nested-blur="true"
+                    data-liquid-tactile="true"
                     onClick={() => {
                       setIsBarExpanded(false);
                       window.dispatchEvent(new CustomEvent("dcr:open-cmdk"));
                     }}
-                    className="liquid-glass-pill px-2 py-1.5 rounded-full hover:border-[#EA580C]/70 text-[11px] font-mono font-bold text-[#C2410C] dark:text-[#FDBA74] flex items-center gap-1 cursor-pointer"
-                    title="Open PavON AI Bridge Command Palette (⌘K)"
+                    className="apple-gel-press px-2 py-1.5 rounded-full bg-slate-900/[0.08] dark:bg-white/[0.12] hover:bg-slate-900/[0.15] dark:hover:bg-white/[0.22] border border-slate-900/20 dark:border-white/25 text-[11px] font-mono font-extrabold text-slate-950 dark:text-white flex items-center gap-1 cursor-pointer transition-colors"
+                    title="Open pavON AI Bridge Command Palette (⌘K)"
                   >
-                    <span>⌘K</span>
+                    <span className="relative z-10">⌘K</span>
                   </button>
 
                   <button
                     type="button"
+                    data-no-nested-blur="true"
+                    data-liquid-tactile="true"
                     onClick={() =>
                       openConsoleTool("chat", "Aetna CO-252 attachment denials on CPT 29881")
                     }
-                    className="keep-light-ink px-2.5 sm:px-3 py-1.5 rounded-full bg-gradient-to-r from-[#9A3412] via-[#EA580C] to-[#D97706] hover:brightness-110 border border-[#FDBA74]/55 text-[11px] font-mono font-bold text-white flex items-center gap-1 shadow-[0_0_18px_rgba(234,88,12,0.46)] transition-all cursor-pointer"
-                    title="Run Instant CO-252 Diagnosis"
+                    className="apple-gel-press px-2.5 sm:px-3 py-1.5 rounded-full bg-gradient-to-r from-[#34F5C5] via-[#38BDF8] to-[#7DD3FC] hover:brightness-105 border border-white/60 text-[11px] font-mono font-bold text-[#050816] flex items-center gap-1 shadow-[0_0_16px_rgba(52,245,197,0.34)] transition-all cursor-pointer"
+                    title="Run Instant CO-252 Diagnosis with pavON"
                   >
-                    <Sparkles className="w-3 h-3" />
-                    <span className="hidden sm:inline">Ask AI</span>
-                    <span className="sm:hidden">Ask</span>
+                    <Sparkles className="w-3 h-3 text-[#050816] relative z-10" />
+                    <span className="hidden sm:inline relative z-10">Ask pavON</span>
+                    <span className="sm:hidden relative z-10">Ask</span>
                   </button>
                 </div>
               </motion.div>
 
-              {/* Pinned Right Radiant Dark Citrus Machine-Bridge Circle Orb */}
+              {/* Option A — Clinical Pulse Orb AI Trigger */}
               <motion.button
                 type="button"
-                whileHover={{ scale: 1.08 }}
+                whileHover={{ scale: 1.07, y: -2 }}
                 whileTap={{ scale: 0.94 }}
                 onClick={() => {
                   const isTouchOnly =
@@ -946,56 +964,23 @@ export function AiVoiceChatBot() {
                     openConsoleTool("chat");
                   }
                 }}
-                className="relative z-10 w-[58px] h-[58px] sm:w-[62px] sm:h-[62px] rounded-full shrink-0 flex items-center justify-center cursor-pointer bg-gradient-to-tr from-[#260C02] via-[#8F2D06] to-[#EA580C] border-l border-[#FDBA74]/65 shadow-[0_0_32px_rgba(234,88,12,0.72),0_0_16px_rgba(217,119,6,0.55),inset_0_1px_2px_rgba(255,255,255,0.75)] overflow-hidden"
-                title="PavON AI Bridge — Hover for Bot Tools · Click for Copilot"
-                aria-label="Open PavON RCM Bridge"
+                data-pavon-bot="true"
+                className="relative z-20 shrink-0 flex flex-col items-center justify-center cursor-pointer bg-transparent border-0 p-0 focus:outline-none"
+                title="pavON AI — Hover for Tools · Click for Copilot"
+                aria-label="Open pavON AI Assistant"
               >
-                {/* Rotating Radiant Conic Dark Citrus-Amber Aurora Ring */}
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -inset-2 animate-spin [animation-duration:3.2s] opacity-90"
-                  style={{
-                    background:
-                      "conic-gradient(from 0deg, transparent 0deg 115deg, #C2410C 180deg, #FB923C 245deg, #FEF3C7 285deg, #D97706 330deg, transparent 360deg)",
-                  }}
-                />
-                {/* Deep Dark Citrus Core Mask inside Spinning Bridge Rim */}
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-[2.5px] rounded-full bg-gradient-to-tr from-[#1C0A02] via-[#591E04] to-[#B43B08]"
-                />
-                {/* Breathing Warm Citrus Halo */}
-                <motion.span
-                  aria-hidden="true"
-                  animate={{ scale: [0.84, 1.16, 0.84], opacity: [0.9, 0.25, 0.9] }}
-                  transition={{
-                    duration: 2.0,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }}
-                  className="pointer-events-none absolute inset-1.5 rounded-full border-2 border-[#FB923C]/90 shadow-[0_0_18px_rgba(234,88,12,0.85)]"
-                />
-                {/* Glossy Dome Shimmer */}
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-2.5 top-1 h-4 rounded-t-full bg-gradient-to-b from-white/55 to-transparent z-10"
-                />
-                {/* Glowing Neural Machine-Bridge Emblem */}
-                <div className="pointer-events-none relative z-20 flex items-center justify-center drop-shadow-[0_0_14px_rgba(234,88,12,0.95)]">
-                  <BrandLogo size={30} />
-                </div>
-                <span className="absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-[#FB923C] border-2 border-[#1C0A02] shadow-[0_0_12px_#EA580C] animate-pulse z-30" />
+                <ClinicalPulseOrb paused={isBarExpanded} />
               </motion.button>
             </motion.div>
           </div>
         )}
       </AnimatePresence>
 
-      {/* Expandable 3D Futuristic Command Center Modal (Bottom-Right Over Netlify Badge Spot) */}
+      {/* Expandable 3D Futuristic Command Center Modal */}
       <AnimatePresence>
         {isConsoleOpen && (
           <div
-            className="fixed bottom-2.5 sm:bottom-3 right-2 sm:right-3 w-[calc(100vw-16px)] sm:w-[490px] max-w-[530px] pointer-events-none"
+            className="fixed bottom-4 sm:bottom-6 right-4 sm:right-7 w-[calc(100vw-32px)] sm:w-[490px] max-w-[530px] pointer-events-none"
             style={{ zIndex: 2147483646 }}
           >
             <motion.div
@@ -1003,29 +988,31 @@ export function AiVoiceChatBot() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 20, scale: 0.94 }}
               transition={{ duration: 0.24, ease: "easeOut" }}
-              className={`liquid-glass-elevated pointer-events-auto w-full ${
+              className={`liquid-glass-regular pointer-events-auto w-full ${
                 isMinimized ? "h-auto" : "h-[min(680px,calc(100dvh-28px))]"
-              } rounded-3xl border-[#EA580C]/45 hover:border-[#F97316]/70 shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.35),0_26px_70px_rgba(15,23,42,0.45),0_0_36px_rgba(234,88,12,0.28)] flex flex-col overflow-hidden font-sans select-none transition-[border-color,box-shadow]`}
+              } rounded-3xl border-[#EAFF00]/55 hover:border-[#EAFF00]/80 shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.35),0_26px_70px_rgba(15,23,42,0.45),0_0_36px_rgba(234,255,0,0.28)] flex flex-col overflow-hidden font-sans select-none transition-[border-color,box-shadow]`}
             >
-              {/* Top Telemetry Command Bar */}
-              <div className="p-3.5 bg-white/[0.04] border-b border-white/15 flex items-center justify-between gap-2 relative">
+              {/* Top Telemetry Command Bar (Clean Dollar Badge + pavON Wordmark) */}
+              <div className="p-3.5 bg-[#080B12]/90 border-b border-white/15 flex items-center justify-between gap-2 relative">
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-6 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#FB923C]/80 to-transparent"
+                  className="pointer-events-none absolute inset-x-6 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#EAFF00]/80 to-transparent"
                 />
                 <div className="flex items-center gap-2.5">
-                  <BrandLogo size={24} />
+                  <div className="w-7 h-7 rounded-full bg-gradient-to-b from-[#F4FF33] to-[#FACC15] text-[#06080D] flex items-center justify-center shadow-[0_0_14px_rgba(234,255,0,0.6)] shrink-0">
+                    <DollarSign className="w-4 h-4 stroke-[2.8]" />
+                  </div>
                   <div>
                     <div className="flex items-center gap-1.5">
-                      <span className="text-xs font-heading font-medium text-white tracking-wide">
-                        Pav<span className="text-[#C2410C] dark:text-[#FB923C] font-bold">ON</span>
+                      <span className="keep-light-ink text-xs font-display font-semibold text-white tracking-wide">
+                        pav<span className="text-[#EAFF00] font-extrabold">ON</span>
                       </span>
-                      <span className="px-1.5 py-0.5 rounded bg-[#EA580C]/15 text-[#B43B08] dark:text-[#FDBA74] border border-[#EA580C]/40 text-[9px] font-mono font-bold">
+                      <span className="px-1.5 py-0.5 rounded bg-[#EAFF00]/15 text-[#EAFF00] border border-[#EAFF00]/45 text-[9px] font-mono font-bold">
                         ALWAYS ON · BRIDGE
                       </span>
                     </div>
                     <div className="text-[10px] font-mono text-slate-300 flex items-center gap-1.5 mt-0.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#EA580C] dark:bg-[#FB923C] shadow-[0_0_8px_#EA580C]" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#EAFF00] shadow-[0_0_8px_#EAFF00]" />
                       Zero-Retention Enclave · Safe Harbor
                     </div>
                   </div>
@@ -1202,7 +1189,7 @@ export function AiVoiceChatBot() {
                             {/* Entity & Reasoning Confidence Bar */}
                             {msg.smartMeta && (
                               <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[9px] font-mono">
-                                <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-bold">
+                                <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-white/30 text-emerald-400 font-bold">
                                   {msg.smartMeta.confidencePct}% Match · {msg.smartMeta.intent}
                                 </span>
                                 {msg.smartMeta.detectedEntities.slice(0, 3).map((ent) => (
@@ -1309,7 +1296,7 @@ export function AiVoiceChatBot() {
                                 </div>
 
                                 {/* Statutory Appeal Citation */}
-                                <div className="p-2.5 rounded-lg bg-[#050B17] border border-[#20D9B7]/30 text-[10px] font-mono text-slate-300">
+                                <div className="p-2.5 rounded-lg bg-[#050B17] border border-white/30 text-[10px] font-mono text-slate-300">
                                   <span className="text-[#20D9B7] font-bold block mb-0.5 flex items-center gap-1">
                                     <Zap className="w-3 h-3 text-[#20D9B7]" />
                                     Statutory Appeal Citation:
@@ -1328,7 +1315,7 @@ export function AiVoiceChatBot() {
                                         msg.id
                                       )
                                     }
-                                    className="px-3 py-1 rounded-md bg-[#0F1A2E] border border-[#34E8B8]/35 text-[#34E8B8] hover:bg-[#34E8B8] hover:text-[#050B14] flex items-center gap-1 transition-all cursor-pointer font-bold"
+                                    className="px-3 py-1 rounded-md bg-[#0F1A2E] border border-white/35 text-[#34E8B8] hover:bg-[#34E8B8] hover:text-[#050B14] flex items-center gap-1 transition-all cursor-pointer font-bold"
                                   >
                                     {copiedId === msg.id ? (
                                       <>
@@ -1368,7 +1355,7 @@ export function AiVoiceChatBot() {
                                       key={sug.label}
                                       type="button"
                                       onClick={() => handleSendMessage(sug.query)}
-                                      className="px-2.5 py-1 rounded-lg bg-[#091224] border border-[#35E8FF]/30 hover:border-[#20D9B7] text-[10px] font-mono text-[#35E8FF] hover:text-[#20D9B7] transition-colors cursor-pointer"
+                                      className="px-2.5 py-1 rounded-lg bg-[#091224] border border-[#35E8FF]/30 hover:border-white/70 text-[10px] font-mono text-[#35E8FF] hover:text-[#20D9B7] transition-colors cursor-pointer"
                                     >
                                       {sug.label}
                                     </button>
@@ -1396,7 +1383,7 @@ export function AiVoiceChatBot() {
                           key={chip.label}
                           type="button"
                           onClick={() => handleSendMessage(chip.query)}
-                          className="px-2.5 py-1 rounded-lg bg-[#0A1326] border border-white/10 hover:border-[#34E8B8]/50 text-[10px] font-mono text-slate-300 hover:text-[#34E8B8] whitespace-nowrap transition-colors flex items-center gap-1 cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg bg-[#0A1326] border border-white/10 hover:border-white/50 text-[10px] font-mono text-slate-300 hover:text-[#34E8B8] whitespace-nowrap transition-colors flex items-center gap-1 cursor-pointer"
                         >
                           <Sparkles className="w-2.5 h-2.5 text-[#34E8B8]" />
                           <span>{chip.label}</span>
@@ -1438,6 +1425,38 @@ export function AiVoiceChatBot() {
                 {/* ======================================================== */}
                 {activeTab === "voice" && (
                   <div className="flex-1 p-5 flex flex-col justify-between items-center text-center bg-[#070D1A] overflow-y-auto">
+                    {/* Zero-PHI Browser Voice Guardrail + Cloud Mic Hard-Lock */}
+                    <div className="w-full mb-3 px-2.5 py-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[10px] font-mono text-amber-200 text-left space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-amber-300">ZERO-PHI VOICE AUTO-STOP ACTIVE</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const next = !cloudMicLocked;
+                            setCloudMicLocked(next);
+                            if (next && isListening) {
+                              recognitionRef.current?.stop();
+                              setIsListening(false);
+                            }
+                          }}
+                          className={`px-2 py-0.5 rounded text-[9.5px] font-bold border cursor-pointer ${
+                            cloudMicLocked
+                              ? "bg-rose-500/20 text-rose-200 border-rose-500/40"
+                              : "bg-emerald-500/20 text-emerald-200 border-emerald-500/40"
+                          }`}
+                        >
+                          {cloudMicLocked ? "Mic Hard-Locked OFF" : "Hard-Lock Mic OFF"}
+                        </button>
+                      </div>
+                      <p className="text-amber-100/80 leading-snug">
+                        Any detected patient name, SSN, DOB, or MRN auto-aborts the microphone and drops the utterance.
+                      </p>
+                      {voicePhiAlert && (
+                        <div className="p-1.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-200 font-bold">
+                          {voicePhiAlert}
+                        </div>
+                      )}
+                    </div>
                     {/* Top Persona Toggle */}
                     <div className="w-full flex items-center justify-between pb-3 border-b border-[#1E293B] text-xs font-mono">
                       <span className="text-slate-400">Voice Persona:</span>
@@ -1720,7 +1739,7 @@ export function AiVoiceChatBot() {
                         </div>
 
                         {/* Prophylactic EHR Remedy */}
-                        <div className="p-2.5 rounded-xl bg-[#050B16] border border-[#20D9B7]/30 text-xs font-sans text-slate-200">
+                        <div className="p-2.5 rounded-xl bg-[#050B16] border border-white/30 text-xs font-sans text-slate-200">
                           <span className="text-[#20D9B7] font-mono text-[10px] font-bold block mb-1">
                             Prophylactic Solution:
                           </span>
@@ -1737,7 +1756,7 @@ export function AiVoiceChatBot() {
                           handleSendMessage(selectedCategory.sampleQuery);
                           setActiveTab("chat");
                         }}
-                        className="flex-1 py-2 rounded-xl bg-gradient-to-r from-[#34E8B8] to-[#35E8FF] hover:brightness-110 text-[#050B14] font-mono font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-[0_0_16px_rgba(52,232,184,0.35)] cursor-pointer"
+                        className="flex-1 py-2 rounded-xl bg-gradient-to-r from-[#34E8B8] to-[#35E8FF] hover:brightness-110 text-[#050B14] font-mono font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-[0_0_16px_rgba(255,255,255,0.35)] cursor-pointer"
                       >
                         <MessageSquare className="w-3.5 h-3.5" />
                         <span>Chat About {selectedCategory.carcCode}</span>

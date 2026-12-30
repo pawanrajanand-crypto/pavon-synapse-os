@@ -3,7 +3,7 @@
 import React, { useId, useState } from "react";
 import { motion } from "framer-motion";
 import { useAiMode } from "@/components/context/ai-mode-context";
-import { Sparkles, Cpu, Activity, Zap, CheckCircle2 } from "lucide-react";
+import { Sparkles } from "lucide-react";
 
 interface CircuitTreeMatrixProps {
   className?: string;
@@ -15,7 +15,6 @@ interface CircuitTreeMatrixProps {
 export function CircuitTreeMatrix({
   className = "",
   variant = "backdrop",
-  size = "full",
   showLabels = true,
 }: CircuitTreeMatrixProps) {
   const { isAiMode, mode } = useAiMode();
@@ -62,14 +61,14 @@ export function CircuitTreeMatrix({
           </linearGradient>
 
           <linearGradient id={`laser-grad-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#35E8FF" stopOpacity="0.9" />
-            <stop offset="50%" stopColor="#20D9B7" stopOpacity="0.8" />
-            <stop offset="100%" stopColor="#FF6B00" stopOpacity="0.7" />
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
+            <stop offset="50%" stopColor="#E2E8F0" stopOpacity="0.85" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.7" />
           </linearGradient>
 
           <linearGradient id={`trunk-glow-${uid}`} x1="50%" y1="100%" x2="50%" y2="0%">
-            <stop offset="0%" stopColor="#35E8FF" stopOpacity="0.9" />
-            <stop offset="50%" stopColor="#20D9B7" stopOpacity="0.8" />
+            <stop offset="0%" stopColor="#E2E8F0" stopOpacity="0.9" />
+            <stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.92" />
             <stop offset="100%" stopColor="#FFFFFF" stopOpacity="1" />
           </linearGradient>
 
@@ -146,7 +145,7 @@ export function CircuitTreeMatrix({
           <g stroke="#35E8FF" strokeWidth="2.5" strokeLinecap="round" className="circuit-pulse-line">
             <path d="M460 850 L460 880 L420 920 L380 920 L350 950 L310 950" />
             <path d="M540 850 L540 880 L580 920 L620 920 L650 950 L690 950" />
-            <path d="M500 850 L500 1040" stroke="#20D9B7" />
+            <path d="M500 850 L500 1040" stroke="#FFFFFF" />
           </g>
 
           {/* Root Terminal Pads */}
@@ -197,7 +196,7 @@ export function CircuitTreeMatrix({
             height="90"
             rx="8"
             fill="#0F172A"
-            stroke="#20D9B7"
+            stroke="#FFFFFF"
             strokeWidth="1.5"
             className="chip-core-pulse"
           />

@@ -1,17 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion } from "framer-motion";
 import {
-  FileCode,
   Layers,
   AlertOctagon,
   CheckCircle2,
-  ShieldAlert,
   Search,
-  Sparkles,
-  ArrowRight,
-  HelpCircle,
 } from "lucide-react";
 
 interface NcciPair {
@@ -154,7 +148,7 @@ export function NcciBundlingMatrix() {
     <div className="w-full rounded-2xl bg-[#060A13] border border-[#1E293B] shadow-2xl p-6 md:p-8 font-sans">
       <div className="flex flex-col md:flex-row md:items-center justify-between pb-6 mb-6 border-b border-[#1E293B] gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#20D9B7]/10 border border-[#20D9B7]/20 text-[#20D9B7] text-xs font-mono font-semibold uppercase tracking-wider mb-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#20D9B7]/10 border border-white/30 text-[#20D9B7] text-xs font-mono font-semibold uppercase tracking-wider mb-2">
             <Layers className="w-3.5 h-3.5" />
             CMS NCCI Procedure-to-Procedure (PTP) &amp; Modifier Matrix
           </div>
@@ -178,7 +172,7 @@ export function NcciBundlingMatrix() {
               placeholder="Search CPT (e.g. 45385, 29881, 99214)..."
               value={searchFilter}
               onChange={(e) => setSearchFilter(e.target.value)}
-              className="w-full bg-[#0B1220] border border-[#1E293B] rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#20D9B7]"
+              className="w-full bg-[#0B1220] border border-[#1E293B] rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-white/70"
             />
           </div>
 
@@ -192,7 +186,7 @@ export function NcciBundlingMatrix() {
                   onClick={() => setSelectedPairId(pair.id)}
                   className={`w-full text-left p-3.5 rounded-xl border transition-all ${
                     isSelected
-                      ? "bg-[#101827] border-[#20D9B7] shadow-lg shadow-[#20D9B7]/10"
+                      ? "bg-[#101827] border-white/70 shadow-lg shadow-white/15"
                       : "bg-[#0B1220] border-[#1E293B] hover:border-[#1E293B]/80 hover:bg-[#0E1626]"
                   }`}
                 >
@@ -205,7 +199,7 @@ export function NcciBundlingMatrix() {
                     <span
                       className={`text-[10px] px-2 py-0.5 rounded font-bold ${
                         pair.modifierIndicator === "1"
-                          ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/30"
+                          ? "bg-emerald-500/10 text-emerald-400 border border-white/30"
                           : "bg-rose-500/10 text-rose-400 border border-rose-500/30"
                       }`}
                     >
@@ -264,7 +258,7 @@ export function NcciBundlingMatrix() {
           <div
             className={`p-4 rounded-xl border space-y-2 ${
               activePair.modifierIndicator === "1"
-                ? "bg-emerald-500/5 border-emerald-500/30 text-emerald-200"
+                ? "bg-emerald-500/5 border-white/30 text-emerald-200"
                 : "bg-rose-500/5 border-rose-500/30 text-rose-200"
             }`}
           >

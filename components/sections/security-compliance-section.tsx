@@ -19,24 +19,24 @@ export function SecurityComplianceSection({
   headingAs?: "h1" | "h2";
 } = {}) {
   return (
-    <section id="security" className="py-16 md:py-20 pb-24 bg-[#0B1220] border-b border-[#1E293B] relative font-sans overflow-hidden">
-      <div className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="security" className="scroll-mt-24 py-12 sm:py-14 lg:py-16 bg-[#0B1220] border-b border-[#1E293B] relative font-sans overflow-hidden">
+      <div className="w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header with High Motion */}
         <MotionHeader
           as={headingAs}
           badge={
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#34E8B8]/10 border border-[#34E8B8]/25 text-[#34E8B8] text-xs font-mono font-semibold uppercase tracking-widest mb-2">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/[0.07] border border-white/35 text-[#34E8B8] text-xs font-mono font-semibold uppercase tracking-widest mb-2">
               <ShieldCheck className="w-3.5 h-3.5" />
               Trust &amp; Security Enclave
             </div>
           }
           title={
             <>
-              Zero-Retention Architecture:{" "}
-              <strong className="keyword-teal">Clinical Data</strong> Under Cryptographic Lock
+              How Patient Data Is Protected:{" "}
+              <strong className="keyword-teal">De-Identified</strong> Before Leaving Your Browser
             </>
           }
-          description="Engineered with mTLS ingestion, HIPAA Safe Harbor tokenization, zero-retention in-memory inference, and 2FA human-in-the-loop approval gates."
+          description="Engineered with client-side Safe Harbor tokenization, non-extractable WebCrypto AES-256-GCM browser vault, PostgreSQL AES-256-GCM + HKDF-SHA256 + HMAC-SHA256 tamper seals, RAM-only tmpfs, and Supervisor RBAC 2FA gates."
         />
 
         {/* Security Diagram Strip: Ingestion -> Cryptographic Enclave -> Human Gate */}
@@ -45,14 +45,14 @@ export function SecurityComplianceSection({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: "some" }}
           transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="mb-14 p-6 rounded-2xl bg-[#070B13] border border-[#1E293B] hover:border-[#34E8B8]/30 transition-all shadow-2xl"
+          className="mb-14 p-6 rounded-2xl bg-[#070B13] border border-white/15 hover:border-white/45 transition-all shadow-2xl"
         >
           <div className="flex items-center justify-between pb-4 mb-6 border-b border-[#1E293B] text-xs font-mono text-[#A7B4C7]">
             <span className="text-white font-bold flex items-center gap-2">
               <Network className="w-4 h-4 text-[#20D9B7]" />
               End-to-End Enterprise Data Flow & Trust Perimeter
             </span>
-            <span className="text-emerald-400 font-bold bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded">
+            <span className="text-emerald-400 font-bold bg-white/10 border border-white/35 px-2 py-0.5 rounded">
               Zero-Retention Available
             </span>
           </div>
@@ -61,60 +61,60 @@ export function SecurityComplianceSection({
             {/* Step 1 */}
             <motion.div
               whileHover={{ y: -4 }}
-              className="bg-[#101827] p-4 rounded-xl border border-[#1E293B] hover:border-[#20D9B7]/40 space-y-2 transition-all shadow-md"
+              className="bg-[#101827] p-4 rounded-xl border border-[#1E293B] hover:border-white/45 space-y-2 transition-all shadow-md"
             >
               <div className="flex items-center justify-between text-[#A7B4C7]">
-                <span>Stage 1</span>
-                <span className="text-[#20D9B7]">EHR Ingestion</span>
+                <span>Layer 1</span>
+                <span className="text-[#20D9B7]">Browser Edge</span>
               </div>
-              <h4 className="font-heading text-white font-medium text-sm">TLS 1.3 / mTLS Tunnel</h4>
+              <h4 className="font-heading text-white font-medium text-sm">WebCrypto AES-256-GCM</h4>
               <p className="text-[11px] text-[#A7B4C7] font-sans">
-                837/835 EDI payloads ingested over encrypted SFTP or FHIR R4 tunnels directly from your clearinghouse.
+                Client-side X12/text PHI scrubber + non-extractable RAM CryptoKey + Zero-PHI Voice Auto-Stop before any network transit.
               </p>
             </motion.div>
 
             {/* Step 2 */}
             <motion.div
               whileHover={{ y: -4 }}
-              className="bg-[#101827] p-4 rounded-xl border border-[#1E293B] hover:border-[#20D9B7]/40 space-y-2 transition-all shadow-md"
+              className="bg-[#101827] p-4 rounded-xl border border-[#1E293B] hover:border-white/45 space-y-2 transition-all shadow-md"
             >
               <div className="flex items-center justify-between text-[#A7B4C7]">
-                <span>Stage 2</span>
-                <span className="text-[#20D9B7]">De-Identification</span>
+                <span>Layer 2</span>
+                <span className="text-[#20D9B7]">RAM Enclave</span>
               </div>
-              <h4 className="font-heading text-white font-medium text-sm">Safe Harbor Tokenizer</h4>
+              <h4 className="font-heading text-white font-medium text-sm">PHISession &amp; RAM tmpfs</h4>
               <p className="text-[11px] text-[#A7B4C7] font-sans">
-                Real patient identifiers stripped prior to inference; synthetic claim surrogates used for causal clustering.
+                18-ID HIPAA scrubbing (including exact DOS tokens) in RAM + 64MB RAM /tmp tmpfs with 0600 zero-overwrite wipe.
               </p>
             </motion.div>
 
             {/* Step 3 */}
             <motion.div
               whileHover={{ y: -4 }}
-              className="bg-[#101827] p-4 rounded-xl border border-[#1E293B] hover:border-[#20D9B7]/40 space-y-2 transition-all shadow-md"
+              className="bg-[#101827] p-4 rounded-xl border border-[#1E293B] hover:border-white/45 space-y-2 transition-all shadow-md"
             >
               <div className="flex items-center justify-between text-[#A7B4C7]">
-                <span>Stage 3</span>
-                <span className="text-[#20D9B7]">Clinical Inference</span>
+                <span>Layer 3</span>
+                <span className="text-[#20D9B7]">At-Rest Vault</span>
               </div>
-              <h4 className="font-heading text-white font-medium text-sm">Safe Harbor Enclave</h4>
+              <h4 className="font-heading text-white font-medium text-sm">AES-256-GCM + HKDF</h4>
               <p className="text-[11px] text-[#A7B4C7] font-sans">
-                Zero-retention in-memory architecture. Synthetic claim surrogates used for causal clustering and pattern simulation.
+                PostgreSQL columns encrypted with fresh 96-bit nonces + Claim/Payer/CPT AAD + HMAC-SHA256 tamper seals &amp; SSRF-locked PDFs.
               </p>
             </motion.div>
 
             {/* Step 4 */}
             <motion.div
               whileHover={{ y: -4 }}
-              className="bg-[#101827] p-4 rounded-xl border border-emerald-500/30 hover:border-emerald-400/60 space-y-2 transition-all shadow-md"
+              className="bg-[#101827] p-4 rounded-xl border border-white/30 hover:border-white/60 space-y-2 transition-all shadow-md"
             >
               <div className="flex items-center justify-between text-emerald-400">
-                <span>Stage 4</span>
-                <span className="font-bold">Human Gate</span>
+                <span>Layer 4</span>
+                <span className="font-bold">RBAC + 2FA Gate</span>
               </div>
               <h4 className="font-heading text-white font-medium text-sm">Supervisor Sign-Off</h4>
               <p className="text-[11px] text-slate-300 font-sans">
-                Every generated appeal letter and EHR hard-stop requires cryptographic 2FA approval before submission.
+                Constant-time HMAC-SHA256 RBAC tokens require Supervisor sign-off before approving appeals or committing EHR hard-stops.
               </p>
             </motion.div>
           </div>
@@ -141,14 +141,14 @@ export function SecurityComplianceSection({
             <div className="text-center pb-2 px-4 mt-2">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#0E1E2C] border border-[#35E8FF]/30 text-[10px] font-mono text-[#35E8FF] mb-2 font-semibold">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#20D9B7] animate-ping" />
-                Hardware AES-NI Active · 0.12ms Latency
+                Browser WebCrypto Active · Local Scrub
               </div>
 
               <span className="text-sm font-mono text-[#20D9B7] font-bold block text-glow-teal tracking-wide">
                 AES-256-GCM / TLS 1.3
               </span>
               <p className="text-xs text-[#A7B4C7] mt-1 font-sans">
-                Real-time cryptographic matrix obfuscation for sensitive data loops.
+                Patient identifiers are stripped in your browser before any claim leaves your device.
               </p>
             </div>
           </motion.div>
@@ -162,19 +162,19 @@ export function SecurityComplianceSection({
               viewport={{ once: true, amount: "some" }}
               transition={{ duration: 0.4 }}
               whileHover={{ y: -5 }}
-              className="p-5 rounded-2xl bg-[#070B13] border border-[#1E293B] hover:border-[#20D9B7]/40 space-y-2 transition-all hover:shadow-[0_10px_30px_-10px_rgba(32,217,183,0.12)] scroll-mt-28"
+              className="p-5 rounded-2xl bg-[#070B13] border border-[#1E293B] hover:border-white/45 space-y-2 transition-all hover:shadow-[0_10px_30px_-10px_rgba(255,255,255,0.14)] scroll-mt-28"
             >
               <div className="w-8 h-8 rounded-lg bg-[#101827] border border-[#1E293B] flex items-center justify-center text-[#20D9B7] mb-1">
                 <ShieldCheck className="w-4 h-4" />
               </div>
               <div className="flex items-center justify-between gap-2">
                 <h4 className="font-heading text-white font-medium text-sm">HIPAA &amp; HITECH</h4>
-                <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded font-bold whitespace-nowrap shrink-0">
-                  Implemented
+                <span className="text-[10px] font-mono text-amber-300 bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 rounded font-bold whitespace-nowrap shrink-0">
+                  Architecture Ready
                 </span>
               </div>
               <p className="text-[#A7B4C7] text-xs leading-relaxed font-sans">
-                Full adherence to HIPAA Privacy, Security, and Breach Notification rules with 18 Safe Harbor identifier de-identification at ingestion.
+                Engineered around HIPAA Privacy, Security, and Breach Notification controls with 18 Safe Harbor identifier de-identification at ingestion (BAA required prior to production PHI).
               </p>
             </motion.div>
 
@@ -185,7 +185,7 @@ export function SecurityComplianceSection({
               viewport={{ once: true, amount: "some" }}
               transition={{ duration: 0.4 }}
               whileHover={{ y: -5 }}
-              className="p-5 rounded-2xl bg-[#070B13] border border-[#1E293B] hover:border-[#20D9B7]/40 space-y-2 transition-all hover:shadow-[0_10px_30px_-10px_rgba(32,217,183,0.12)] scroll-mt-28"
+              className="p-5 rounded-2xl bg-[#070B13] border border-[#1E293B] hover:border-white/45 space-y-2 transition-all hover:shadow-[0_10px_30px_-10px_rgba(255,255,255,0.14)] scroll-mt-28"
             >
               <div className="w-8 h-8 rounded-lg bg-[#101827] border border-[#1E293B] flex items-center justify-center text-[#35E8FF] mb-1">
                 <FileCheck2 className="w-4 h-4" />
@@ -193,11 +193,11 @@ export function SecurityComplianceSection({
               <div className="flex items-center justify-between gap-2">
                 <h4 className="font-heading text-white font-medium text-sm">BAA Agreement Terms</h4>
                 <span className="text-[10px] font-mono text-[#35E8FF] bg-[#35E8FF]/10 px-2 py-0.5 rounded font-bold whitespace-nowrap shrink-0">
-                  Standard Clause
+                  Template Ready
                 </span>
               </div>
               <p className="text-[#A7B4C7] text-xs leading-relaxed font-sans">
-                Statutory Business Associate Agreements (BAAs) executed pursuant to 45 CFR § 164.504(e) with zero-retention custodial covenants and &lt;24h breach SLA.
+                Business Associate Agreement (BAA) templates aligned to 45 CFR § 164.504(e) with zero-retention custodial covenants — executed prior to any production PHI onboarding.
               </p>
             </motion.div>
 
@@ -207,7 +207,7 @@ export function SecurityComplianceSection({
               viewport={{ once: true, amount: "some" }}
               transition={{ duration: 0.4 }}
               whileHover={{ y: -5 }}
-              className="p-5 rounded-2xl bg-[#070B13] border border-[#1E293B] hover:border-[#20D9B7]/40 space-y-2 transition-all hover:shadow-[0_10px_30px_-10px_rgba(32,217,183,0.12)]"
+              className="p-5 rounded-2xl bg-[#070B13] border border-[#1E293B] hover:border-white/45 space-y-2 transition-all hover:shadow-[0_10px_30px_-10px_rgba(255,255,255,0.14)]"
             >
               <div className="w-8 h-8 rounded-lg bg-[#101827] border border-[#1E293B] flex items-center justify-center text-amber-400 mb-1">
                 <FileCheck2 className="w-4 h-4" />
@@ -229,7 +229,7 @@ export function SecurityComplianceSection({
               viewport={{ once: true, amount: "some" }}
               transition={{ duration: 0.4 }}
               whileHover={{ y: -5 }}
-              className="p-5 rounded-2xl bg-[#070B13] border border-[#1E293B] hover:border-[#20D9B7]/40 space-y-2 transition-all hover:shadow-[0_10px_30px_-10px_rgba(32,217,183,0.12)]"
+              className="p-5 rounded-2xl bg-[#070B13] border border-[#1E293B] hover:border-white/45 space-y-2 transition-all hover:shadow-[0_10px_30px_-10px_rgba(255,255,255,0.14)]"
             >
               <div className="w-8 h-8 rounded-lg bg-[#101827] border border-[#1E293B] flex items-center justify-center text-emerald-400 mb-1">
                 <Server className="w-4 h-4" />
@@ -251,7 +251,7 @@ export function SecurityComplianceSection({
               viewport={{ once: true, amount: "some" }}
               transition={{ duration: 0.4 }}
               whileHover={{ y: -5 }}
-              className="p-5 rounded-2xl bg-[#070B13] border border-[#1E293B] hover:border-[#20D9B7]/40 space-y-2 transition-all hover:shadow-[0_10px_30px_-10px_rgba(32,217,183,0.12)]"
+              className="p-5 rounded-2xl bg-[#070B13] border border-[#1E293B] hover:border-white/45 space-y-2 transition-all hover:shadow-[0_10px_30px_-10px_rgba(255,255,255,0.14)]"
             >
               <div className="w-8 h-8 rounded-lg bg-[#101827] border border-[#1E293B] flex items-center justify-center text-purple-400 mb-1">
                 <History className="w-4 h-4" />
@@ -273,7 +273,7 @@ export function SecurityComplianceSection({
               viewport={{ once: true, amount: "some" }}
               transition={{ duration: 0.4 }}
               whileHover={{ y: -5 }}
-              className="p-5 rounded-2xl bg-[#070B13] border border-[#1E293B] hover:border-[#20D9B7]/40 space-y-2 transition-all hover:shadow-[0_10px_30px_-10px_rgba(32,217,183,0.12)]"
+              className="p-5 rounded-2xl bg-[#070B13] border border-[#1E293B] hover:border-white/45 space-y-2 transition-all hover:shadow-[0_10px_30px_-10px_rgba(255,255,255,0.14)]"
             >
               <div className="w-8 h-8 rounded-lg bg-[#101827] border border-[#1E293B] flex items-center justify-center text-[#67E3F9] mb-1">
                 <Network className="w-4 h-4" />
@@ -295,15 +295,15 @@ export function SecurityComplianceSection({
               viewport={{ once: true, amount: "some" }}
               transition={{ duration: 0.4 }}
               whileHover={{ y: -4 }}
-              className="p-5 rounded-2xl bg-[#070B13] border border-[#1E293B] hover:border-[#20D9B7]/40 sm:col-span-2 flex items-center gap-4 transition-all hover:shadow-[0_10px_30px_-10px_rgba(32,217,183,0.12)]"
+              className="p-5 rounded-2xl bg-[#070B13] border border-[#1E293B] hover:border-white/45 sm:col-span-2 flex items-center gap-4 transition-all hover:shadow-[0_10px_30px_-10px_rgba(255,255,255,0.14)]"
             >
               <div className="w-10 h-10 rounded-xl bg-[#101827] border border-[#1E293B] flex items-center justify-center text-[#20D9B7] shrink-0">
                 <UserCheck className="w-5 h-5" />
               </div>
               <div className="text-xs">
-                <h5 className="font-bold text-white mb-0.5 font-heading">Role-Based Access Control (RBAC) & SAML 2.0 / SSO</h5>
+                <h5 className="font-bold text-white mb-0.5 font-heading">Role-Based Access Control (RBAC) &amp; Enterprise SSO</h5>
                 <p className="text-[#A7B4C7] leading-normal font-sans">
-                  Integrates with Okta, Microsoft Entra ID (Azure AD), and Ping Identity with fine-grained access segregation for financial analysts, clinical appeal specialists, and compliance managers.
+                  HMAC-SHA256 RBAC role separation built into the API layer, with SAML 2.0 / SSO integration (Okta, Microsoft Entra ID, Ping Identity) supported for single-tenant enterprise deployments.
                 </p>
               </div>
             </motion.div>

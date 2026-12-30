@@ -25,13 +25,13 @@ export function IntegrationsMarquee() {
       aria-label="Supported EHR and Clearinghouse Protocols"
       className="py-7 sm:py-9 bg-[#060A13] border-b border-[#1E293B] relative overflow-hidden"
     >
-      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div className="w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="inline-flex items-center gap-2 text-[11px] font-mono font-semibold uppercase tracking-widest text-slate-400">
           <Layers className="w-3.5 h-3.5 text-[#34E8B8]" />
-          <span>Native Interoperability · Zero Rip-and-Replace</span>
+          <span>Standards-Based X12 &amp; FHIR R4 · Zero Rip-and-Replace</span>
         </div>
         <span className="text-[11px] font-mono text-slate-500">
-          HL7 FHIR R4 · ANSI X12 837P / 835 / 270 / 278 · mTLS SFTP
+          Compatible via HL7 FHIR R4 · ANSI X12 837P / 835 / 270 / 278 · SFTP
         </span>
       </div>
 
@@ -41,7 +41,7 @@ export function IntegrationsMarquee() {
           {doubled.map((node, idx) => (
             <div
               key={`${node.name}-${idx}`}
-              className="shrink-0 flex items-center gap-3 px-4 py-2.5 rounded-xl bg-[#0B1220] border border-[#1E293B] hover:border-[#34E8B8]/40 transition-colors"
+              className="shrink-0 flex items-center gap-3 px-4 py-2.5 rounded-xl bg-[#0B1220] border border-[#1E293B] hover:border-white/45 transition-colors"
             >
               <span
                 className="w-2 h-2 rounded-full shrink-0"

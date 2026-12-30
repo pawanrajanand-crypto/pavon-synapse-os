@@ -98,7 +98,7 @@ export function AiModeProvider({ children }: { children: React.ReactNode }) {
   const [totalRescued, setTotalRescued] = useState<number>(4892340);
   const [claimsPerSec, setClaimsPerSec] = useState<number>(482);
   const [activeCausalNodes, setActiveCausalNodes] = useState<number>(14280);
-  const [recentEvents, setRecentEvents] = useState<RemitEvent[]>(INITIAL_EVENTS);
+  const [recentEvents] = useState<RemitEvent[]>(INITIAL_EVENTS);
 
   // Live dynamic telemetry updates to simulate real-time AI control room
   useEffect(() => {

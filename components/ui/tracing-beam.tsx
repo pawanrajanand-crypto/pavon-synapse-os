@@ -57,14 +57,14 @@ export const TracingBeam = ({
             duration: 0.2,
             delay: 0.5,
           }}
-          className="ml-[27px] h-4 w-4 rounded-full border border-neutral-200 shadow-sm flex items-center justify-center bg-[#060A13] border-[#2DE1C2]"
+          className="ml-[27px] h-4 w-4 rounded-full border border-neutral-200 shadow-sm flex items-center justify-center bg-[#060A13] border-white/70"
         >
           <motion.div
             transition={{
               duration: 0.2,
               delay: 0.5,
             }}
-            className="h-2 w-2 rounded-full bg-[#2DE1C2] border border-[#2DE1C2]/60"
+            className="h-2 w-2 rounded-full bg-[#2DE1C2] border border-white/60"
           />
         </motion.div>
         <svg
@@ -102,10 +102,10 @@ export const TracingBeam = ({
               y1={y1}
               y2={y2}
             >
-              <stop stopColor="#2DE1C2" stopOpacity="0"></stop>
-              <stop stopColor="#2DE1C2"></stop>
-              <stop stopColor="#0EA5E9"></stop>
-              <stop stopColor="#3B82F6" stopOpacity="0"></stop>
+              <stop stopColor="#FFFFFF" stopOpacity="0"></stop>
+              <stop stopColor="#FFFFFF"></stop>
+              <stop stopColor="#E2E8F0"></stop>
+              <stop stopColor="#FFFFFF" stopOpacity="0"></stop>
             </motion.linearGradient>
           </defs>
         </svg>

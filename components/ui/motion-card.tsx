@@ -39,7 +39,7 @@ export function MotionCard({
       }
       className={cn(
         "relative rounded-2xl bg-[#0B1220] border border-[#1E293B] transition-all duration-300",
-        hoverEffect && "hover:border-[#20D9B7]/40 hover:shadow-[0_12px_36px_-10px_rgba(32,217,183,0.15)]",
+        hoverEffect && "hover:border-white/45 hover:shadow-[0_12px_36px_-10px_rgba(255,255,255,0.15)]",
         className
       )}
       {...props}

@@ -81,7 +81,7 @@ export function RarcGroupDecoder() {
       <div className="rounded-2xl bg-[#0B1220] border border-[#1E293B] p-6 space-y-5">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#20D9B7]/10 border border-[#20D9B7]/30 text-[#20D9B7] text-[11px] font-mono mb-2">
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#20D9B7]/10 border border-white/30 text-[#20D9B7] text-[11px] font-mono mb-2">
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>HIPAA X12 835 LEGAL BALANCE-BILLING MATRIX</span>
             </div>
@@ -89,7 +89,7 @@ export function RarcGroupDecoder() {
               Group Code Authority: CO vs PR vs OA vs PI
             </h2>
             <p className="text-xs text-[#A7B4C7] mt-1">
-              Misclassifying a Group Code causes illegal patient balance billing (<code className="text-rose-300">CO</code>/<code className="text-rose-300">PI</code>) or unnecessary $0 write-offs (<code className="text-amber-300">OA-100</code>/<code className="text-amber-300">OA-23</code>).
+              Misclassifying a Group Code causes prohibited patient balance billing (<code className="text-rose-300">CO</code>/<code className="text-rose-300">PI</code>) or unnecessary $0 write-offs (<code className="text-amber-300">OA-100</code>/<code className="text-amber-300">OA-23</code>).
             </p>
           </div>
           <div className="flex flex-wrap gap-2 font-mono text-xs">
@@ -102,8 +102,8 @@ export function RarcGroupDecoder() {
                   onClick={() => setSelectedGroup(rule.code)}
                   className={`px-3.5 py-2 rounded-xl border transition-all flex items-center gap-2 ${
                     active
-                      ? "bg-[#20D9B7] text-[#070B13] border-[#20D9B7] font-bold shadow-lg shadow-[#20D9B7]/20"
-                      : "bg-[#101827] text-slate-300 border-[#1E293B] hover:border-[#20D9B7]/50"
+                      ? "bg-[#20D9B7] text-[#070B13] border-white/70 font-bold shadow-lg shadow-white/15"
+                      : "bg-[#101827] text-slate-300 border-[#1E293B] hover:border-white/50"
                   }`}
                 >
                   <span>{rule.code}</span>
@@ -121,7 +121,7 @@ export function RarcGroupDecoder() {
           <div className="lg:col-span-2 p-5 rounded-xl bg-[#070B13] border border-[#1E293B] space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <span className="font-mono text-lg font-bold px-3 py-1 rounded-lg bg-[#101827] border border-[#20D9B7]/40 text-[#20D9B7]">
+                <span className="font-mono text-lg font-bold px-3 py-1 rounded-lg bg-[#101827] border border-white/40 text-[#20D9B7]">
                   {activeGroupRule.code}
                 </span>
                 <h3 className="text-base font-heading font-medium text-white">
@@ -133,7 +133,7 @@ export function RarcGroupDecoder() {
                   activeGroupRule.canBillPatient.startsWith("NO")
                     ? "bg-rose-500/10 text-rose-400 border-rose-500/30"
                     : activeGroupRule.canBillPatient.startsWith("YES")
-                    ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
+                    ? "bg-emerald-500/10 text-emerald-400 border-white/30"
                     : "bg-amber-500/10 text-amber-400 border-amber-500/30"
                 }`}
               >
@@ -225,7 +225,7 @@ export function RarcGroupDecoder() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search RARC (e.g. N704, MA130, M76, N770) or paste raw 835 segment CAS*CO*197~MOA***N704~..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#070B13] border border-[#1E293B] focus:border-[#20D9B7] focus:outline-none text-xs font-mono text-white placeholder:text-slate-500"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#070B13] border border-[#1E293B] focus:border-white/70 focus:outline-none text-xs font-mono text-white placeholder:text-slate-500"
             />
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -236,7 +236,7 @@ export function RarcGroupDecoder() {
                 onClick={() => setCategoryFilter(cat)}
                 className={`px-3 py-2 rounded-xl text-[11px] font-mono border transition-all ${
                   categoryFilter === cat
-                    ? "bg-[#20D9B7]/15 text-[#20D9B7] border-[#20D9B7]"
+                    ? "bg-[#20D9B7]/15 text-[#20D9B7] border-white/70"
                     : "bg-[#101827] text-slate-400 border-[#1E293B] hover:text-white"
                 }`}
               >
@@ -248,7 +248,7 @@ export function RarcGroupDecoder() {
 
         {/* Auto-Detected 835 Segment Strip */}
         {(detectedTokens.rarcs.length > 0 || detectedTokens.groups.length > 0) && (
-          <div className="p-3 rounded-xl bg-[#101827] border border-[#20D9B7]/40 flex flex-wrap items-center gap-2 text-xs font-mono">
+          <div className="p-3 rounded-xl bg-[#101827] border border-white/40 flex flex-wrap items-center gap-2 text-xs font-mono">
             <FileCode className="w-4 h-4 text-[#20D9B7]" />
             <span className="text-slate-300">Parsed EDI Tokens:</span>
             {detectedTokens.groups.map((g) => (
@@ -259,7 +259,7 @@ export function RarcGroupDecoder() {
                     setSelectedGroup(g);
                   }
                 }}
-                className="px-2 py-0.5 rounded bg-[#20D9B7]/15 text-[#20D9B7] border border-[#20D9B7]/40 cursor-pointer"
+                className="px-2 py-0.5 rounded bg-[#20D9B7]/15 text-[#20D9B7] border border-white/40 cursor-pointer"
               >
                 Group: {g}
               </span>
@@ -283,7 +283,7 @@ export function RarcGroupDecoder() {
               className={`p-5 rounded-xl bg-[#070B13] border transition-colors flex flex-col justify-between gap-3 ${
                 rarc.urgent
                   ? "border-amber-500/35 hover:border-amber-400/70"
-                  : "border-[#1E293B] hover:border-[#20D9B7]/50"
+                  : "border-[#1E293B] hover:border-white/50"
               }`}
             >
               <div className="space-y-2.5">
@@ -301,7 +301,7 @@ export function RarcGroupDecoder() {
                       <AlertTriangle className="w-3 h-3" /> High Trap Risk
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-mono text-emerald-400 bg-emerald-500/10 border border-white/30 px-2 py-0.5 rounded">
                       <CheckCircle2 className="w-3 h-3" /> Standard Workflow
                     </span>
                   )}

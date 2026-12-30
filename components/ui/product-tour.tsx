@@ -32,13 +32,13 @@ const TOUR_STEPS: TourStep[] = [
     title: "Neural Causal Synapse & Rapid CARC Flip",
     description:
       "Denial Control Room OS traces every adverse X12 835 adjustment back to its upstream scheduling, eligibility, or clinical documentation trigger in under 140ms.",
-    highlightTip: "Tip: Press ⌘K (or Ctrl+K) anytime to search all 79 CARCs, 30 RARCs, and engines.",
+    highlightTip: "Tip: Press ⌘K (or Ctrl+K) anytime to search all 100 CARCs, 45 RARCs, PLB offsets, 277CA rejects, and engines.",
   },
   {
     id: "platform",
     targetId: "platform",
     badge: "STEP 2 / 6 · PLATFORM OS",
-    title: "Autonomous 4-Stage Control Plane",
+    title: "4-Stage Denial Workflow",
     description:
       "Follow claims from Multi-EHR FHIR R4 ingestion through 6 deterministic pre-flight gates, agentic counter-bot defense, and 2FA human-in-the-loop sign-off.",
     highlightTip: "Every appeal & EHR rule hard-stop requires explicit supervisor sign-off.",
@@ -60,7 +60,7 @@ const TOUR_STEPS: TourStep[] = [
     badge: "STEP 4 / 6 · COUNTER-BOT AI",
     title: "Cracking the Battle of the Bots",
     description:
-      "Health plans run 1.2-second batch deny-bots betting clinics abandon 65% of denials. This simulator proves how 140ms counter-AI flips the economic asymmetry by 113×.",
+      "Compare manual appeal costs against automated claim scrubbing and policy-backed appeal prep using modeled industry benchmarks.",
     highlightTip: "Toggle between Manual, Copilot, and Autonomous Shield tiers to compare recovered cash.",
   },
   {
@@ -166,7 +166,7 @@ export function ProductTour() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 20, scale: 0.96 }}
           transition={{ type: "spring", stiffness: 360, damping: 30 }}
-          className="fixed bottom-4 left-4 right-4 sm:right-auto sm:w-[430px] z-[60] rounded-2xl border border-[#34E8B8]/45 bg-[#081020]/96 backdrop-blur-xl shadow-[0_24px_70px_rgba(0,0,0,0.85),0_0_32px_rgba(52,232,184,0.16)] overflow-hidden"
+          className="fixed bottom-4 left-4 right-4 sm:right-auto sm:w-[430px] z-[60] rounded-2xl border border-white/55 bg-[#081020]/96 backdrop-blur-xl shadow-[0_24px_70px_rgba(0,0,0,0.85),0_0_32px_rgba(255,255,255,0.18)] overflow-hidden"
           role="dialog"
           aria-label="Interactive 60-Second Product Tour"
         >
@@ -192,7 +192,7 @@ export function ProductTour() {
                   onClick={() => setAutoPlay((v) => !v)}
                   className={`px-2 py-1 rounded-lg text-[10px] font-mono border inline-flex items-center gap-1 cursor-pointer transition-colors ${
                     autoPlay
-                      ? "bg-[#34E8B8]/15 border-[#34E8B8]/40 text-[#34E8B8]"
+                      ? "bg-white/12 border-white/55 text-[#34E8B8]"
                       : "bg-[#0E1729] border-[#1E293B] text-slate-400 hover:text-white"
                   }`}
                   title="Auto-advance every 10 seconds"

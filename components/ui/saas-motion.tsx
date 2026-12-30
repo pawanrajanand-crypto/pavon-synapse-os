@@ -20,15 +20,15 @@ export function SaasBorderBeam({
   accent?: "mint" | "cyan" | "gold";
 }) {
   const conicMap = {
-    mint: "conic-gradient(from 0deg, transparent 0deg, transparent 250deg, #34E8B8 300deg, #67E3F9 335deg, transparent 360deg)",
-    cyan: "conic-gradient(from 0deg, transparent 0deg, transparent 250deg, #67E3F9 300deg, #B8A8FF 335deg, transparent 360deg)",
-    gold: "conic-gradient(from 0deg, transparent 0deg, transparent 250deg, #F2C97D 305deg, #34E8B8 340deg, transparent 360deg)",
+    mint: "conic-gradient(from 0deg, transparent 0deg, transparent 245deg, rgba(255,255,255,0.95) 295deg, rgba(226,240,255,0.75) 338deg, transparent 360deg)",
+    cyan: "conic-gradient(from 0deg, transparent 0deg, transparent 245deg, rgba(255,255,255,0.95) 295deg, rgba(226,240,255,0.72) 338deg, transparent 360deg)",
+    gold: "conic-gradient(from 0deg, transparent 0deg, transparent 245deg, rgba(255,255,255,0.95) 300deg, rgba(241,245,249,0.72) 340deg, transparent 360deg)",
   };
 
   return (
     <div
       className={cn(
-        "relative rounded-2xl p-[1px] overflow-hidden bg-[#1E293B]/80",
+        "relative rounded-2xl p-[1px] overflow-hidden bg-white/[0.14]",
         className
       )}
     >
@@ -51,14 +51,14 @@ export function SaasBorderBeam({
 }
 
 /**
- * Silky SaaS spring-physics entrance wrapper.
- * Starts at subtle opacity (0.18) with amount:"some" so sections never stall invisible.
+ * Tactile spring-physics card entrance wrapper ("cards coming out one by one").
+ * Starts at subtle opacity (0.12) with amount:"some" so cards never stall invisible.
  */
 export function SaasReveal({
   children,
   className,
   delay = 0,
-  y = 18,
+  y = 12,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -67,13 +67,13 @@ export function SaasReveal({
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0.18, y, scale: 0.99 }}
+      initial={{ opacity: 0.9, y, scale: 0.985 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, amount: "some" }}
       transition={{
-        duration: 0.55,
-        delay,
+        duration: 0.28,
         ease: [0.22, 1, 0.36, 1],
+        delay: Math.min(delay, 0.12),
       }}
       className={className}
     >
@@ -83,7 +83,7 @@ export function SaasReveal({
 }
 
 /**
- * High-contrast dark-obsidian SaaS card with specular top hairline & spring lift.
+ * High-contrast dark-obsidian SaaS card with specular top hairline, spring lift & touch press.
  */
 export function SaasGlowCard({
   children,
@@ -98,18 +98,23 @@ export function SaasGlowCard({
     <motion.div
       whileHover={
         hoverLift
-          ? { y: -4, transition: { type: "spring", stiffness: 360, damping: 26 } }
+          ? { y: -5, scale: 1.008, transition: { type: "spring", stiffness: 380, damping: 24 } }
+          : undefined
+      }
+      whileTap={
+        hoverLift
+          ? { scale: 0.985, transition: { type: "spring", stiffness: 520, damping: 30 } }
           : undefined
       }
       className={cn(
-        "relative rounded-2xl border border-[#1E293B] hover:border-[#34E8B8]/40 saas-surface overflow-hidden transition-colors duration-300",
+        "touch-card-tactile relative rounded-2xl border border-white/15 hover:border-white/45 saas-surface overflow-hidden transition-colors duration-300",
         className
       )}
     >
       {/* Specular top glass edge */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#67E3F9]/40 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/65 to-transparent"
       />
       {children}
     </motion.div>
@@ -200,7 +205,7 @@ export function SaasArchitectureBeam() {
       step: "04",
       tag: "SETTLEMENT",
       title: "First-Pass Cash Yield",
-      meta: "98.4% Clean Claim Rate",
+      meta: "98.4% Simulated Clean Rate",
       accent: "#F2C97D",
       latency: "140ms",
     },
@@ -223,10 +228,10 @@ export function SaasArchitectureBeam() {
       >
         <defs>
           <linearGradient id="saasBeamGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#67E3F9" />
-            <stop offset="40%" stopColor="#34E8B8" />
-            <stop offset="75%" stopColor="#B8A8FF" />
-            <stop offset="100%" stopColor="#F2C97D" />
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="40%" stopColor="#E2E8F0" />
+            <stop offset="75%" stopColor="#FFFFFF" />
+            <stop offset="100%" stopColor="#CBD5E1" />
           </linearGradient>
         </defs>
         <path
@@ -258,7 +263,7 @@ export function SaasArchitectureBeam() {
               ease: [0.22, 1, 0.36, 1],
             }}
             whileHover={{ y: -3 }}
-            className="rounded-xl border border-[#1E293B] hover:border-[#34E8B8]/40 bg-[#0B1324]/95 p-4 backdrop-blur-md transition-colors"
+            className="rounded-xl border border-[#1E293B] hover:border-white/45 bg-[#0B1324]/95 p-4 backdrop-blur-md transition-colors"
           >
             <div className="flex items-center justify-between text-[10px] font-mono mb-2">
               <span

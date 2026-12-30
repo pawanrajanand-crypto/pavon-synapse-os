@@ -12,10 +12,11 @@ interface SectionMarker {
 
 const SECTIONS: SectionMarker[] = [
   { id: "hero", label: "Control Deck", code: "01" },
-  { id: "platform", label: "6-Gate Engine", code: "02" },
-  { id: "workspace", label: "Live 835/837 Sandbox", code: "03" },
-  { id: "roi", label: "Leakage & ROI", code: "04" },
-  { id: "security", label: "Trust & Interop", code: "05" },
+  { id: "rcm-cycle", label: "5-Stage RCM Map", code: "02" },
+  { id: "payer-intelligence", label: "Access 270/278", code: "03" },
+  { id: "workspace", label: "Live 7-Engine Deck", code: "04" },
+  { id: "roi", label: "ROI & Pilot", code: "05" },
+  { id: "security", label: "Crypto & Trust", code: "06" },
 ];
 
 export function DepthScrollRail() {
@@ -28,55 +29,130 @@ export function DepthScrollRail() {
   const [activeSection, setActiveSection] = useState("hero");
   const [scrollDepth, setScrollDepth] = useState(0);
   const [hoveredSection, setHoveredSection] = useState<string | null>(null);
+  const [isScrolling, setIsScrolling] = useState(false);
+  const [isHoveringRail, setIsHoveringRail] = useState(false);
 
   useEffect(() => {
-    const unsubscribe = scrollYProgress.on("change", (latest) => {
-      setScrollDepth(Math.round(latest * 100));
+    let hideTimer: ReturnType<typeof setTimeout> | null = null;
+    let rafId = 0;
+    let lastY = typeof window !== "undefined" ? window.scrollY : 0;
 
-      // Calculate active section based on scroll position
+    const handleScroll = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        const currentY = window.scrollY;
+        if (Math.abs(currentY - lastY) < 2) return;
+        lastY = currentY;
+        setIsScrolling((prev) => (prev ? prev : true));
+        if (hideTimer) clearTimeout(hideTimer);
+        hideTimer = setTimeout(() => {
+          setIsScrolling(false);
+        }, 1050);
+      });
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+      if (hideTimer) clearTimeout(hideTimer);
+    };
+  }, []);
+
+  useEffect(() => {
+    // Cache section positions on mount & resize (zero forced reflow per scroll pixel!)
+    let positions: { id: string; top: number }[] = [];
+    let rafId = 0;
+
+    const measure = () => {
+      positions = SECTIONS.map((s) => {
+        const el = document.getElementById(s.id);
+        return { id: s.id, top: el ? el.offsetTop : Infinity };
+      });
+    };
+
+    const update = () => {
+      rafId = 0;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const pct = Math.min(100, Math.max(0, Math.round((window.scrollY / maxScroll) * 100)));
+      setScrollDepth((prev) => (prev === pct ? prev : pct));
+
       const scrollPos = window.scrollY + window.innerHeight * 0.35;
-      for (let i = SECTIONS.length - 1; i >= 0; i--) {
-        const el = document.getElementById(SECTIONS[i].id);
-        if (el && el.offsetTop <= scrollPos) {
-          setActiveSection(SECTIONS[i].id);
+      let nextActive = SECTIONS[0].id;
+      for (let i = positions.length - 1; i >= 0; i--) {
+        if (positions[i].top <= scrollPos) {
+          nextActive = positions[i].id;
           break;
         }
       }
-    });
+      setActiveSection((prev) => (prev === nextActive ? prev : nextActive));
+    };
 
-    return () => unsubscribe();
-  }, [scrollYProgress]);
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(update);
+    };
+
+    measure();
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", measure, { passive: true });
+    const recheck = setTimeout(measure, 800);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", measure);
+      if (rafId) cancelAnimationFrame(rafId);
+      clearTimeout(recheck);
+    };
+  }, []);
+
+  const isRailVisible = isScrolling || isHoveringRail;
 
   const scrollTo = (id: string) => {
     const el = document.getElementById(id);
     if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
 
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  const stepLayer = (delta: number) => {
+    const idx = Math.max(0, SECTIONS.findIndex((s) => s.id === activeSection));
+    const nextIdx = Math.min(SECTIONS.length - 1, Math.max(0, idx + delta));
+    if (nextIdx === 0 && delta < 0) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    scrollTo(SECTIONS[nextIdx].id);
   };
 
-  const scrollToBottom = () => {
-    window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-  };
+  const scrollToTop = () => stepLayer(-1);
+
+  const scrollToBottom = () => stepLayer(1);
 
   return (
+    <>
     <aside
       aria-label="3D Depth Scroll Rail"
-      className="fixed right-4 top-1/2 -translate-y-1/2 z-40 hidden xl:flex flex-col items-center pointer-events-auto select-none"
+      aria-hidden={!isRailVisible}
+      onMouseEnter={() => setIsHoveringRail(true)}
+      onMouseLeave={() => setIsHoveringRail(false)}
+      className={`fixed right-3 top-[102px] z-30 hidden xl:flex flex-col items-center select-none ${
+        isRailVisible ? "pointer-events-auto" : "pointer-events-none"
+      }`}
       style={{
         perspective: "1000px",
       }}
     >
-      {/* 3D Glassmorphic HUD Capsule tilted in spatial perspective */}
+      {/* Scroll-Triggered Glassmorphic HUD Capsule (Hidden at Rest; Appears Only While Scrolling Up/Down) */}
       <motion.div
-        initial={{ opacity: 0, x: 20 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ type: "spring", stiffness: 320, damping: 30 }}
+        initial={{ opacity: 0, x: 28 }}
+        animate={{
+          opacity: isRailVisible ? 1 : 0,
+          x: isRailVisible ? 0 : 28,
+        }}
+        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
         whileHover={{ scale: 1.03 }}
-        className="liquid-glass-pill apple-optical-lens relative px-1.5 py-2.5 rounded-full flex flex-col items-center gap-2"
+        className="liquid-glass-regular apple-optical-lens relative px-1 py-2 rounded-full flex flex-col items-center gap-1.5"
         style={{
           transformStyle: "preserve-3d",
         }}
@@ -140,7 +216,7 @@ export function DepthScrollRail() {
                   {isActive && (
                     <motion.div
                       layoutId="activeHudGlow"
-                      className="absolute inset-0 rounded-full border border-[#20D9B7] bg-[#20D9B7]/20 shadow-[0_0_12px_#20D9B7]"
+                      className="absolute inset-0 rounded-full border border-white/85 bg-white/20 shadow-[0_0_14px_rgba(255,255,255,0.65)]"
                       transition={{ type: "spring", stiffness: 350, damping: 28 }}
                     />
                   )}
@@ -166,7 +242,7 @@ export function DepthScrollRail() {
                     transition={{ duration: 0.15 }}
                     className={`absolute right-9 px-2 py-0.5 rounded-lg border text-[10px] font-mono whitespace-nowrap shadow-xl pointer-events-none ${
                       isActive
-                        ? "bg-[#0B1528] border-[#20D9B7]/60 text-white font-bold shadow-[0_0_14px_rgba(32,217,183,0.3)]"
+                        ? "bg-[#0B1528] border-white/75 text-white font-bold shadow-[0_0_16px_rgba(255,255,255,0.28)]"
                         : "bg-[#070D1A]/95 border-[#1E293B] text-slate-300"
                     }`}
                     style={{
@@ -184,17 +260,58 @@ export function DepthScrollRail() {
           })}
         </div>
 
-        {/* Bottom 3D Quick Scroll To Bottom Button */}
+        {/* Bottom 3D Quick Scroll To Next Layer Button */}
         <button
           type="button"
           onClick={scrollToBottom}
-          title="Jump to Final Conversion"
-          className="p-1 rounded-lg text-slate-400 hover:text-[#20D9B7] hover:bg-[#101D33] transition-colors"
+          title="Next Deck Layer"
+          className="p-1.5 rounded-lg text-slate-400 hover:text-[#20D9B7] hover:bg-[#101D33] transition-colors cursor-pointer"
         >
           <ChevronDown className="w-3.5 h-3.5" />
         </button>
       </motion.div>
     </aside>
+
+    {/* Touch-Friendly Mobile / Tablet Floating Layer Stepper (Bottom-Left, Auto-Hides at Rest, Clear of Bot) */}
+    <div
+      aria-label="Touch Layer Navigator"
+      aria-hidden={!isScrolling}
+      className={`fixed left-2.5 bottom-3 z-30 xl:hidden select-none max-sm:scale-[0.88] max-sm:origin-bottom-left ${
+        isScrolling ? "pointer-events-auto" : "pointer-events-none"
+      }`}
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 18, scale: 0.94 }}
+        animate={{
+          opacity: isScrolling ? 1 : 0,
+          y: isScrolling ? 0 : 18,
+          scale: isScrolling ? 1 : 0.94,
+        }}
+        transition={{ type: "spring", stiffness: 360, damping: 28 }}
+        className="bg-white/94 dark:bg-[#070E1C]/94 backdrop-blur-xl border border-slate-900/15 dark:border-white/25 rounded-full px-1.5 py-1 flex items-center gap-1 shadow-[0_12px_30px_-6px_rgba(0,0,0,0.55)]"
+      >
+        <button
+          type="button"
+          onClick={scrollToTop}
+          aria-label="Previous card layer"
+          className="w-9 h-9 rounded-full flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-white/20 active:scale-90 transition-transform cursor-pointer"
+        >
+          <ChevronUp className="w-4 h-4" />
+        </button>
+        <span className="px-1.5 font-mono text-[10px] font-bold text-slate-900 dark:text-white tabular-nums whitespace-nowrap">
+          {SECTIONS.find((s) => s.id === activeSection)?.code ?? "01"}/06
+        </span>
+        <button
+          type="button"
+          onClick={scrollToBottom}
+          aria-label="Next card layer"
+          className="w-9 h-9 rounded-full flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-white/20 active:scale-90 transition-transform cursor-pointer"
+        >
+          <ChevronDown className="w-4 h-4" />
+        </button>
+      </motion.div>
+    </div>
+    </>
   );
 }
 

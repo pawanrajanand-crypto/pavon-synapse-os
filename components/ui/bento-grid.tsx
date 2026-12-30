@@ -50,7 +50,7 @@ export const BentoGridItem = ({
         transition: { duration: 0.25, ease: "easeOut" },
       }}
       className={cn(
-        "row-span-1 rounded-2xl group/bento transition duration-300 p-6 bg-[#0B1220] border border-[#1E293B] justify-between flex flex-col space-y-4 hover:border-[#20D9B7]/50 hover:shadow-[0_15px_35px_-10px_rgba(32,217,183,0.18)] relative overflow-hidden",
+        "row-span-1 rounded-2xl group/bento transition duration-300 p-6 bg-[#0B1220] border border-[#1E293B] justify-between flex flex-col space-y-4 hover:border-white/50 hover:shadow-[0_15px_35px_-10px_rgba(255,255,255,0.18)] relative overflow-hidden",
         className
       )}
     >
@@ -62,7 +62,7 @@ export const BentoGridItem = ({
         <div className="flex items-center justify-between mb-2">
           {icon}
           {badge && (
-            <span className="text-[10px] font-mono text-[#20D9B7] bg-[#20D9B7]/10 border border-[#20D9B7]/20 px-2 py-0.5 rounded-full font-medium">
+            <span className="text-[10px] font-mono text-[#20D9B7] bg-[#20D9B7]/10 border border-white/30 px-2 py-0.5 rounded-full font-medium">
               {badge}
             </span>
           )}

@@ -9,7 +9,7 @@ export default function RcaPage() {
   return (
     <SaasSubpageShell
       moduleName="Causal Root-Cause Graph"
-      moduleTag="140MS INFERENCE"
+      moduleTag="ROOT-CAUSE ANALYSIS"
     >
       <main className="pb-16">
         <CausalTreeScrollytelling />

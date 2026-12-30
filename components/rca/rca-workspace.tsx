@@ -732,7 +732,7 @@ export function RcaWorkspace() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-mono font-bold tracking-wider uppercase text-[#20D9B7] bg-[#20D9B7]/10 px-2 py-0.5 rounded border border-[#20D9B7]/20">
+                <span className="text-[10px] font-mono font-bold tracking-wider uppercase text-[#20D9B7] bg-[#20D9B7]/10 px-2 py-0.5 rounded border border-white/30">
                   Clinical Causal Intelligence Hub
                 </span>
                 <span className="text-xs text-slate-400 font-mono">2030 Enterprise Workspace</span>
@@ -756,7 +756,7 @@ export function RcaWorkspace() {
                 onClick={() => setSelectedPersona("physician")}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   selectedPersona === "physician"
-                    ? "bg-[#20D9B7] text-[#070B13] shadow-md shadow-[#20D9B7]/20 font-bold"
+                    ? "bg-[#20D9B7] text-[#070B13] shadow-md shadow-white/15 font-bold"
                     : "text-[#A7B4C7] hover:text-white hover:bg-[#151F30]"
                 }`}
               >
@@ -771,7 +771,7 @@ export function RcaWorkspace() {
                 onClick={() => setSelectedPersona("analyst")}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   selectedPersona === "analyst"
-                    ? "bg-[#20D9B7] text-[#070B13] shadow-md shadow-[#20D9B7]/20 font-bold"
+                    ? "bg-[#20D9B7] text-[#070B13] shadow-md shadow-white/15 font-bold"
                     : "text-[#A7B4C7] hover:text-white hover:bg-[#151F30]"
                 }`}
               >
@@ -786,7 +786,7 @@ export function RcaWorkspace() {
                 onClick={() => setSelectedPersona("manager")}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   selectedPersona === "manager"
-                    ? "bg-[#20D9B7] text-[#070B13] shadow-md shadow-[#20D9B7]/20 font-bold"
+                    ? "bg-[#20D9B7] text-[#070B13] shadow-md shadow-white/15 font-bold"
                     : "text-[#A7B4C7] hover:text-white hover:bg-[#151F30]"
                 }`}
               >
@@ -815,7 +815,7 @@ export function RcaWorkspace() {
                   setSelectedNodeId("node-outcome");
                   setActionExecuted(false);
                 }}
-                className="w-full bg-[#101827] border border-[#1E293B] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:border-[#20D9B7] focus:outline-none"
+                className="w-full bg-[#101827] border border-[#1E293B] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:border-white/70 focus:outline-none"
               >
                 {scenarios.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -888,7 +888,7 @@ export function RcaWorkspace() {
               </div>
             </div>
 
-            <div className="inline-flex items-center gap-1.5 text-[11px] text-[#20D9B7] bg-[#20D9B7]/10 px-2.5 py-0.5 rounded-full border border-[#20D9B7]/30">
+            <div className="inline-flex items-center gap-1.5 text-[11px] text-[#20D9B7] bg-[#20D9B7]/10 px-2.5 py-0.5 rounded-full border border-white/30">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>Deterministic Upstream Diagnosis Active</span>
             </div>
@@ -1118,12 +1118,12 @@ export function RcaWorkspace() {
                           onClick={() => handleSelectNode(node.id)}
                           className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
                             isSelected
-                              ? "bg-[#151F30] border-[#20D9B7] shadow-lg shadow-teal-950/40 ring-1 ring-[#20D9B7]/50"
-                              : "bg-[#101827] border-[#1E293B] hover:border-[#20D9B7]/40"
+                              ? "bg-[#151F30] border-white/70 shadow-lg shadow-teal-950/40 ring-1 ring-white/50"
+                              : "bg-[#101827] border-[#1E293B] hover:border-white/45"
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2 mb-1">
-                            <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                            <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-white/30">
                               {node.badge}
                             </span>
                             <span className="text-xs font-mono font-bold text-[#20D9B7]">
@@ -1156,7 +1156,7 @@ export function RcaWorkspace() {
                     onClick={() => setActiveTab("claims")}
                     className={`flex items-center gap-1.5 px-3 py-2 text-xs font-mono font-semibold border-b-2 -mb-px transition-glow ${
                       activeTab === "claims"
-                        ? "border-[#20D9B7] text-[#20D9B7] text-glow-teal"
+                        ? "border-white/70 text-[#20D9B7] text-glow-teal"
                         : "border-transparent text-[#A7B4C7] hover:text-[#F3FAFF] hover-glow-cyan"
                     }`}
                   >
@@ -1169,7 +1169,7 @@ export function RcaWorkspace() {
                     onClick={() => setActiveTab("edi")}
                     className={`flex items-center gap-1.5 px-3 py-2 text-xs font-mono font-semibold border-b-2 -mb-px transition-glow ${
                       activeTab === "edi"
-                        ? "border-[#20D9B7] text-[#20D9B7] text-glow-teal"
+                        ? "border-white/70 text-[#20D9B7] text-glow-teal"
                         : "border-transparent text-[#A7B4C7] hover:text-[#F3FAFF] hover-glow-cyan"
                     }`}
                   >
@@ -1182,7 +1182,7 @@ export function RcaWorkspace() {
                     onClick={() => setActiveTab("pareto")}
                     className={`flex items-center gap-1.5 px-3 py-2 text-xs font-mono font-semibold border-b-2 -mb-px transition-glow ${
                       activeTab === "pareto"
-                        ? "border-[#20D9B7] text-[#20D9B7] text-glow-teal"
+                        ? "border-white/70 text-[#20D9B7] text-glow-teal"
                         : "border-transparent text-[#A7B4C7] hover:text-[#F3FAFF] hover-glow-cyan"
                     }`}
                   >
@@ -1195,7 +1195,7 @@ export function RcaWorkspace() {
                     onClick={() => setActiveTab("audit")}
                     className={`flex items-center gap-1.5 px-3 py-2 text-xs font-mono font-semibold border-b-2 -mb-px transition-glow ${
                       activeTab === "audit"
-                        ? "border-[#20D9B7] text-[#20D9B7] text-glow-teal"
+                        ? "border-white/70 text-[#20D9B7] text-glow-teal"
                         : "border-transparent text-[#A7B4C7] hover:text-[#F3FAFF] hover-glow-cyan"
                     }`}
                   >
@@ -1245,7 +1245,7 @@ export function RcaWorkspace() {
                               </td>
                               <td className="py-2.5 px-3 text-slate-300 hidden md:table-cell whitespace-nowrap">{claim.clinic}</td>
                               <td className="py-2.5 px-3 whitespace-nowrap">
-                                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#151F30] text-[#20D9B7] border border-[#20D9B7]/30">
+                                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#151F30] text-[#20D9B7] border border-white/30">
                                   {claim.status}
                                 </span>
                               </td>
@@ -1337,7 +1337,7 @@ IEA*1*000094821~`}
                           <span
                             className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
                               log.status === "success"
-                                ? "text-emerald-400 bg-emerald-500/10 border border-emerald-500/20"
+                                ? "text-emerald-400 bg-emerald-500/10 border border-white/30"
                                 : log.status === "pending"
                                 ? "text-amber-400 bg-amber-500/10 border border-amber-500/20"
                                 : "text-sky-400 bg-sky-500/10 border border-sky-500/20"
@@ -1369,7 +1369,7 @@ IEA*1*000094821~`}
                       <h3 className="text-xs font-heading font-medium text-white tracking-tight text-glow-violet">
                         Pav<span className="text-[#20D9B7]">ON</span> Bridge
                       </h3>
-                      <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30">
+                      <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30">
                         Always On
                       </span>
                     </div>
@@ -1504,15 +1504,15 @@ IEA*1*000094821~`}
                 </div>
 
                 <motion.button
-                  whileHover={{ scale: 1.02, boxShadow: "0 0 25px rgba(32, 217, 183, 0.35)" }}
+                  whileHover={{ scale: 1.02, boxShadow: "0 0 25px rgba(255, 255, 255, 0.35)" }}
                   whileTap={{ scale: 0.98 }}
                   type="button"
                   onClick={handleExecuteAction}
                   disabled={actionExecuted}
                   className={`w-full py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 shadow-lg ${
                     actionExecuted
-                      ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 cursor-default"
-                      : "bg-[#20D9B7] hover:bg-[#00BFA5] text-[#070B13] shadow-[#20D9B7]/20 font-bold active:scale-[0.98]"
+                      ? "bg-emerald-500/20 text-emerald-400 border border-white/40 cursor-default"
+                      : "bg-[#20D9B7] hover:bg-[#00BFA5] text-[#070B13] shadow-white/15 font-bold active:scale-[0.98]"
                   }`}
                 >
                   {actionExecuted ? (
@@ -1541,7 +1541,7 @@ IEA*1*000094821~`}
                   <Activity className="w-4 h-4 text-[#20D9B7]" />
                   Operational Impact Scorecard
                 </span>
-                <span className="text-[10px] text-[#20D9B7] bg-[#20D9B7]/10 px-2 py-0.5 rounded border border-[#20D9B7]/20">
+                <span className="text-[10px] text-[#20D9B7] bg-[#20D9B7]/10 px-2 py-0.5 rounded border border-white/30">
                   Real-Time
                 </span>
               </div>

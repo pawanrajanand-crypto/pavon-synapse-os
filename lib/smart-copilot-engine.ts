@@ -6,9 +6,12 @@ import {
   SAMPLE_837P_PRESETS,
   isValidNpi,
   scrubEdi837pBatch,
+  DEMO_EVALUATION_DATE,
+  todayIsoUtc,
 } from "@/lib/pre-clearinghouse-engine";
 import {
   PAYER_BOT_PLAYBOOKS,
+  findPayerBotByQuery,
   runBattleOfBotsSimulation,
 } from "@/lib/battle-of-bots-engine";
 import {
@@ -22,6 +25,14 @@ import {
   FRONTLINE_PAYER_TRAPS,
   INDUSTRY_2026_BENCHMARKS,
 } from "@/lib/field-intelligence-data";
+import {
+  PLB_RECOUPMENT_CODES,
+  CLEARINGHOUSE_277CA_REJECTIONS,
+  STATE_PROMPT_PAY_STATUTES,
+  SPECIALTY_DENIAL_PLAYBOOKS,
+  CMS_0057_F_RULEBOOK,
+} from "@/lib/rcm-expanded-knowledge";
+import { buildArCommandSnapshot } from "@/lib/ar-command-engine";
 
 export interface CopilotMemory {
   payerId?: string;
@@ -56,6 +67,11 @@ export type CopilotIntent =
   | "CMS_0057_FUTURE_RCM"
   | "FRONTLINE_FIELD_TRAP"
   | "PAYER_PLAYBOOK_GUIDE"
+  | "PLB_RECOUPMENT_DEFENSE"
+  | "REJECTION_277CA_DIAGNOSIS"
+  | "STATE_PROMPT_PAY_DEMAND"
+  | "SPECIALTY_DENIAL_PLAYBOOK"
+  | "AR_COMMAND_INTELLIGENCE"
   | "PAVAN_BRIDGE_IDENTITY"
   | "CARC_DIAGNOSIS"
   | "GENERAL_RCM_TRIAGE";
@@ -440,27 +456,27 @@ export function runSmartCopilotTurn(
     q.includes("your name") ||
     q.includes("what can you do") ||
     ((q.includes("pavon") || q.includes("pavan") || q.includes("bridge")) &&
-      !/(co|pr|oa|pi)-\d+|\bnpi\b|837|rarc|nsa|idr|appeal|scrub|timely|bot|pxdx/i.test(q))
+      !/(co|pr|oa|pi)-\d+|\bnpi\b|837|rarc|nsa|idr|appeal|scrub|timely|bot|pxdx|cotiviti|multiplan|evicore|carelon|claimxten|downcod/i.test(q))
   ) {
     return {
       intent: "PAVAN_BRIDGE_IDENTITY",
       confidencePct: 99,
       detectedEntities: [
         "PavON · Always On the Bridge",
+        `${PAYER_BOT_PLAYBOOKS.length} Payer Bots`,
         `CARCs: ${(carcData as CarcEntry[]).length}`,
         `RARCs: ${RARC_DICTIONARY.length}`,
-        `Payers: ${PAYER_DENIAL_PLAYBOOKS.length}`,
       ],
       headline: "Hey — I'm PavON, Always On Your RCM Bridge",
       text: `⚡ **PavON — Always-On Human Bridge (Scheduling ↔ Auth ↔ 837P ↔ 835 ↔ Appeals)**
 
 Built directly from how **Pavan Raj. G** works end-to-end across US Revenue Cycle — think of me right at the bridge watching every handoff:
 
-• **Upstream Access & Auth Bridge**: Catching \`270/271\` eligibility gaps and \`278\` Prior Auth traps (\`CO-197\`, \`CO-38\`) before scheduling locks in loss.
+• **9-Bot Payer Counter-Intelligence**: Automatically counters **Cigna PxDx**, **eviCore**, **Optum nH Predict**, **ClaimXten**, **E&M Downcoding Bots**, **MultiPlan/Naviguard**, **Cotiviti**, **Carelon/Evolent**, and **Aetna CPB** across **5 autonomous payment vectors** (Pre-Flight 837P -> 140ms Counter-AI -> X12/PLB Patch -> Statutory Hammer -> EHR Vaccine 2FA).
 • **Live 6-Gate 837P Pre-Clearinghouse Check**: Paste any raw \`ISA*...\` / \`CLM*...\` claim — I run instant NPI Luhn, Prior Auth, NCCI Bundling, LCD, Timely Filing, & Duplicate Shield checks before payer bots ever touch it.
-• **Full Denial Intelligence Graph**: **${(carcData as CarcEntry[]).length} ANSI X12 CARCs**, **${RARC_DICTIONARY.length} Forensic RARCs** (\`N704\`, \`MA130\`, \`N770\`), **${PAYER_DENIAL_PLAYBOOKS.length} US Payer Playbooks** (UHC, Aetna CPB, Cigna \`PxDx\`, BCBS BlueCard, Medicare MAC, Humana \`nH Predict\`, Medicaid, TRICARE), & **Federal NSA IDR Arbitration**.
-• **Instant Recoverable Outputs**: I draft your ERISA/CMS appeal letters, P2P scripts, and \`\$38 vs \$43\` ROI math on demand.`,
-      spokenText: `Hey, I am PavON, Pavan Raj G always on across your revenue cycle bridge inside Denial Control Room, connecting scheduling, prior authorization, 837P scrubbing, payer 835 remits, and appeals across ${(carcData as CarcEntry[]).length} CARCs, ${RARC_DICTIONARY.length} RARCs, and 8 US payer playbooks.`,
+• **Full Denial Intelligence Graph**: **${(carcData as CarcEntry[]).length} ANSI X12 CARCs**, **${RARC_DICTIONARY.length} Forensic RARCs**, **14 PLB Offset Codes**, **16 277CA Rejections**, **19 State Prompt-Pay Statutes**, **${PAYER_DENIAL_PLAYBOOKS.length} US Payer Playbooks**, & **Federal NSA IDR Arbitration**.
+• **Instant Recoverable Outputs**: I draft your ERISA/CMS/NSA/Prompt-Pay demand packets, P2P scripts, and \`\$38 vs \$43\` ROI math on demand.`,
+      spokenText: `Hey, I am PavON, Pavan Raj G always on across your revenue cycle bridge inside Denial Control Room, automatically countering all ${PAYER_BOT_PLAYBOOKS.length} major US payer denial bots across 5 autonomous payment pathways.`,
       categoryHintId: "auth",
       carcBadge: "PAVON · ALWAYS ON",
       specialistOwner: "Pavan Raj. G · RCM Specialist",
@@ -487,7 +503,7 @@ Built directly from how **Pavan Raj. G** works end-to-end across US Revenue Cycl
   if (is837pRaw || is837pCommand) {
     try {
       const edi = is837pRaw ? query : SAMPLE_837P_PRESETS[0].rawEdi;
-      const batch = scrubEdi837pBatch(edi, "2026-12-05");
+      const batch = scrubEdi837pBatch(edi, is837pRaw ? todayIsoUtc() : DEMO_EVALUATION_DATE);
       const firstBad = batch.results.find((r) => r.alert_count > 0) ?? batch.results[0];
       const lines = batch.results
         .map((r) => {
@@ -544,8 +560,8 @@ ${lines}`,
     }
   }
 
-  // 2. LIVE X12 835 REMITTANCE & PLB AUDIT
-  if (/(CLP|CAS|BPR|SVC|PLB)\*/i.test(query)) {
+  // 2. LIVE X12 835 REMITTANCE & PLB RAW FILE AUDIT
+  if (/(CLP|CAS|BPR|SVC)\*/i.test(query) || /PLB\*[^*\s]+\*\d{8}\*/i.test(query)) {
     const parsed835 = parseQuick835(query);
     const firstCas = parsed835.casList[0];
     const codeStr = firstCas ? `${firstCas.group}-${firstCas.code}` : "CO-50";
@@ -586,6 +602,315 @@ ${parsed835.plbs.length ? `• **⚠️ PLB Takeback Detected**: ${parsed835.plb
         cpt: parsed835.svcs[0]?.cpt || memory.cpt,
         dollarAmount: parsed835.adjTotal || parsed835.billed,
       },
+    };
+  }
+
+  // 2A-AR. 3-PILLAR A/R COMMAND INTELLIGENCE (276/277 BLACK HOLE, CONTRACT UNDERPAYMENTS, FREQ 7 ROUTING, BPR TIE-OUT, SERIAL TOUCH)
+  const isArCommandQuery =
+    /\b(276|277\s*(?:status|radar|black|cnof|a4|p3|p4)|claim not on file|cnof|silent underpayment|fee[- ]schedule variance|contract variance|freq(?:uency)?\s*7|corrected claim vs appeal|4[- ]lane|bpr02|bank (?:tie[- ]?out|reconcil)|serial touch|attribution heatmap|a\/r command)\b/i.test(
+      q
+    );
+
+  if (isArCommandQuery) {
+    const snap = buildArCommandSnapshot({ contractMultiplierPct: 145, statePromptPayCode: "TX" });
+    const topUnderpay = snap.underpayments[1] ?? snap.underpayments[0];
+    const topBlackHole = snap.blackHoleClaims[0];
+    const topEscalation = snap.escalationCases[0];
+
+    return {
+      intent: "AR_COMMAND_INTELLIGENCE",
+      confidencePct: 99,
+      detectedEntities: [
+        "A/R Command Center",
+        `$${snap.summaryKpis.totalRecoverableCashPipeline.toLocaleString()} Pipeline`,
+        "276/277 Radar",
+        "BPR/PLB Tie-Out",
+      ],
+      headline: `3-Pillar A/R Command — $${snap.summaryKpis.totalRecoverableCashPipeline.toLocaleString()} Recoverable Pipeline`,
+      text: `📊 **PavON™ 3-Pillar A/R Command Intelligence (/ar-command)**
+
+1. **Pillar 1 — Silent Underpayments & 4-Lane Disposition Router**:
+   • Caught **$${snap.summaryKpis.silentUnderpaymentsDollars.toLocaleString()}** across **${snap.summaryKpis.silentUnderpaymentCount} paid claims** (\`CLP02=1\`) that silently short-paid contracted allowables (including \`SVC01≠SVC06\` E&M downcoding & dropped implant carve-outs like \`${topUnderpay.claimId}\` -$${topUnderpay.varianceDollars.toLocaleString()}).
+   • Routes technical omissions (\`CO-16\`, \`CO-97\`, \`OA-109\`) to **12-day X12 Freq 7 Corrected Claims** (\`CLM05-3=7 + REF*F8\`) instead of 60-day appeals, while protecting \`CO-50\`/\`CO-197\` from \`CO-18\` duplicate loops.
+
+2. **Pillar 2 — 276/277 Black-Hole Radar & Statutory Escalation Clocks**:
+   • Intercepted **$${snap.summaryKpis.blackHoleAtRiskDollars.toLocaleString()}** in silent unpaid claims (zero 835 remit), e.g., \`${topBlackHole.claimId}\` (**Day ${topBlackHole.daysSinceSubmit}**, \`STC*A4:35 CNOF\`, ${topBlackHole.daysLeftBeforeCO29}d left before \`CO-29\`) — eliminating **${snap.summaryKpis.payerCallHoursEliminated}h** of payer IVR hold time via automated \`277CA\` POTF packets.
+   • Tracks **${snap.summaryKpis.criticalDeadlinesCount} critical statutory clocks <= 7 days** (including \`${topEscalation.claimId}\` T-${topEscalation.daysRemaining}d before Federal NSA IDR cliff).
+
+3. **Pillar 3 — 835-to-Bank BPR/PLB Tie-Out & Anti-Serial-Touch Heatmap**:
+   • Penny-accurate bank tie-out: Gross \`CLP04\` **$${snap.bankReconciliation.grossClaimPaymentsClp04.toLocaleString()}** - \`PLB\` Clawbacks/Skims **$${snap.bankReconciliation.totalPlbDeductions.toLocaleString()}** + \`PLB*L6\` Interest **$${snap.bankReconciliation.totalPlbInterestCredits.toLocaleString()}** = \`BPR02\` **$${snap.bankReconciliation.expectedBankDepositBpr02.toLocaleString()}** (**$0.00 variance**).
+   • Flagged **${snap.summaryKpis.serialTouchedCount} serial-touched accounts (>= 3 touches without movement)** for immediate Supervisor takeover.`,
+      spokenText: `A R Command Center tracks ${snap.summaryKpis.totalRecoverableCashPipeline} dollars across all three pillars: silent fee schedule underpayments, 276 277 black hole claims approaching timely filing cliffs, and penny accurate 835 to bank BPR and PLB reconciliation.`,
+      categoryHintId: "underpayment-variance",
+      carcBadge: "A/R COMMAND · 3-PILLAR",
+      specialistOwner: "Autonomous A/R Command OS",
+      overturnRateLabel: `$${snap.summaryKpis.totalRecoverableCashPipeline.toLocaleString()} Pipeline`,
+      overturnPercent: 94,
+      riskLabel: `${snap.summaryKpis.serialTouchedCount} Serial-Touched`,
+      rootCauseSummary:
+        "30-40% of aging >60d A/R sits in silent 276/277 limbo, while paid claims leak 1-3% via silent underpayments and wrong-lane appeals waste 45+ days.",
+      citationSummary:
+        "ANSI X12 276/277 STC · CLM05-3 Freq 7 · 45 CFR § 149.510 NSA IDR · 45 CFR § 162.1602 ACH EFT",
+      copyableArtifact: {
+        title: `Contract Variance Demand (${topUnderpay.claimId})`,
+        content: topUnderpay.demandPacket,
+      },
+      followUpSuggestions: [
+        { label: "⚔️ Counter All 9 Payer Bots", query: "List all 9 payer bots and how DCR counters them toward payment" },
+        { label: "⚖️ Fight PLB*WO Clawback", query: "How do I dispute a contested PLB*WO recoupment clawback?" },
+        { label: "🌴 TX Prompt-Pay Penalty", query: "Calculate Texas prompt-pay interest penalty on $18,000 unpaid 75 days" },
+      ],
+      updatedMemory: memory,
+    };
+  }
+
+  // Pre-detect explicit Payer Bot queries so Cotiviti/MultiPlan/eviCore/ClaimXten/Carelon/Downcoding route to the 9-Bot Counter-Engine
+  const isExplicitPayerBotQuery =
+    /\b(cotiviti|equian|multiplan|claritev|data isight|naviguard|evicore|carelon|evolent|claimxten|pxdx|nh\s*predict|nhpredict|navihealth|downcod\w*|payer bots?|counter[- ]?bot|battle of.*bots?|all.*bots?)\b/i.test(
+      q
+    );
+
+  // 2B. X12 835 PLB RECOUPMENT / STEALTH CLAWBACK / VIRTUAL CREDIT CARD DEFENSE
+  const plbCodeExplicit = query.match(/\bplb[\s*:_-]*([a-z0-9]{2})\b/i)?.[1]?.toUpperCase();
+  const isPlbIntent =
+    !isExplicitPayerBotQuery &&
+    (Boolean(plbCodeExplicit) ||
+      /\b(plb|recoupment|clawback|takeback|cross[- ]?plan offset|forwarding balance|virtual credit card|vcc fee|backup withholding)\b/i.test(
+        q
+      ));
+
+  if (isPlbIntent) {
+    const matchedPlb =
+      (plbCodeExplicit &&
+        PLB_RECOUPMENT_CODES.find((p) => p.code.toUpperCase() === plbCodeExplicit)) ||
+      (q.includes("virtual credit") || q.includes("vcc") || q.includes("origination")
+        ? PLB_RECOUPMENT_CODES.find((p) => p.code === "AH")
+        : q.includes("forwarding")
+        ? PLB_RECOUPMENT_CODES.find((p) => p.code === "FB")
+        : q.includes("interest") || q.includes("l6")
+        ? PLB_RECOUPMENT_CODES.find((p) => p.code === "L6")
+        : q.includes("irs") || q.includes("withholding")
+        ? PLB_RECOUPMENT_CODES.find((p) => p.code === "IR")
+        : q.includes("unspecified") || q.includes("wu")
+        ? PLB_RECOUPMENT_CODES.find((p) => p.code === "WU")
+        : PLB_RECOUPMENT_CODES.find((p) => p.code === "WO")) ||
+      PLB_RECOUPMENT_CODES[0];
+
+    const demandArtifact = `FORMAL PLB*${matchedPlb.code} RECOUPMENT & ITEMIZATION DEMAND\nPayer: ${activePayer}\nPLB Reason Code: PLB*${matchedPlb.code} — ${matchedPlb.title}\nSample X12 Segment: ${matchedPlb.x12Example}\nStatutory Authority: ${matchedPlb.statutoryCitation}\n\nDemand: Pursuant to applicable state recoupment lookback limits, ERISA fiduciary anti-offsetting mandates, and ANSI X12 835 TR3 reporting requirements, please immediately provide claim-level ICN itemization, written prior notice proof, and refund any unsubstantiated or prohibited offset via standard zero-fee ACH EFT within 15 business days.`;
+
+    return {
+      intent: "PLB_RECOUPMENT_DEFENSE",
+      confidencePct: 98,
+      detectedEntities: [`PLB*${matchedPlb.code}`, matchedPlb.cashImpact, `Payer: ${activePayer}`],
+      headline: `PLB*${matchedPlb.code} — ${matchedPlb.title}`,
+      text: `🛡️ **X12 835 PLB Recoupment & Offset Defense (\`PLB*${matchedPlb.code}\`)**
+
+• **What It Means**: ${matchedPlb.whatItMeans}
+• **Raw X12 Pattern**: \`${matchedPlb.x12Example}\`
+• **⚠️ Stealth Trap**: ${matchedPlb.stealthTrap}
+• **Recovery Protocol**: ${matchedPlb.recoveryAction}
+• **Statutory Authority**: ${matchedPlb.statutoryCitation}`,
+      spokenText: `Detected X12 835 P L B code ${matchedPlb.code}, ${matchedPlb.title}. ${matchedPlb.recoveryAction}`,
+      categoryHintId: "underpayment",
+      carcBadge: `PLB*${matchedPlb.code} · ${matchedPlb.severity.toUpperCase()}`,
+      specialistOwner: "AR Recovery & Compliance Lead",
+      overturnRateLabel: "High Recovery Leverage",
+      overturnPercent: 86,
+      riskLabel: matchedPlb.cashImpact.replace("_", " "),
+      rootCauseSummary: matchedPlb.stealthTrap,
+      citationSummary: matchedPlb.statutoryCitation,
+      copyableArtifact: {
+        title: `PLB*${matchedPlb.code} Formal Recoupment Demand`,
+        content: demandArtifact,
+      },
+      followUpSuggestions: [
+        { label: "⚖️ Check State Lookback Cap", query: "What is Texas prompt-pay interest penalty and recoupment lookback cap?" },
+        { label: "💳 Stop PLB*AH VCC Fees", query: "How do we stop PLB*AH virtual credit card origination fees?" },
+        { label: "📋 Fix 277CA A7:507", query: "How do I fix clearinghouse 277CA A7:507 rejection?" },
+      ],
+      updatedMemory: memory,
+    };
+  }
+
+  // 2C. CLEARINGHOUSE ANSI X12 277CA FRONT-END REJECTION DIAGNOSIS
+  const stcCombo = query.match(/\b(a3|a7|a8)\s*[:\/\- ]\s*(\d{2,3})\b/i);
+  const is277caIntent =
+    Boolean(stcCombo) ||
+    /\b(277ca|277\s+reject|clearinghouse reject|front[- ]?end reject|stc\*)\b/i.test(q);
+
+  if (is277caIntent) {
+    const comboTarget = stcCombo
+      ? `${stcCombo[1].toUpperCase()}:${stcCombo[2]}`
+      : null;
+    const matched277 =
+      (comboTarget &&
+        CLEARINGHOUSE_277CA_REJECTIONS.find(
+          (r) => r.comboKey.toUpperCase() === comboTarget
+        )) ||
+      CLEARINGHOUSE_277CA_REJECTIONS.find(
+        (r) =>
+          (q.includes("ndc") && r.statusCode === "643") ||
+          (q.includes("clia") && r.statusCode === "752") ||
+          (q.includes("po box") && r.statusCode === "511") ||
+          (q.includes("mbi") && r.statusCode === "504") ||
+          (q.includes("rendering") && r.statusCode === "508") ||
+          (q.includes("referring") && r.statusCode === "152") ||
+          (q.includes("balance") && r.statusCode === "400") ||
+          (q.includes("cob") && r.statusCode === "496")
+      ) ||
+      CLEARINGHOUSE_277CA_REJECTIONS[0];
+
+    return {
+      intent: "REJECTION_277CA_DIAGNOSIS",
+      confidencePct: 98,
+      detectedEntities: [`277CA ${matched277.comboKey}`, matched277.failingLoop],
+      headline: `277CA STC*${matched277.comboKey} — ${matched277.title}`,
+      text: `⚡ **Clearinghouse 277CA Front-End Rejection Fix (\`STC*${matched277.comboKey}\`)**
+
+• **Failing 837P Loop**: \`${matched277.failingLoop}\`
+• **Why Clearinghouse Bounced It**: ${matched277.clearinghouseTrigger}
+• **60-Second Fix**: ${matched277.exactFix60Sec}
+• **Preventive PavON Gate**: ${matched277.preventiveGate}
+• **Timely Filing Alert**: Because 277CA rejections bounce *before* payer intake, submit the repaired claim as a **fresh NEW claim** (CLM05-3 = 1) immediately.`,
+      spokenText: `Clearinghouse 277 C A code ${matched277.comboKey} triggered on ${matched277.failingLoop}. ${matched277.exactFix60Sec}`,
+      categoryHintId: "coding",
+      carcBadge: `277CA ${matched277.comboKey}`,
+      specialistOwner: "EDI & Clearinghouse Specialist",
+      overturnRateLabel: "99% Instant Clean Re-Drop",
+      overturnPercent: 99,
+      riskLabel: "Pre-Adjudication Reject",
+      rootCauseSummary: matched277.clearinghouseTrigger,
+      citationSummary: `ANSI X12 005010X214 (277CA) · ${matched277.failingLoop}`,
+      copyableArtifact: {
+        title: `277CA ${matched277.comboKey} 837P Repair Checklist`,
+        content: `277CA Code: STC*${matched277.comboKey}\nIssue: ${matched277.title}\nFailing 837P Loop: ${matched277.failingLoop}\nFix Action: ${matched277.exactFix60Sec}\nResubmission Frequency: CLM05-3 = 1 (Original New Claim — Never Entered Payer System)`,
+      },
+      followUpSuggestions: [
+        { label: "💊 Fix A3:643 NDC Reject", query: "How do I fix 277CA A3:643 NDC rejection on J-codes?" },
+        { label: "🏥 Fix A8:496 COB Balance", query: "Fix clearinghouse 277CA A8:496 COB balance error" },
+        { label: "🛡️ Run 6-Gate 837P Scrub", query: "Scrub sample X12 837P batch across all 6 pre-clearinghouse gates" },
+      ],
+      updatedMemory: memory,
+    };
+  }
+
+  // 2D. US STATE PROMPT-PAY STATUTORY INTEREST CALCULATOR & DEMAND GENERATOR
+  const matchedState = STATE_PROMPT_PAY_STATUTES.find((s) => {
+    const nameLower = s.jurisdiction.toLowerCase();
+    const codeRegex = new RegExp(`\\b${s.stateCode.toLowerCase()}\\b`, "i");
+    return q.includes(nameLower) || (s.stateCode !== "CO" && s.stateCode !== "IN" && codeRegex.test(query));
+  });
+  const isPromptPayIntent =
+    /\b(prompt[- ]?pay|statutory interest|late payment interest|interest penalty|recoupment lookback|lookback cap)\b/i.test(
+      q
+    ) ||
+    (Boolean(matchedState) && /\b(interest|penalty|days late|overdue|unpaid|lookback|statute)\b/i.test(q));
+
+  if (isPromptPayIntent) {
+    const statute = matchedState || STATE_PROMPT_PAY_STATUTES[0];
+    const calcAmount = memory.dollarAmount ?? 14500;
+    const calcDaysUnpaid = memory.ageDays ?? 72;
+    const daysLate = Math.max(0, calcDaysUnpaid - statute.electronicDays);
+    const interestOwed =
+      daysLate > 0
+        ? (calcAmount * (statute.annualAprEstimate / 100) * daysLate) / 365
+        : 0;
+    const txPenalty =
+      statute.stateCode === "TX" && daysLate > 0
+        ? daysLate <= 45
+          ? Math.min(calcAmount * 0.5, 100000)
+          : Math.min(calcAmount, 200000)
+        : 0;
+    const demandLetter = `STATUTORY PROMPT-PAY INTEREST DEMAND — ${statute.jurisdiction.toUpperCase()}\nStatute: ${statute.statuteCitation}\nClean Electronic Claim Deadline: ${statute.electronicDays} days | Paper: ${statute.paperDays} days\nClaim Amount: $${calcAmount.toLocaleString()} | Days Unpaid: ${calcDaysUnpaid}d (${daysLate}d past statutory deadline)\nAccrued Statutory Interest (${statute.annualAprEstimate}% APR): $${interestOwed.toFixed(2)}${txPenalty > 0 ? `\nTexas Tiered Statutory Penalty: $${txPenalty.toFixed(2)}` : ""}\nRecoupment Lookback Cap: ${statute.recoupmentLookback}\n\nDemand: Remit principal plus statutory interest via ACH EFT (PLB*L6) within 10 business days or this clean claim will be escalated to the State Department of Insurance. (${statute.erisaNote})`;
+
+    return {
+      intent: "STATE_PROMPT_PAY_DEMAND",
+      confidencePct: 98,
+      detectedEntities: [
+        `Jurisdiction: ${statute.jurisdiction}`,
+        `Deadline: ${statute.electronicDays}d EDI`,
+        `${statute.annualAprEstimate}% APR`,
+      ],
+      headline: `${statute.jurisdiction} Prompt-Pay Law & Interest Calculation`,
+      text: `⚖️ **${statute.jurisdiction} Prompt-Pay & Recoupment Lookback Intelligence**
+
+• **Clean Claim Window**: **${statute.electronicDays} days** electronic (${statute.paperDays} days paper)
+• **Statutory Penalty Rate**: **${statute.interestRateLabel}**
+• **Live Calculation** ($${calcAmount.toLocaleString()} unpaid ${calcDaysUnpaid}d -> **${daysLate}d late**): Est. Interest **+$${interestOwed.toFixed(2)}**${txPenalty > 0 ? ` + TX Statutory Penalty **+$${txPenalty.toLocaleString()}**` : ""}
+• **Recoupment Lookback Cap**: **${statute.recoupmentLookback}** (bars stale \`PLB*WO\` clawbacks!)
+• **Statute**: \`${statute.statuteCitation}\`
+• **Enforcement Note**: ${statute.enforcementLeverage} *(${statute.erisaNote})*`,
+      spokenText: `${statute.jurisdiction} requires electronic clean claims paid within ${statute.electronicDays} days under ${statute.statuteCitation}. At ${statute.annualAprEstimate} percent APR on ${calcAmount} dollars unpaid ${calcDaysUnpaid} days, estimated statutory interest is ${interestOwed.toFixed(0)} dollars.`,
+      categoryHintId: "timely",
+      carcBadge: `${statute.stateCode} · ${statute.annualAprEstimate}% APR`,
+      specialistOwner: "Payer Contracting & Regulatory Lead",
+      overturnRateLabel: `${statute.electronicDays}d Statutory Clock`,
+      overturnPercent: 92,
+      riskLabel: `Lookback: ${statute.recoupmentLookback}`,
+      rootCauseSummary: statute.enforcementLeverage,
+      citationSummary: statute.statuteCitation,
+      copyableArtifact: {
+        title: `${statute.jurisdiction} Prompt-Pay Demand Paragraph`,
+        content: demandLetter,
+      },
+      followUpSuggestions: [
+        { label: "🌴 California 15% APR", query: "Calculate California prompt-pay interest on $25,000 unpaid 90 days" },
+        { label: "🗽 New York Prompt-Pay", query: "What is New York prompt-pay interest and recoupment lookback limit?" },
+        { label: "🛡️ Fight PLB*WO Clawback", query: "How do I dispute a contested PLB*WO recoupment clawback?" },
+      ],
+      updatedMemory: memory,
+    };
+  }
+
+  // 2E. SPECIALTY DENIAL PLAYBOOKS (ORTHO, ONCOLOGY/INFUSION, CARDIOLOGY, TELEHEALTH, ASC, ED/NSA)
+  const matchedSpec = SPECIALTY_DENIAL_PLAYBOOKS.find((sp) => {
+    if (sp.id === "ortho-spine") return /\b(ortho|orthopedic|spine|27447|22633|22853|implant)\b/i.test(q);
+    if (sp.id === "oncology-infusion") return /\b(oncology|infusion|chemo|j-code|j9271|jw|jz|buy[- ]and[- ]bill|biosimilar)\b/i.test(q);
+    if (sp.id === "cardiology-imaging") return /\b(cardiology|evicore|carelon|nuclear stress|mri playbook|echo|93306)\b/i.test(q);
+    if (sp.id === "behavioral-telehealth") return /\b(behavioral|telehealth|psychotherapy|pos 02|pos 10|90837|mhpaea|mental health parity)\b/i.test(q);
+    if (sp.id === "asc-facility-837i") return /\b(asc|ub-04|ub04|837i|revenue code|0278|opps|apc)\b/i.test(q);
+    if (sp.id === "emergency-oon-nsa") return /\b(emergency medicine|99285|pi-45|qpa repricing|multiplan)\b/i.test(q);
+    return false;
+  });
+
+  if (
+    !isExplicitPayerBotQuery &&
+    matchedSpec &&
+    /\b(playbook|specialty|denial|how to|fight|coding|modifier|trap|prevent|cms-0057|rule)\b/i.test(q)
+  ) {
+    const cmsHighlight = CMS_0057_F_RULEBOOK[0];
+    return {
+      intent: "SPECIALTY_DENIAL_PLAYBOOK",
+      confidencePct: 96,
+      detectedEntities: [matchedSpec.specialty, ...matchedSpec.topCarcs.slice(0, 3)],
+      headline: `${matchedSpec.specialty} — Denial Defense Playbook`,
+      text: `🩺 **${matchedSpec.specialty} Playbook (Avg Denial Risk: ${matchedSpec.avgDenialDollar})**
+
+• **High-Risk CPTs**: ${matchedSpec.topCpts.join(", ")} | **Top CARCs**: ${matchedSpec.topCarcs.join(", ")}
+• **Dominant Payer Trap**: ${matchedSpec.dominantPayerTrap}
+• **Coding & Modifier Rule**: ${matchedSpec.codingModifierRule}
+• **Pre-Flight EHR Vaccine**: ${matchedSpec.preFlightVaccine}
+• **Statutory Overturn Playbook**: ${matchedSpec.overturnPlaybook}
+• **2026–2027 CMS-0057-F Leverage**: ${cmsHighlight.title} (${cmsHighlight.effectiveDate})`,
+      spokenText: `${matchedSpec.specialty} denial defense playbook loaded. Average denial risk is ${matchedSpec.avgDenialDollar}. ${matchedSpec.overturnPlaybook}`,
+      categoryHintId: "auth",
+      carcBadge: matchedSpec.topCarcs.slice(0, 2).join(" / "),
+      specialistOwner: `${matchedSpec.specialty.split(" ")[0]} RCM Lead`,
+      overturnRateLabel: `Avg Risk ${matchedSpec.avgDenialDollar}`,
+      overturnPercent: 85,
+      riskLabel: matchedSpec.topCarcs.join(", "),
+      rootCauseSummary: matchedSpec.dominantPayerTrap,
+      citationSummary: `${matchedSpec.specialty} · CMS-0057-F · 89 FR 8758`,
+      copyableArtifact: {
+        title: `${matchedSpec.specialty} Defense Playbook`,
+        content: `SPECIALTY: ${matchedSpec.specialty}\nCPTs: ${matchedSpec.topCpts.join(", ")}\nCARCs: ${matchedSpec.topCarcs.join(", ")}\nTrap: ${matchedSpec.dominantPayerTrap}\nCoding Rule: ${matchedSpec.codingModifierRule}\nVaccine: ${matchedSpec.preFlightVaccine}\nOverturn: ${matchedSpec.overturnPlaybook}`,
+      },
+      followUpSuggestions: [
+        { label: "💊 Oncology J-Code Playbook", query: "Show oncology infusion J-code JW/JZ denial playbook" },
+        { label: "🧠 Telehealth POS 10 Playbook", query: "Show behavioral health telehealth POS 02/10 denial playbook" },
+        { label: "⚡ PI-45 QPA & NSA IDR", query: "How do I fight a PI-45 QPA underpayment under No Surprises Act?" },
+      ],
+      updatedMemory: memory,
     };
   }
 
@@ -833,28 +1158,65 @@ ${
     };
   }
 
-  // 8. BATTLE OF THE BOTS + CMS-0057-F
+  // 8. 9-BOT PAYER COUNTER-INTELLIGENCE & MULTI-VECTOR AUTONOMOUS RECOVERY
+  const matchedBotPlaybook = findPayerBotByQuery(query);
+  const asksAllBots =
+    /\b(all|every|list|overview|9)\b.*\b(payer\s*)?bots?\b/i.test(q) ||
+    /\bpayer\s*bots?\b.*\b(counter|react|payment|all)\b/i.test(q);
+
   if (
+    isExplicitPayerBotQuery ||
+    Boolean(
+      matchedBotPlaybook &&
+        /\b(bot|counter|crack|fight|defend|react|stop|beat|downcod|clawback|repricing|audit|cpb|pxdx|predict|evicore|carelon|evolent|claimxten|cotiviti|multiplan|naviguard)\b/i.test(
+          q
+        )
+    ) ||
     q.includes("battle") ||
     q.includes("bot") ||
-    q.includes("pxdx") ||
-    q.includes("nh predict") ||
-    q.includes("nhpredict") ||
     q.includes("cms-0057") ||
     q.includes("0057") ||
     q.includes("asymmetry") ||
     q.includes("siphon") ||
     q.includes("rubber stamp")
   ) {
-    let scenarioId = PAYER_BOT_PLAYBOOKS[0].id;
-    if (q.includes("197") || q.includes("auth") || q.includes("window")) {
-      scenarioId = "preauth-window-trap";
-    } else if (q.includes("nh predict") || q.includes("nhpredict") || q.includes("los") || q.includes("stay")) {
-      scenarioId = "nh-predict-los";
-    } else if (q.includes("plb") || q.includes("micro") || q.includes("97") || q.includes("45") || q.includes("siphon")) {
-      scenarioId = "micro-plb-siphon";
+    if (asksAllBots && !matchedBotPlaybook) {
+      const botCatalogSummary = PAYER_BOT_PLAYBOOKS.map(
+        (pb, idx) =>
+          `${idx + 1}. **${pb.name}** (\`${pb.targetCarcs.slice(0, 3).join(", ")}\` · ${pb.attackLatency}) — **${pb.multiVectorPaymentYieldPct}%** DCR multi-vector payment yield`
+      ).join("\n");
+
+      return {
+        intent: "BATTLE_OF_BOTS",
+        confidencePct: 99,
+        detectedEntities: [`${PAYER_BOT_PLAYBOOKS.length} Payer Bots`, "5 Autonomous Vectors", ...contextTags],
+        headline: `All ${PAYER_BOT_PLAYBOOKS.length} US Payer Bots Wired Into DCR Autonomous Recovery`,
+        text: `⚔️ **Complete ${PAYER_BOT_PLAYBOOKS.length}-Bot US Payer Counter-Intelligence Matrix**
+
+DCR automatically detects every major payer denial algorithm and executes **5 parallel/sequential payment vectors** (Pre-Flight 837P Block -> 140ms Clinical Counter-AI -> X12/PLB/277CA Patch -> Federal NSA/CMS-0057-F/State Prompt-Pay Hammer -> Closed-Loop EHR Vaccine with 2FA sign-off):
+
+${botCatalogSummary}
+
+Pick any bot below to inspect its exact claim-attack signature, all 5 autonomous DCR recovery vectors, and copyable legal demand packet.`,
+        spokenText: `Denial Control Room OS now counters all ${PAYER_BOT_PLAYBOOKS.length} major US payer denial bots automatically across 5 payment vectors: Cigna PxDx, eviCore, Optum nH Predict, ClaimXten, E and M downcoding bots, MultiPlan and Naviguard, Cotiviti clawbacks, Carelon and Evolent, and Aetna CPB stall bots.`,
+        categoryHintId: "med-necessity",
+        carcBadge: `${PAYER_BOT_PLAYBOOKS.length} BOTS · ARMED`,
+        specialistOwner: "Autonomous 5-Vector Counter-Bot OS",
+        overturnRateLabel: "95.5% Avg Payment Yield",
+        overturnPercent: 96,
+        riskLabel: "5 Vectors Armed",
+        rootCauseSummary: "Payer bots automate bulk rejections, silent E&M downcodes, OON QPA haircuts, and retrospective PLB clawbacks at ~$0.02/claim.",
+        citationSummary: "CMS-0057-F · Federal NSA IDR · ERISA § 404/503 · State Prompt-Pay & Lookback Caps",
+        followUpSuggestions: [
+          { label: "🛡️ Counter Cotiviti Clawbacks", query: "How does DCR automatically counter Cotiviti clawback bots?" },
+          { label: "⚖️ Counter MultiPlan OON QPA", query: "How does DCR counter MultiPlan and Naviguard OON repricing bots?" },
+          { label: "📉 Counter E&M Downcoding", query: "How does DCR counter Cigna and Aetna E&M downcoding bots?" },
+        ],
+        updatedMemory: memory,
+      };
     }
 
+    const scenarioId = matchedBotPlaybook?.id ?? PAYER_BOT_PLAYBOOKS[0].id;
     const sim = runBattleOfBotsSimulation({
       scenarioId,
       defenseTier: "autonomous",
@@ -862,36 +1224,50 @@ ${
       avgClaimValue: activeDollars,
     });
 
+    const vectorsMarkdown = sim.autonomousReactionVectors
+      .map(
+        (v, i) =>
+          `  ${i + 1}. **${v.channelLabel}** (${v.paymentImpactLabel}${v.requires2FA ? " · 2FA Signed" : ""}): ${v.autonomousAction} — *Patch:* \`${v.x12OrFhirPatch}\``
+      )
+      .join("\n");
+
+    const attackSteps = sim.scenario.howBotCountersClaim
+      .map((step, i) => `  • Step ${i + 1}: ${step}`)
+      .join("\n");
+
     return {
       intent: "BATTLE_OF_BOTS",
-      confidencePct: 98,
-      detectedEntities: [sim.scenario.botCode, ...contextTags],
-      headline: `Cracking ${sim.scenario.name} (${sim.metrics.asymmetryMultiplier}x Edge)`,
-      text: `⚔️ **Cracking the Battle of the Bots — ${sim.scenario.name}**
+      confidencePct: 99,
+      detectedEntities: [sim.scenario.botCode, ...sim.scenario.targetCarcs.slice(0, 3), ...contextTags],
+      headline: `Countering ${sim.scenario.name} (${sim.metrics.multiVectorPaymentRatePct}% Payment Yield)`,
+      text: `⚔️ **Autonomous 5-Vector Defense vs. ${sim.scenario.name}**
 
-• **Payer Bot Tactic**: ${sim.scenario.payerTacticTitle} (${sim.scenario.attackLatency} · Targets ${sim.scenario.targetCarcs.join(", ")})
-• **3-Layer Counter Architecture**:
-  1. **Pre-837P 6-Gate Shield**: Intercepts **${sim.metrics.interceptedPre837p}/${sim.metrics.payerBotAssaulters}** vulnerable claims at 0d A/R (${sim.scenario.crackedByPreFlight}).
-  2. **140ms Counter-Bot**: Appeals residual denials at **$${sim.metrics.costPerReworkDollars.toFixed(2)}/claim** vs **$43.00** human cost (**${sim.metrics.asymmetryMultiplier}x edge**).
-  3. **CMS-0057-F Compliance Lever**: ${sim.scenario.cms0057Clause}.
-• **500-Claim Simulated Outcome**: **$${sim.metrics.netProtectedDollars.toLocaleString()} Defended** · **${sim.metrics.staffHoursSaved} Staff Hrs Freed**.`,
-      spokenText: `Cracking ${sim.scenario.name}. Pre-837P gates block ${sim.metrics.interceptedPre837p} claims before submission while 140ms CMS 0057 F appeals invert rework cost from 43 dollars to 38 cents, defending ${sim.metrics.netProtectedDollars} dollars.`,
+• **Payer Bot Signature**: ${sim.scenario.payerTacticTitle} (${sim.scenario.attackLatency} · Vendors: ${sim.scenario.payerVendors.join(", ")} · Targets \`${sim.scenario.targetCarcs.join(", ")}\`)
+• **How This Bot Counters Claims**:
+${attackSteps}
+
+• **DCR 5-Vector Autonomous Reaction Toward Payment**:
+${vectorsMarkdown}
+
+• **Statutory Hammer**: ${sim.scenario.cms0057Clause}
+• **500-Claim Simulated Payment Impact**: **$${sim.metrics.netProtectedDollars.toLocaleString()} Defended** (${sim.metrics.multiVectorPaymentRatePct}% total yield) · **$${sim.metrics.costPerReworkDollars.toFixed(2)}/claim** vs $43 manual (**${sim.metrics.asymmetryMultiplier}x edge**) · **${sim.metrics.staffHoursSaved} Staff Hrs Freed**.`,
+      spokenText: `Countering ${sim.scenario.name} across all 5 autonomous DCR payment vectors. Pre-flight 837P gates block ${sim.metrics.interceptedPre837p} vulnerable claims at zero days A R, while our 140 millisecond counter bot, X12 patcher, and statutory escalation drive ${sim.metrics.multiVectorPaymentRatePct} percent recovery, defending ${sim.metrics.netProtectedDollars} dollars.`,
       categoryHintId: "med-necessity",
-      carcBadge: `${sim.scenario.targetCarcs[0]} · CRACKED`,
-      specialistOwner: "Autonomous Bot Defense Engine",
-      overturnRateLabel: `${sim.metrics.effectiveOverturnRatePct}% Recovery`,
-      overturnPercent: Math.round(sim.metrics.effectiveOverturnRatePct),
-      riskLabel: `$${sim.metrics.netProtectedDollars.toLocaleString()} Saved`,
+      carcBadge: `${sim.scenario.targetCarcs[0]} · 5-VECTOR ARMED`,
+      specialistOwner: "Autonomous 5-Vector Counter-Bot OS",
+      overturnRateLabel: `${sim.metrics.multiVectorPaymentRatePct}% Payment Yield`,
+      overturnPercent: Math.round(sim.metrics.multiVectorPaymentRatePct),
+      riskLabel: `$${sim.metrics.netProtectedDollars.toLocaleString()} Defended`,
       rootCauseSummary: sim.scenario.exploitedFriction,
       citationSummary: sim.scenario.cms0057Clause,
       copyableArtifact: {
-        title: `CMS-0057-F Rebuttal (${sim.scenario.name})`,
+        title: `Counter-Bot Rebuttal & Statutory Packet (${sim.scenario.name})`,
         content: sim.scenario.sampleAppealRebuttal,
       },
       followUpSuggestions: [
-        { label: "🛡️ Test Live 837P Scrubber", query: "Scrub sample X12 837P batch across all 6 pre-clearinghouse gates" },
-        { label: "💰 Check $38 Micro-Trap ROI", query: "Should we appeal or write off a $38 CO-97 denial?" },
-        { label: "🏛️ Switch to nH Predict LOS", query: "Crack nH Predict statistical length of stay cutoffs" },
+        { label: "🛡️ List All 9 Payer Bots", query: "List all 9 payer bots and how DCR counters them toward payment" },
+        { label: "⚖️ Counter MultiPlan OON QPA", query: "How does DCR counter MultiPlan and Naviguard OON repricing bots?" },
+        { label: "📉 Counter E&M Downcoding", query: "How does DCR counter Cigna and Aetna E&M downcoding bots?" },
       ],
       updatedMemory: {
         ...memory,

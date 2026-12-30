@@ -26,7 +26,7 @@ export function PersonasSection() {
               </h3>
             </div>
             <div className="flex flex-wrap gap-2">
-              <span className="text-xs font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full font-bold">
+              <span className="text-xs font-mono text-emerald-400 bg-emerald-500/10 border border-white/30 px-3 py-1 rounded-full font-bold">
                 +$2.4M Recovered / 500 Beds
               </span>
               <span className="text-xs font-mono text-sky-400 bg-sky-500/10 border border-sky-500/20 px-3 py-1 rounded-full">
@@ -107,8 +107,8 @@ export function PersonasSection() {
               </h3>
             </div>
             <div className="flex flex-wrap gap-2">
-              <span className="text-xs font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full font-bold">
-                98.4% Clean Claim First Pass
+              <span className="text-xs font-mono text-emerald-400 bg-emerald-500/10 border border-white/30 px-3 py-1 rounded-full font-bold">
+                98.4% Simulated Clean Claim First Pass
               </span>
               <span className="text-xs font-mono text-purple-400 bg-purple-500/10 border border-purple-500/20 px-3 py-1 rounded-full">
                 athenahealth & eCW
@@ -185,7 +185,7 @@ export function PersonasSection() {
               </h3>
             </div>
             <div className="flex flex-wrap gap-2">
-              <span className="text-xs font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full font-bold">
+              <span className="text-xs font-mono text-emerald-400 bg-emerald-500/10 border border-white/30 px-3 py-1 rounded-full font-bold">
                 100% Carve-Out Reconciliation
               </span>
             </div>
@@ -252,8 +252,8 @@ export function PersonasSection() {
               </h3>
             </div>
             <div className="flex flex-wrap gap-2">
-              <span className="text-xs font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full font-bold">
-                3.8x Claims Worked per FTE
+              <span className="text-xs font-mono text-emerald-400 bg-emerald-500/10 border border-white/30 px-3 py-1 rounded-full font-bold">
+                3.8× Claims / FTE (modeled)
               </span>
               <span className="text-xs font-mono text-amber-400 bg-amber-500/10 border border-amber-500/20 px-3 py-1 rounded-full">
                 Multi-Tenant Portal
@@ -318,7 +318,7 @@ export function PersonasSection() {
         {/* Header with High Motion */}
         <MotionHeader
           badge={
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#20D9B7]/10 border border-[#20D9B7]/20 text-[#20D9B7] text-xs font-mono font-semibold uppercase tracking-wider mb-2">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#20D9B7]/10 border border-white/30 text-[#20D9B7] text-xs font-mono font-semibold uppercase tracking-wider mb-2">
               <Users className="w-3.5 h-3.5" />
               Tailored for Your Healthcare Setting
             </div>

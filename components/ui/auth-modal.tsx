@@ -58,7 +58,7 @@ export function AuthModal() {
     const sb = getSupabaseBrowserClient();
     if (!sb) {
       setError(
-        "Supabase cloud auth is ready to activate: add NEXT_PUBLIC_SUPABASE_ANON_KEY in Netlify Environment Variables and redeploy."
+        "Cloud accounts aren't active in this sandbox environment yet. You can keep using all interactive tools directly without signing in."
       );
       return;
     }
@@ -110,7 +110,7 @@ export function AuthModal() {
     const sb = getSupabaseBrowserClient();
     if (!sb) {
       setError(
-        "Add NEXT_PUBLIC_SUPABASE_ANON_KEY in Netlify Environment Variables to activate passwordless magic links."
+        "Email sign-in links aren't active in this sandbox environment yet."
       );
       return;
     }
@@ -154,7 +154,7 @@ export function AuthModal() {
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ type: "spring", stiffness: 380, damping: 32 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-3xl border border-[#34E8B8]/40 bg-[#070E1C]/98 shadow-[0_32px_100px_rgba(0,0,0,0.92)] overflow-hidden"
+            className="w-full max-w-md rounded-3xl border border-white/40 bg-[#070E1C]/98 shadow-[0_32px_100px_rgba(0,0,0,0.92)] overflow-hidden"
           >
             <div className="h-[2px] w-full bg-gradient-to-r from-[#34E8B8] via-[#67E3F9] to-[#B8A8FF]" />
 
@@ -165,7 +165,7 @@ export function AuthModal() {
                   PavON™ Cloud Workspace
                 </div>
                 <h3 className="text-lg font-heading font-semibold text-[#F2F6FA] mt-0.5">
-                  {tab === "signin" ? "Sign in to Control Plane" : "Create Free RCM Account"}
+                  {tab === "signin" ? "Sign in to Denial Control Room" : "Create Free RCM Account"}
                 </h3>
               </div>
               <button
@@ -225,7 +225,7 @@ export function AuthModal() {
                           value={fullName}
                           onChange={(e) => setFullName(e.target.value)}
                           placeholder="Alex Rivera"
-                          className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#0B1426] border border-[#1E293B] focus:border-[#34E8B8]/60 text-xs text-[#F2F6FA] outline-none"
+                          className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#0B1426] border border-[#1E293B] focus:border-white/60 text-xs text-[#F2F6FA] outline-none"
                         />
                       </div>
                     </div>
@@ -240,7 +240,7 @@ export function AuthModal() {
                           value={organization}
                           onChange={(e) => setOrganization(e.target.value)}
                           placeholder="Apex Billing LLC"
-                          className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#0B1426] border border-[#1E293B] focus:border-[#34E8B8]/60 text-xs text-[#F2F6FA] outline-none"
+                          className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#0B1426] border border-[#1E293B] focus:border-white/60 text-xs text-[#F2F6FA] outline-none"
                         />
                       </div>
                     </div>
@@ -259,7 +259,7 @@ export function AuthModal() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@clinic-rcm.com"
-                      className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#0B1426] border border-[#1E293B] focus:border-[#34E8B8]/60 text-xs text-[#F2F6FA] outline-none"
+                      className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#0B1426] border border-[#1E293B] focus:border-white/60 text-xs text-[#F2F6FA] outline-none"
                     />
                   </div>
                 </div>
@@ -277,7 +277,7 @@ export function AuthModal() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#0B1426] border border-[#1E293B] focus:border-[#34E8B8]/60 text-xs text-[#F2F6FA] outline-none"
+                      className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#0B1426] border border-[#1E293B] focus:border-white/60 text-xs text-[#F2F6FA] outline-none"
                     />
                   </div>
                 </div>
@@ -289,7 +289,7 @@ export function AuthModal() {
                 )}
 
                 {message && (
-                  <div className="p-2.5 rounded-xl bg-[#34E8B8]/12 border border-[#34E8B8]/35 text-xs font-mono text-[#34E8B8] flex items-start gap-2">
+                  <div className="p-2.5 rounded-xl bg-[#34E8B8]/12 border border-white/35 text-xs font-mono text-[#34E8B8] flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                     <span>{message}</span>
                   </div>

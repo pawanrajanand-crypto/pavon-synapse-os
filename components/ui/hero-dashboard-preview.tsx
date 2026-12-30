@@ -163,7 +163,7 @@ export function HeroDashboardPreview() {
             onClick={() => setViewMode("split")}
             className={`hidden lg:flex px-3 py-1 rounded-lg text-xs font-mono transition-all items-center gap-1.5 whitespace-nowrap cursor-pointer ${
               viewMode === "split"
-                ? "bg-[#1E293B] text-[#34E8B8] font-bold border border-[#34E8B8]/40 shadow-sm"
+                ? "bg-[#1E293B] text-[#34E8B8] font-bold border border-white/40 shadow-sm"
                 : "text-slate-400 hover:text-white"
             }`}
           >
@@ -186,9 +186,9 @@ export function HeroDashboardPreview() {
       {/* Main Theme Spotlight Strip — Anchors the Entire Site's Thesis Inside the Hero Card */}
       <div className="bg-gradient-to-r from-[#091529] via-[#0B1D36] to-[#081629] border-b border-[#1E3468]/70 px-4 py-2.5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-2.5 text-xs">
         <div className="flex flex-wrap items-center gap-2.5 min-w-0">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#34E8B8]/15 border border-[#34E8B8]/35 text-[#34E8B8] font-mono font-bold text-[10px] uppercase tracking-wider shrink-0 whitespace-nowrap">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#34E8B8]/15 border border-white/35 text-[#34E8B8] font-mono font-bold text-[10px] uppercase tracking-wider shrink-0 whitespace-nowrap">
             <BrainCircuit className="w-3 h-3" />
-            Control Plane · Upstream Denial OS
+            Denial Control Room · Live Preview
           </span>
           <span className="text-[#E2ECF5] font-body text-xs sm:text-[13px] leading-relaxed text-pretty">
             Trace every <span className="font-mono text-[#FB7D95] font-semibold">835</span> denial back to{" "}
@@ -204,7 +204,7 @@ export function HeroDashboardPreview() {
             6-Gate 837P Guard
           </span>
           <span className="px-2 py-0.5 rounded bg-[#070B13]/80 border border-[#1E293B] text-[#F2C97D]">
-            79 CARCs · 8 Payers
+            100 CARCs · 8 Payers
           </span>
         </div>
       </div>
@@ -241,7 +241,7 @@ export function HeroDashboardPreview() {
                   onClick={() => setCurrentStageIndex(idx)}
                   className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-mono transition-all cursor-pointer ${
                     currentStageIndex === idx
-                      ? "bg-[#151F30] text-[#20D9B7] border border-[#20D9B7]/40 shadow-sm"
+                      ? "bg-[#151F30] text-[#20D9B7] border border-white/40 shadow-sm"
                       : "text-[#A7B4C7] hover:text-white"
                   }`}
                 >
@@ -321,7 +321,7 @@ export function HeroDashboardPreview() {
                       <span className="text-[11px] font-mono text-[#F87171] bg-rose-500/10 border border-rose-500/20 px-2 py-0.5 rounded">
                         Code: {current.code}
                       </span>
-                      <span className="text-[11px] font-mono text-[#20D9B7] bg-[#20D9B7]/10 border border-[#20D9B7]/20 px-2 py-0.5 rounded font-bold">
+                      <span className="text-[11px] font-mono text-[#20D9B7] bg-[#20D9B7]/10 border border-white/30 px-2 py-0.5 rounded font-bold">
                         {current.status}
                       </span>
                     </div>
@@ -340,7 +340,7 @@ export function HeroDashboardPreview() {
                     </div>
 
                     {/* Recommended Resolution */}
-                    <div className="p-3 rounded-lg bg-[#070B13] border border-[#20D9B7]/30">
+                    <div className="p-3 rounded-lg bg-[#070B13] border border-white/30">
                       <span className="text-[#20D9B7] font-bold mb-1 flex items-center gap-1.5">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         AI Recommended Resolution & Action:
@@ -355,7 +355,7 @@ export function HeroDashboardPreview() {
                   <div className="mt-4 pt-3 border-t border-[#1E293B] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
                     <div className="flex items-center gap-2 text-slate-400 font-mono text-[11px]">
                       <BrainCircuit className="w-4 h-4 text-[#20D9B7]" />
-                      <span>AI Confidence: 98.4% · LCD L34201 Validated</span>
+                      <span>AI Confidence: 98.4% (simulated) · LCD L34201 Validated</span>
                     </div>
 
                     <div className="flex items-center gap-2 w-full sm:w-auto">
@@ -423,7 +423,7 @@ export function HeroDashboardPreview() {
                 </p>
               </div>
 
-              <div className="p-3 rounded-lg bg-[#070B13] border border-[#20D9B7]/30 mb-4">
+              <div className="p-3 rounded-lg bg-[#070B13] border border-white/30 mb-4">
                 <span className="text-[#20D9B7] font-mono text-[11px] font-bold block mb-1">
                   Automated Overturn Action:
                 </span>

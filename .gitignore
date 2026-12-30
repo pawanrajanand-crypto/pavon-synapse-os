@@ -44,6 +44,9 @@ yarn-error.log*
 /deploy-*.zip
 *.log
 
+# local runtime stores (zero-PHI SHA-256 fingerprints)
+/.data
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

@@ -167,3 +167,64 @@ export function scrubX12PhiInBrowser(rawEdi: string): PhiRedactionSummary {
     safeHarborCompliant: true,
   };
 }
+
+/**
+ * Client-Side Free-Text + X12 HIPAA Safe Harbor PHI Scrubber.
+ * Runs synchronously in the browser BEFORE any network request or session persistence,
+ * stripping SSNs, emails, phone numbers, MRNs, Member IDs, DOBs, street addresses,
+ * unlabeled "Patient <Name>" phrases, and raw X12 patient segments while preserving
+ * clinical treatment durations (e.g., "7 weeks of physical therapy") and CPT/ICD/CARC codes.
+ */
+export function scrubFreeTextPhiInBrowser(rawText: string): {
+  scrubbedText: string;
+  redactions: number;
+} {
+  if (!rawText) return { scrubbedText: rawText, redactions: 0 };
+
+  let text = rawText;
+  let redactions = 0;
+
+  // If raw X12 EDI segments are pasted, run full X12 Safe Harbor scrub first
+  if (/(?:ISA\*|ST\*83[57]|NM1\*QC\*|NM1\*IL\*|DMG\*)/.test(text)) {
+    const ediRes = scrubX12PhiInBrowser(text);
+    text = ediRes.scrubbedEdi;
+    redactions += ediRes.totalRedactions;
+  }
+
+  const replaceCount = (rx: RegExp, replacer: string | ((...args: string[]) => string)) => {
+    text = text.replace(rx, (...args) => {
+      redactions += 1;
+      if (typeof replacer === "function") return replacer(...(args as string[]));
+      return replacer;
+    });
+  };
+
+  // SSN
+  replaceCount(/\b\d{3}-\d{2}-\d{4}\b/g, "[SSN_REDACTED]");
+  // Email
+  replaceCount(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[EMAIL_REDACTED]");
+  // US Phone / Fax
+  replaceCount(/(?<!\d)(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}(?!\d)/g, "[PHONE_REDACTED]");
+  // MRN / Member ID / Subscriber ID / Account #
+  replaceCount(
+    /(\b(?:MRN|Medical\s+Record\s*(?:No\.?|Number|#)|Member\s*ID|Subscriber\s*ID|Account\s*(?:No\.?|#))\s*[:#-]?\s*)([A-Z0-9-]{5,20})/gi,
+    (_m, prefix) => `${prefix}[ID_REDACTED]`
+  );
+  // DOB / Date of Birth
+  replaceCount(
+    /(\b(?:DOB|Date\s+of\s+Birth|Born)\s*[:#-]?\s*)(\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|\d{4}-\d{2}-\d{2})/gi,
+    (_m, prefix) => `${prefix}[DOB_REDACTED]`
+  );
+  // Unlabeled "Patient First Last" or "Pt: First Last" (2-3 capitalized words)
+  replaceCount(
+    /(\b(?:Patient|Pt\.?)\s*[:,-]?\s+)([A-Z][a-z]+(?:\s+[A-Z]\.?)?\s+[A-Z][a-z'-]+)/g,
+    (_m, prefix) => `${prefix}[PATIENT_REDACTED]`
+  );
+  // Street address lines
+  replaceCount(
+    /\b\d{1,5}\s+[A-Z0-9][A-Za-z0-9.\s]{2,30}\s+(?:St|Street|Ave|Avenue|Rd|Road|Blvd|Boulevard|Dr|Drive|Ln|Lane|Ct|Court|Way|Pkwy|Parkway)\b\.?/gi,
+    "[ADDRESS_REDACTED]"
+  );
+
+  return { scrubbedText: text, redactions };
+}

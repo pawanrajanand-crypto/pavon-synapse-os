@@ -17,7 +17,7 @@ export function StickyBanner() {
     >
       <div className="w-full max-w-[1440px] mx-auto px-3 sm:px-6 py-1.5 flex items-center justify-between gap-3">
         <div className="flex-1 min-w-0 flex items-center justify-center gap-2.5 text-center leading-snug">
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#34E8B8]/10 border border-[#34E8B8]/30 text-[#34E8B8] text-[10px] font-semibold shrink-0">
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#34E8B8]/10 border border-white/30 text-[#34E8B8] text-[10px] font-semibold shrink-0">
             <span className="w-1.5 h-1.5 rounded-full bg-[#34E8B8] animate-pulse" />
             v5.0 LIVE
           </span>

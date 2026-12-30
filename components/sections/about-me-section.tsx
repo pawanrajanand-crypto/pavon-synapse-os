@@ -90,7 +90,7 @@ export function AboutMeSection() {
       <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Pill Badge */}
         <div className="text-center mb-4">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-mono font-semibold uppercase tracking-wider shadow-xs">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/15 border border-white/30 text-emerald-400 text-xs font-mono font-semibold uppercase tracking-wider shadow-xs">
             <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
             12 · Healthcare RCM Portfolio · Candidate Profile
           </div>
@@ -111,7 +111,7 @@ export function AboutMeSection() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             {/* Left: Professional Headshot & Quick Facts */}
             <div className="lg:col-span-4 flex flex-col items-center text-center">
-              <div className="relative w-44 h-44 sm:w-52 sm:h-52 rounded-3xl overflow-hidden border-2 border-[#20D9B7]/40 shadow-[0_0_30px_rgba(32,217,183,0.2)] bg-[#101827] mb-5">
+              <div className="relative w-44 h-44 sm:w-52 sm:h-52 rounded-3xl overflow-hidden border-2 border-white/40 shadow-[0_0_30px_rgba(255,255,255,0.2)] bg-[#101827] mb-5">
                 <Image
                   src="/images/pavan_headshot.png"
                   alt="Pavan Raj. G - End-to-End Healthcare RCM Specialist"
@@ -139,7 +139,7 @@ export function AboutMeSection() {
                   href="https://calendly.com/pavanraj-rcm/15min"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-4 py-2 rounded-xl text-xs font-mono font-semibold text-[#070B13] bg-[#20D9B7] hover:bg-[#00BFA5] flex items-center gap-1.5 shadow-md shadow-[#20D9B7]/20 transition-all hover:scale-105"
+                  className="px-4 py-2 rounded-xl text-xs font-mono font-semibold text-[#070B13] bg-[#20D9B7] hover:bg-[#00BFA5] flex items-center gap-1.5 shadow-md shadow-white/15 transition-all hover:scale-105"
                 >
                   <Calendar className="w-3.5 h-3.5" />
                   <span>Book 15 min</span>
@@ -147,7 +147,7 @@ export function AboutMeSection() {
                 <a
                   href="/resume.pdf"
                   download="Pavan_Raj_G_RCM_Resume.pdf"
-                  className="px-3.5 py-2 rounded-xl text-xs font-mono font-semibold text-slate-200 bg-[#101827] border border-[#1E293B] hover:text-white hover:border-[#20D9B7]/40 flex items-center gap-1.5 transition-all"
+                  className="px-3.5 py-2 rounded-xl text-xs font-mono font-semibold text-slate-200 bg-[#101827] border border-[#1E293B] hover:text-white hover:border-white/45 flex items-center gap-1.5 transition-all"
                 >
                   <Download className="w-3.5 h-3.5 text-emerald-400" />
                   <span>Resume</span>
@@ -163,7 +163,7 @@ export function AboutMeSection() {
                 </a>
                 <a
                   href="mailto:pavanraj.rcm@gmail.com"
-                  className="p-2 rounded-xl bg-[#101827] border border-[#1E293B] text-emerald-400 hover:text-white hover:border-emerald-500/40 transition-colors"
+                  className="p-2 rounded-xl bg-[#101827] border border-[#1E293B] text-emerald-400 hover:text-white hover:border-white/45 transition-colors"
                   title="Send Email"
                 >
                   <Mail className="w-4 h-4" />
@@ -225,7 +225,7 @@ export function AboutMeSection() {
               </div>
 
               {/* Experience Note Banner */}
-              <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/5 to-[#09101E] border border-emerald-500/30 text-xs sm:text-sm text-slate-300 flex items-start gap-3">
+              <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/5 to-[#09101E] border border-white/30 text-xs sm:text-sm text-slate-300 flex items-start gap-3">
                 <Clock className="w-5 h-5 text-[#34E8B8] shrink-0 mt-0.5" />
                 <div className="space-y-1.5">
                   <div>
@@ -255,7 +255,7 @@ export function AboutMeSection() {
                 key={item.category}
                 initial={{ opacity: 1, y: 0 }}
                 whileHover={{ y: -4, transition: { duration: 0.2 } }}
-                className="p-6 sm:p-7 bg-[#0B1220]/80 border border-[#1E293B] hover:border-[#20D9B7]/40 rounded-2xl shadow-xl flex flex-col justify-between transition-colors"
+                className="p-6 sm:p-7 bg-[#0B1220]/80 border border-[#1E293B] hover:border-white/45 rounded-2xl shadow-xl flex flex-col justify-between transition-colors"
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
@@ -267,7 +267,7 @@ export function AboutMeSection() {
                         {item.category}
                       </span>
                     </div>
-                    <span className="text-xs font-mono font-semibold px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap shrink-0">
+                    <span className="text-xs font-mono font-semibold px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-400 border border-white/30 whitespace-nowrap shrink-0">
                       {item.badge}
                     </span>
                   </div>
@@ -294,7 +294,7 @@ export function AboutMeSection() {
         </div>
 
         {/* Hiring Callout Banner */}
-        <div className="mt-14 p-6 sm:p-8 rounded-3xl bg-[#09101E] border border-emerald-500/30 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="mt-14 p-6 sm:p-8 rounded-3xl bg-[#09101E] border border-white/30 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-6">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-mono font-semibold uppercase mb-2">
               <Sparkles className="w-3.5 h-3.5" />
@@ -313,7 +313,7 @@ export function AboutMeSection() {
               href="https://calendly.com/pavanraj-rcm/15min"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-6 py-3 rounded-xl font-mono text-sm font-semibold text-[#070B13] bg-[#20D9B7] hover:bg-[#00BFA5] flex items-center gap-2 shadow-lg shadow-[#20D9B7]/25 transition-all hover:scale-105"
+              className="px-6 py-3 rounded-xl font-mono text-sm font-semibold text-[#070B13] bg-[#20D9B7] hover:bg-[#00BFA5] flex items-center gap-2 shadow-lg shadow-white/15 transition-all hover:scale-105"
             >
               <Calendar className="w-4 h-4 text-[#070B13]" />
               <span>Book 15 Min</span>

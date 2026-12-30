@@ -2,8 +2,17 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
-import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase";
 import type { Era835AuditReport } from "@/lib/era-835-audit-engine";
+
+const SUPABASE_CONFIGURED = Boolean(
+  process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+);
+
+async function loadSupabaseBrowserClient() {
+  if (!SUPABASE_CONFIGURED) return null;
+  const { getSupabaseBrowserClient } = await import("@/lib/supabase");
+  return getSupabaseBrowserClient();
+}
 
 export interface UserProfile {
   id: string;
@@ -73,7 +82,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const refreshProfile = useCallback(async () => {
-    const sb = getSupabaseBrowserClient();
+    const sb = await loadSupabaseBrowserClient();
     if (!sb) return;
     const {
       data: { user: currentUser },
@@ -105,7 +114,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const refreshSavedAudits = useCallback(async () => {
-    const sb = getSupabaseBrowserClient();
+    const sb = await loadSupabaseBrowserClient();
     if (sb) {
       const {
         data: { user: currentUser },
@@ -128,38 +137,61 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [loadLocalAudits]);
 
   useEffect(() => {
-    const sb = getSupabaseBrowserClient();
-    if (!sb) {
-      setSavedAudits(loadLocalAudits());
-      setLoading(false);
-      return;
+    let cancelled = false;
+    let unsubscribe: (() => void) | undefined;
+
+    if (!SUPABASE_CONFIGURED) {
+      queueMicrotask(() => {
+        if (cancelled) return;
+        setSavedAudits(loadLocalAudits());
+        setLoading(false);
+      });
+      return () => {
+        cancelled = true;
+      };
     }
 
-    sb.auth.getSession().then(({ data }) => {
-      setUser(data.session?.user ?? null);
-      setLoading(false);
-      if (data.session?.user) {
-        refreshProfile();
-        refreshSavedAudits();
-      } else {
+    void loadSupabaseBrowserClient().then((sb) => {
+      if (cancelled) return;
+      if (!sb) {
         setSavedAudits(loadLocalAudits());
+        setLoading(false);
+        return;
       }
+
+      sb.auth.getSession().then(({ data }) => {
+        if (cancelled) return;
+        setUser(data.session?.user ?? null);
+        setLoading(false);
+        if (data.session?.user) {
+          refreshProfile();
+          refreshSavedAudits();
+        } else {
+          setSavedAudits(loadLocalAudits());
+        }
+      });
+
+      const {
+        data: { subscription },
+      } = sb.auth.onAuthStateChange((_event, session) => {
+        if (cancelled) return;
+        setUser(session?.user ?? null);
+        if (session?.user) {
+          refreshProfile();
+          refreshSavedAudits();
+        } else {
+          setProfile(null);
+          setSavedAudits(loadLocalAudits());
+        }
+      });
+
+      unsubscribe = () => subscription.unsubscribe();
     });
 
-    const {
-      data: { subscription },
-    } = sb.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        refreshProfile();
-        refreshSavedAudits();
-      } else {
-        setProfile(null);
-        setSavedAudits(loadLocalAudits());
-      }
-    });
-
-    return () => subscription.unsubscribe();
+    return () => {
+      cancelled = true;
+      unsubscribe?.();
+    };
   }, [loadLocalAudits, refreshProfile, refreshSavedAudits]);
 
   const openAuthModal = useCallback((defaultTab: "signin" | "signup" = "signin") => {
@@ -169,7 +201,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
-    const sb = getSupabaseBrowserClient();
+    const sb = await loadSupabaseBrowserClient();
     if (sb) {
       await sb.auth.signOut();
     }
@@ -183,7 +215,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       report: Era835AuditReport,
       phiRedactionsApplied: number
     ): Promise<{ ok: boolean; mode: "supabase" | "local"; error?: string }> => {
-      const sb = getSupabaseBrowserClient();
+      const sb = await loadSupabaseBrowserClient();
       if (sb && user) {
         const { error } = await sb.from("saved_audits").insert({
           user_id: user.id,
@@ -237,7 +269,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const deleteSavedAudit = useCallback(
     async (id: string) => {
-      const sb = getSupabaseBrowserClient();
+      const sb = await loadSupabaseBrowserClient();
       if (sb && user && !id.startsWith("local-")) {
         await sb.from("saved_audits").delete().eq("id", id);
         await refreshSavedAudits();
@@ -260,7 +292,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         profile,
         loading,
-        supabaseReady: isSupabaseConfigured,
+        supabaseReady: SUPABASE_CONFIGURED,
         savedAudits,
         openAuthModal,
         signOut,

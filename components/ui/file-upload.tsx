@@ -48,8 +48,8 @@ export function FileUpload({
         className={cn(
           "relative rounded-2xl border-2 border-dashed p-6 text-center transition-colors flex flex-col items-center justify-center cursor-pointer",
           dragActive
-            ? "border-[#2DE1C2] bg-[#101A2F]/60"
-            : "border-[#223356] bg-[#060A13] hover:border-[#2DE1C2]/50 hover:bg-[#0B1220]"
+            ? "border-white/70 bg-[#101A2F]/60"
+            : "border-[#223356] bg-[#060A13] hover:border-white/50 hover:bg-[#0B1220]"
         )}
         onClick={handleSimulateSample}
       >

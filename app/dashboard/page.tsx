@@ -39,7 +39,7 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={() => setActiveView("era-audit")}
-                className="px-3.5 py-1.5 rounded-xl bg-[#34E8B8]/15 hover:bg-[#34E8B8]/25 border border-[#34E8B8]/40 text-[#34E8B8] text-xs font-mono font-semibold cursor-pointer transition-colors"
+                className="px-3.5 py-1.5 rounded-xl bg-[#34E8B8]/15 hover:bg-[#34E8B8]/25 border border-white/40 text-[#34E8B8] text-xs font-mono font-semibold cursor-pointer transition-colors"
               >
                 835 Audit &amp; PDF Export
               </button>
@@ -147,7 +147,7 @@ export default function DashboardPage() {
                   onClick={() => setAppealsTab(t.id)}
                   className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-all font-semibold ${
                     appealsTab === t.id
-                      ? "bg-[#20D9B7] text-[#070B13] shadow-md shadow-[#20D9B7]/20"
+                      ? "bg-[#20D9B7] text-[#070B13] shadow-md shadow-white/15"
                       : "text-slate-400 hover:text-white"
                   }`}
                 >

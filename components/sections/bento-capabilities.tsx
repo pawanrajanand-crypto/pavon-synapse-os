@@ -167,7 +167,7 @@ export function BentoCapabilities({
                 </div>
                 <div className="text-[10px] text-slate-400 flex items-center justify-between">
                   <span>FTE Efficiency Multiplier:</span>
-                  <span className="text-[#2DE1C2] font-bold">+3.8x Cash Collected per Hour</span>
+                  <span className="text-[#2DE1C2] font-bold">+3.8× Cash / Hr (modeled)</span>
                 </div>
               </div>
             }
@@ -177,13 +177,13 @@ export function BentoCapabilities({
           <BentoGridItem
             className="md:col-span-2"
             title="Human-in-the-Loop Governance & Audit Trail Simulation"
-            badge="Zero Autonomous Malpractice"
+            badge="Human Review Required"
             description="The AI is pure decision support. It never files an appeal, alters patient balances, or updates EHR billing masters without credentialed supervisor sign-off. Every prompt, token, recommendation, and approval is logged in an audit trail for quality review."
             icon={<UserCheck className="w-6 h-6 text-[#2DE1C2]" />}
             header={
               <div className="flex flex-1 w-full h-full min-h-[4rem] rounded-xl bg-[#060A13] border border-[#223356] p-4 items-center justify-between font-mono text-xs">
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+                  <div className="w-8 h-8 rounded-full bg-emerald-500/10 border border-white/30 flex items-center justify-center text-emerald-400">
                     <CheckCircle2 className="w-4 h-4" />
                   </div>
                   <div>
@@ -193,7 +193,7 @@ export function BentoCapabilities({
                 </div>
                 <div className="hidden sm:flex items-center gap-4 text-slate-400 text-xs">
                   <span>Audit Mode: <span className="text-[#2DE1C2]">Human-in-the-Loop Signed</span></span>
-                  <span className="bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded border border-emerald-500/20 font-bold">
+                  <span className="bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded border border-white/30 font-bold">
                     APPROVED
                   </span>
                 </div>

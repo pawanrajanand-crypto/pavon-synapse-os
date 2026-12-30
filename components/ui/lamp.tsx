@@ -28,10 +28,10 @@ export const LampContainer = ({
           whileInView={{ width: "30rem", opacity: 1 }}
           viewport={{ once: true, amount: "some" }}
           transition={{ duration: 0.7, ease: "easeOut" }}
-          className="h-[2px] max-w-[85vw] bg-gradient-to-r from-transparent via-[#34E8B8] to-transparent"
+          className="h-[2px] max-w-[85vw] bg-gradient-to-r from-transparent via-white/90 to-transparent"
         />
-        <div className="w-[26rem] max-w-[90vw] h-32 -mt-6 rounded-full bg-[#34E8B8]/20 blur-3xl" />
-        <div className="w-[18rem] max-w-[75vw] h-20 -mt-24 rounded-full bg-[#67E3F9]/20 blur-2xl" />
+        <div className="w-[26rem] max-w-[90vw] h-32 -mt-6 rounded-full bg-white/15 blur-3xl" />
+        <div className="w-[18rem] max-w-[75vw] h-20 -mt-24 rounded-full bg-white/12 blur-2xl" />
       </div>
 
       {/* Main Content Stack — Always 100% Unclipped on Desktop & Mobile */}

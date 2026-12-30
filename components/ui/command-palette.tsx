@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import carcData from "@/data/carc-rarc.json";
@@ -8,19 +8,21 @@ import {
   RARC_DICTIONARY,
   PAYER_DENIAL_PLAYBOOKS,
 } from "@/lib/denial-knowledge-base";
+import {
+  PLB_RECOUPMENT_CODES,
+  CLEARINGHOUSE_277CA_REJECTIONS,
+  STATE_PROMPT_PAY_STATUTES,
+  SPECIALTY_DENIAL_PLAYBOOKS,
+  CMS_0057_F_RULEBOOK,
+} from "@/lib/rcm-expanded-knowledge";
+import { PAYER_BOT_PLAYBOOKS } from "@/lib/battle-of-bots-engine";
 import { getAllClaims } from "@/lib/cases";
 import {
   Search,
   ShieldCheck,
-  Swords,
   Bot,
   Sparkles,
   Binary,
-  LayoutDashboard,
-  BookOpen,
-  Calculator,
-  Lock,
-  GitFork,
   ArrowRight,
   CornerDownLeft,
   X,
@@ -28,7 +30,6 @@ import {
   FileWarning,
   Compass,
   FileSpreadsheet,
-  Radar,
 } from "lucide-react";
 
 interface CarcEntry {
@@ -84,6 +85,36 @@ const STATIC_ACTIONS: CommandItem[] = [
     actionEvent: "dcr:open-audit-modal",
   },
   {
+    id: "eng-rcm-cycle",
+    kind: "engine",
+    codeBadge: "5 STAGES",
+    title: "Structured 5-Stage RCM Lifecycle Navigator",
+    subtitle: "Follow claims chronologically: Access (270/278) → 837P Scrub → 9 Bots → Appeals/A/R → Bank Tie-Out",
+    meta: "/#rcm-cycle",
+    keywords: "rcm lifecycle 5 stages end to end structured flow access pre-bill adjudication ar recovery cash posting",
+    href: "/#rcm-cycle",
+  },
+  {
+    id: "eng-ar-command",
+    kind: "engine",
+    codeBadge: "A/R 3-PILLAR",
+    title: "A/R Command Center (Underpayments · 276/277 Radar · Bank Tie-Out)",
+    subtitle: "Contract fee-schedule variances, 4-lane router, 276/277 black-hole POTF, NSA/MA clocks & BPR/PLB cash tie-out",
+    meta: "/ar-command",
+    keywords: "ar command underpayment contract variance fee schedule 276 277 cnof black hole freq 7 corrected claim bpr plb bank reconciliation serial touch heatmap",
+    href: "/ar-command",
+  },
+  {
+    id: "eng-policy-appeals",
+    kind: "engine",
+    codeBadge: "RAG + PDF",
+    title: "Policy-Anchored AI Appeal Engine (pgvector + PDF Packet)",
+    subtitle: "Drop X12 835 files, verify payer policy criteria & export merged EOB/Chart PDF packets",
+    meta: "/appeals",
+    keywords: "policy anchored appeal engine pgvector rrf pdf weasyprint 835 batch packet criteria checklist",
+    href: "/appeals",
+  },
+  {
     id: "eng-837p",
     kind: "engine",
     codeBadge: "837P",
@@ -96,11 +127,11 @@ const STATIC_ACTIONS: CommandItem[] = [
   {
     id: "eng-bots",
     kind: "engine",
-    codeBadge: "BOTS",
-    title: "Counter-Bot Defense Simulator",
-    subtitle: "Beat 1.2s payer auto-deny algorithms (PxDx, nH Predict, PLB)",
-    meta: "113× Edge",
-    keywords: "battle bots payer deny pxdx nh predict counter ai",
+    codeBadge: "9 BOTS",
+    title: "9-Bot Payer Counter-Intelligence & 5-Vector OS",
+    subtitle: "Auto-counter PxDx, nH Predict, eviCore, ClaimXten, E&M Downcoding, MultiPlan, Cotiviti, Carelon & Aetna CPB",
+    meta: "5 Vectors",
+    keywords: "battle bots payer deny pxdx nh predict evicore claimxten downcoding multiplan naviguard cotiviti carelon evolent aetna cpb counter ai",
     href: "/#battle-of-bots",
   },
   {
@@ -147,10 +178,10 @@ const STATIC_ACTIONS: CommandItem[] = [
     id: "eng-agents",
     kind: "engine",
     codeBadge: "AGENTS",
-    title: "AI Agent Fleet (VERA · AEGIS · STRIKER · PavON)",
-    subtitle: "Inspect specialized autonomous RCM agents & capacity multipliers",
-    meta: "4 Agents",
-    keywords: "agents fleet vera aegis striker pavon workforce capacity",
+    title: "Core Workflows (Eligibility · Scrubber · Payer Defense · Appeals)",
+    subtitle: "Inspect the four core denial-prevention and recovery workflows",
+    meta: "4 Workflows",
+    keywords: "agents fleet workflows vera aegis striker pavon eligibility scrubber appeals",
     href: "/#agents",
   },
   {
@@ -158,8 +189,8 @@ const STATIC_ACTIONS: CommandItem[] = [
     kind: "route",
     codeBadge: "MARKET",
     title: "Competitor & Buyer Fit Matrix (CFO / VP RCM / CIO)",
-    subtitle: "Compare Control Plane OS vs Waystar, AKASA, SmarterDx & RPA bots",
-    meta: "KLAS / HFMA",
+    subtitle: "Compare Denial Control Room vs clearinghouses, coding tools & RPA scripts",
+    meta: "Buyer Matrix",
     keywords: "competitor comparison waystar akasa smarterdx adonis thoughtful candid cfo buyer",
     href: "/#compare-market",
   },
@@ -206,11 +237,11 @@ const STATIC_ACTIONS: CommandItem[] = [
   {
     id: "route-codes",
     kind: "route",
-    codeBadge: "79 CODES",
-    title: "79 CARC & 30 RARC Knowledge Engine",
-    subtitle: "Full ANSI X12 denial encyclopedia, NCCI matrix & appeal generator",
+    codeBadge: "100 CODES",
+    title: "100 CARC · 45 RARC · PLB & Prompt-Pay Engine",
+    subtitle: "Full ANSI X12 denial encyclopedia, PLB offsets, 277CA rejects & state prompt-pay",
     meta: "/denial-codes",
-    keywords: "carc rarc codes index encyclopedia ncci timely filing",
+    keywords: "carc rarc plb 277ca prompt pay codes index encyclopedia ncci timely filing",
     href: "/denial-codes",
   },
   {
@@ -256,11 +287,11 @@ const STATIC_ACTIONS: CommandItem[] = [
   {
     id: "action-toggle-theme",
     kind: "route",
-    codeBadge: "iOS 27.3",
-    title: "Switch Theme: Light Glass / Obsidian Dark",
-    subtitle: "Toggle between Apple iOS 27.3 Light Liquid Glass and Dark Control Deck",
+    codeBadge: "THEME",
+    title: "Switch Theme: Adaptive Light Glass / Obsidian Dark",
+    subtitle: "Toggle between Adaptive Porcelain Light Glass and Obsidian Dark Control Deck",
     meta: "Theme",
-    keywords: "theme light dark mode appearance toggle ios liquid glass",
+    keywords: "theme light dark mode appearance toggle porcelain liquid glass",
     actionEvent: "dcr:toggle-theme",
   },
 ];
@@ -268,7 +299,7 @@ const STATIC_ACTIONS: CommandItem[] = [
 function kindBadgeStyle(kind: ItemKind): string {
   switch (kind) {
     case "engine":
-      return "bg-[#34E8B8]/12 text-[#34E8B8] border-[#34E8B8]/35";
+      return "bg-[#34E8B8]/12 text-[#34E8B8] border-white/35";
     case "carc":
       return "bg-[#FB7D95]/12 text-[#FB7D95] border-[#FB7D95]/35";
     case "rarc":
@@ -278,7 +309,7 @@ function kindBadgeStyle(kind: ItemKind): string {
     case "claim":
       return "bg-[#67E3F9]/12 text-[#67E3F9] border-[#67E3F9]/35";
     case "ai":
-      return "bg-[#34E8B8]/20 text-[#34E8B8] border-[#34E8B8]/45";
+      return "bg-[#34E8B8]/20 text-[#34E8B8] border-white/45";
     default:
       return "bg-[#152036] text-slate-300 border-[#263656]";
   }
@@ -312,7 +343,7 @@ export function CommandPalette() {
   const [inspectItem, setInspectItem] = useState<CommandItem | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Build unified index once (79 CARCs + 30 RARCs + 8 Payers + Claims + Engines/Routes)
+  // Build unified index once (100 CARCs + 45 RARCs + 8 Payers + Claims + Engines/Routes)
   const allItems = useMemo<CommandItem[]>(() => {
     const carcs: CommandItem[] = (carcData as CarcEntry[]).map((c) => ({
       id: `carc-${c.code}`,
@@ -357,7 +388,7 @@ export function CommandPalette() {
           { label: "Paired CARCs", value: r.pairedCarcs.join(", ") },
           { label: "Urgency", value: r.urgent ? "Immediate Escalation" : "Standard Action" },
         ],
-        ctaHref: "/denial-codes",
+        ctaHref: "/denial-codes?tab=rarc_decoder",
         ctaLabel: "Open RARC Decoder",
         askPavonPrompt: `Decode RARC ${r.code} and give exact resolution steps.`,
       },
@@ -382,9 +413,160 @@ export function CommandPalette() {
           { label: "Appeal Window", value: p.appealWindow },
           { label: "Top CARCs", value: p.topCarcs.slice(0, 3).join(", ") },
         ],
-        ctaHref: "/denial-codes",
+        ctaHref: "/denial-codes?tab=payer_playbooks",
         ctaLabel: "Open Payer Playbooks",
         askPavonPrompt: `Walk me through the ${p.payerName} denial defense playbook and appeal deadlines.`,
+      },
+    }));
+
+    const plbs: CommandItem[] = PLB_RECOUPMENT_CODES.map((plb) => ({
+      id: `plb-${plb.code}`,
+      kind: "rarc",
+      codeBadge: `PLB*${plb.code}`,
+      title: plb.title,
+      subtitle: `${plb.cashImpact.replace("_", " ")} · ${plb.whatItMeans}`,
+      meta: "835 PLB",
+      keywords: `plb recoupment offset clawback ${plb.code} ${plb.title} ${plb.whatItMeans} ${plb.stealthTrap} ${plb.statutoryCitation}`,
+      detail: {
+        badge: `X12 835 PLB*${plb.code} · ${plb.severity}`,
+        heading: plb.title,
+        summary: plb.whatItMeans,
+        rootCause: plb.stealthTrap,
+        strategy: plb.recoveryAction,
+        legal: plb.statutoryCitation,
+        stats: [
+          { label: "Cash Impact", value: plb.cashImpact.replace("_", " ") },
+          { label: "Segment Sample", value: `PLB*...*${plb.code}` },
+        ],
+        ctaHref: "/denial-codes?tab=plb_recoupments",
+        ctaLabel: "Open PLB Recoupment Decoder",
+        askPavonPrompt: `How do I recover or dispute an X12 835 PLB*${plb.code} (${plb.title}) deduction?`,
+      },
+    }));
+
+    const rejects277: CommandItem[] = CLEARINGHOUSE_277CA_REJECTIONS.map((r) => ({
+      id: `277ca-${r.comboKey}`,
+      kind: "rarc",
+      codeBadge: r.comboKey,
+      title: r.title,
+      subtitle: `${r.failingLoop} · ${r.preventiveGate}`,
+      meta: "277CA",
+      keywords: `277ca clearinghouse rejection stc ${r.comboKey} ${r.categoryCode} ${r.statusCode} ${r.title} ${r.failingLoop} ${r.clearinghouseTrigger}`,
+      detail: {
+        badge: `277CA STC*${r.comboKey} · ${r.failingLoop}`,
+        heading: r.title,
+        summary: r.clearinghouseTrigger,
+        strategy: r.exactFix60Sec,
+        stats: [
+          { label: "Failing Loop", value: r.failingLoop },
+          { label: "Preventive Gate", value: r.preventiveGate },
+        ],
+        ctaHref: "/denial-codes?tab=rejections_277ca",
+        ctaLabel: "Open 277CA Reject Matrix",
+        askPavonPrompt: `How do I fix a clearinghouse 277CA ${r.comboKey} rejection (${r.title})?`,
+      },
+    }));
+
+    const promptPayItems: CommandItem[] = STATE_PROMPT_PAY_STATUTES.map((s) => ({
+      id: `promptpay-${s.stateCode}`,
+      kind: "payer",
+      codeBadge: s.stateCode,
+      title: `${s.jurisdiction} Prompt-Pay Law (${s.electronicDays}d · ${s.annualAprEstimate}% APR)`,
+      subtitle: `Recoupment Cap: ${s.recoupmentLookback} · ${s.statuteCitation}`,
+      meta: "Statute",
+      keywords: `prompt pay interest penalty statute recoupment lookback ${s.stateCode} ${s.jurisdiction} ${s.statuteCitation}`,
+      detail: {
+        badge: `${s.jurisdiction} Prompt-Pay · ${s.electronicDays}d Electronic Window`,
+        heading: `${s.jurisdiction}: ${s.interestRateLabel}`,
+        summary: s.enforcementLeverage,
+        strategy: `Recoupment Lookback Cap: ${s.recoupmentLookback}. ${s.erisaNote}`,
+        legal: s.statuteCitation,
+        stats: [
+          { label: "EDI Clean Window", value: `${s.electronicDays} Days` },
+          { label: "Statutory Interest", value: `${s.annualAprEstimate}% APR` },
+          { label: "Recoupment Cap", value: s.recoupmentLookback },
+        ],
+        ctaHref: "/denial-codes?tab=prompt_pay",
+        ctaLabel: "Open Prompt-Pay Calculator",
+        askPavonPrompt: `Draft a ${s.jurisdiction} statutory prompt-pay interest demand citing ${s.statuteCitation}.`,
+      },
+    }));
+
+    const specialtyItems: CommandItem[] = SPECIALTY_DENIAL_PLAYBOOKS.map((sp) => ({
+      id: `specialty-${sp.id}`,
+      kind: "payer",
+      codeBadge: "SPECIALTY",
+      title: `${sp.specialty} Denial Playbook`,
+      subtitle: `Avg Risk ${sp.avgDenialDollar} · CPTs ${sp.topCpts.slice(0, 3).join(", ")}`,
+      meta: "Playbook",
+      keywords: `specialty playbook ${sp.specialty} ${sp.topCpts.join(" ")} ${sp.topCarcs.join(" ")} ${sp.dominantPayerTrap}`,
+      detail: {
+        badge: `${sp.specialty} · Avg Denial ${sp.avgDenialDollar}`,
+        heading: sp.specialty,
+        summary: sp.dominantPayerTrap,
+        rootCause: sp.codingModifierRule,
+        strategy: sp.overturnPlaybook,
+        legal: sp.preFlightVaccine,
+        stats: [
+          { label: "Top CPTs", value: sp.topCpts.slice(0, 3).join(", ") },
+          { label: "Top CARCs", value: sp.topCarcs.slice(0, 3).join(", ") },
+          { label: "Avg Impact", value: sp.avgDenialDollar },
+        ],
+        ctaHref: "/denial-codes?tab=cms_specialties",
+        ctaLabel: "Open Specialty & CMS-0057-F Hub",
+        askPavonPrompt: `Show ${sp.specialty} denial defense playbook and coding rules.`,
+      },
+    }));
+
+    const cmsRuleItems: CommandItem[] = CMS_0057_F_RULEBOOK.map((rule) => ({
+      id: `cms-${rule.id}`,
+      kind: "route",
+      codeBadge: rule.effectiveDate.includes("2026") ? "2026 LIVE" : "2027 API",
+      title: rule.title,
+      subtitle: `${rule.effectiveDate} · ${rule.fhirProfile}`,
+      meta: "CMS-0057-F",
+      keywords: `cms-0057-f prior auth fhir crd dtr pas 72 hour 7 day ${rule.title} ${rule.payerObligation}`,
+      detail: {
+        badge: `CMS-0057-F · ${rule.effectiveDate}`,
+        heading: rule.title,
+        summary: rule.payerObligation,
+        strategy: rule.providerLeverage,
+        legal: rule.fhirProfile,
+        stats: [
+          { label: "Effective", value: rule.effectiveDate },
+          { label: "Applies To", value: rule.appliesTo },
+        ],
+        ctaHref: "/denial-codes?tab=cms_specialties",
+        ctaLabel: "Open CMS-0057-F Rulebook",
+        askPavonPrompt: `Explain CMS-0057-F requirement: ${rule.title}`,
+      },
+    }));
+
+    const payerBotItems: CommandItem[] = PAYER_BOT_PLAYBOOKS.map((bot) => ({
+      id: `payer-bot-${bot.id}`,
+      kind: "payer",
+      codeBadge: "PAYER BOT",
+      title: bot.name,
+      subtitle: `${bot.payerVendors.join(", ")} · Targets ${bot.targetCarcs.slice(0, 3).join(", ")} · ${bot.multiVectorPaymentYieldPct}% Yield`,
+      meta: bot.attackLatency,
+      keywords: `payer bot counter ${bot.botCode} ${bot.name} ${bot.payerVendors.join(" ")} ${bot.aliases.join(" ")} ${bot.targetCarcs.join(" ")} ${bot.payerTacticTitle}`,
+      detail: {
+        badge: `${bot.botCode} · ${bot.attackLatency} · ${bot.multiVectorPaymentYieldPct}% Multi-Vector Yield`,
+        heading: bot.name,
+        summary: bot.payerPlaybook,
+        rootCause: bot.howBotCountersClaim.join(" -> "),
+        strategy: bot.autonomousReactionVectors
+          .map((v, i) => `${i + 1}) ${v.channelLabel}: ${v.autonomousAction}`)
+          .join(" "),
+        legal: bot.cms0057Clause,
+        stats: [
+          { label: "Targets", value: bot.targetCarcs.slice(0, 3).join(", ") },
+          { label: "Attack Speed", value: bot.attackLatency },
+          { label: "DCR Yield", value: `${bot.multiVectorPaymentYieldPct}% (5 Vectors)` },
+        ],
+        ctaHref: `/#battle-of-bots`,
+        ctaLabel: "Open in 9-Bot Counter Engine",
+        askPavonPrompt: `How does DCR automatically counter ${bot.name} across all 5 payment vectors?`,
       },
     }));
 
@@ -399,7 +581,19 @@ export function CommandPalette() {
       href: "/dashboard",
     }));
 
-    return [...STATIC_ACTIONS, ...carcs, ...rarcs, ...payers, ...claims];
+    return [
+      ...STATIC_ACTIONS,
+      ...payerBotItems,
+      ...carcs,
+      ...rarcs,
+      ...plbs,
+      ...rejects277,
+      ...promptPayItems,
+      ...specialtyItems,
+      ...cmsRuleItems,
+      ...payers,
+      ...claims,
+    ];
   }, []);
 
   // Filter results cleanly
@@ -456,10 +650,20 @@ export function CommandPalette() {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setOpen((prev) => !prev);
+        setOpen((prev) => {
+          const next = !prev;
+          setSelectedIndex(0);
+          setInspectItem(null);
+          if (!next) setQuery("");
+          return next;
+        });
       }
     };
-    const onCustomOpen = () => setOpen(true);
+    const onCustomOpen = () => {
+      setSelectedIndex(0);
+      setInspectItem(null);
+      setOpen(true);
+    };
 
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("dcr:open-cmdk", onCustomOpen);
@@ -469,24 +673,14 @@ export function CommandPalette() {
     };
   }, []);
 
-  // Reset state and focus when opened
+  // Focus input when palette opens
   useEffect(() => {
-    if (open) {
-      setSelectedIndex(0);
-      setInspectItem(null);
-      setTimeout(() => inputRef.current?.focus(), 40);
-    } else {
-      setQuery("");
-      setInspectItem(null);
-    }
+    if (!open) return;
+    const timer = window.setTimeout(() => inputRef.current?.focus(), 40);
+    return () => window.clearTimeout(timer);
   }, [open]);
 
-  // Keep selected index valid when list changes
-  useEffect(() => {
-    setSelectedIndex(0);
-  }, [query]);
-
-  const executeItem = (item: CommandItem) => {
+  const executeItem = useCallback((item: CommandItem) => {
     if (item.detail && !inspectItem) {
       setInspectItem(item);
       return;
@@ -512,7 +706,7 @@ export function CommandPalette() {
         router.push(item.href);
       }
     }
-  };
+  }, [inspectItem, router]);
 
   // Modal keyboard controls
   useEffect(() => {
@@ -549,7 +743,7 @@ export function CommandPalette() {
     };
     window.addEventListener("keydown", onModalKey);
     return () => window.removeEventListener("keydown", onModalKey);
-  }, [open, filtered, selectedIndex, inspectItem]);
+  }, [open, filtered, selectedIndex, inspectItem, executeItem]);
 
   return (
     <AnimatePresence>
@@ -559,7 +753,12 @@ export function CommandPalette() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
-          onClick={() => setOpen(false)}
+          onClick={() => {
+            setOpen(false);
+            setQuery("");
+            setInspectItem(null);
+            setSelectedIndex(0);
+          }}
           className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-md flex items-start justify-center pt-[10vh] px-4"
           role="dialog"
           aria-modal="true"
@@ -571,12 +770,12 @@ export function CommandPalette() {
             exit={{ opacity: 0, scale: 0.97, y: -8 }}
             transition={{ type: "spring", stiffness: 420, damping: 34 }}
             onClick={(e) => e.stopPropagation()}
-            className="liquid-glass-elevated w-full max-w-2xl rounded-2xl overflow-hidden flex flex-col max-h-[76vh]"
+            className="liquid-glass-regular apple-optical-lens w-full max-w-2xl rounded-3xl overflow-hidden flex flex-col max-h-[76vh]"
           >
             {/* Top Search Bar */}
             <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#1E293B] bg-[#060B15]">
               <Search className="w-4 h-4 text-[#34E8B8] shrink-0" />
-              <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-[#34E8B8]/12 border border-[#34E8B8]/35 text-[10px] font-mono font-bold text-[#34E8B8] shrink-0">
+              <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-[#34E8B8]/12 border border-white/35 text-[10px] font-mono font-bold text-[#34E8B8] shrink-0">
                 PavON AI Bridge
               </span>
               <input
@@ -585,6 +784,7 @@ export function CommandPalette() {
                 value={query}
                 onChange={(e) => {
                   setQuery(e.target.value);
+                  setSelectedIndex(0);
                   if (inspectItem) setInspectItem(null);
                 }}
                 placeholder="Search CARC/RARC (CO-197, CO-50, CO-16, N56, M127), payers, or ask PavON..."
@@ -593,7 +793,10 @@ export function CommandPalette() {
               {query && (
                 <button
                   type="button"
-                  onClick={() => setQuery("")}
+                  onClick={() => {
+                    setQuery("");
+                    setSelectedIndex(0);
+                  }}
                   className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-[#152036] cursor-pointer"
                   aria-label="Clear search"
                 >
@@ -610,7 +813,7 @@ export function CommandPalette() {
               {inspectItem && inspectItem.detail ? (
                 <div className="p-4 space-y-4">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full bg-[#34E8B8]/12 border border-[#34E8B8]/30 text-[#34E8B8]">
+                    <span className="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full bg-[#34E8B8]/12 border border-white/30 text-[#34E8B8]">
                       {inspectItem.detail.badge}
                     </span>
                     <button
@@ -661,7 +864,7 @@ export function CommandPalette() {
                   )}
 
                   {inspectItem.detail.strategy && (
-                    <div className="p-3 rounded-xl bg-[#0B1324] border border-[#34E8B8]/25 text-xs space-y-1">
+                    <div className="p-3 rounded-xl bg-[#0B1324] border border-white/30 text-xs space-y-1">
                       <div className="font-mono text-[10px] text-[#34E8B8] uppercase font-bold">
                         Resolution &amp; Appeal Playbook
                       </div>
@@ -696,7 +899,30 @@ export function CommandPalette() {
                       type="button"
                       onClick={() => {
                         const targetHref = inspectItem.detail!.ctaHref;
+                        const selectedBotId = inspectItem.id.startsWith("payer-bot-")
+                          ? inspectItem.id.replace("payer-bot-", "")
+                          : null;
                         setOpen(false);
+                        if (selectedBotId) {
+                          if (window.location.pathname === "/") {
+                            window.dispatchEvent(
+                              new CustomEvent("dcr:switch-workbench-tab", {
+                                detail: { tab: "bots" },
+                              })
+                            );
+                            setTimeout(() => {
+                              window.dispatchEvent(
+                                new CustomEvent("dcr:select-payer-bot", {
+                                  detail: { scenarioId: selectedBotId },
+                                })
+                              );
+                              document
+                                .getElementById("workspace")
+                                ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                            }, 80);
+                            return;
+                          }
+                        }
                         router.push(targetHref);
                       }}
                       className="px-4 py-2.5 rounded-xl bg-[#101A2F] hover:bg-[#172440] border border-[#1E293B] text-slate-200 font-mono text-xs flex items-center gap-1.5 cursor-pointer"
@@ -714,7 +940,7 @@ export function CommandPalette() {
                         ? `${filtered.length} matching commands & codes`
                         : "Quick Engines & Top Denial Codes"}
                     </span>
-                    <span>79 CARC · 30 RARC · 8 Payers · 5 Engines</span>
+                    <span>9 Payer Bots · 100 CARC · 45 RARC · 14 PLB · 16 277CA · 19 Prompt-Pay</span>
                   </div>
 
                   {filtered.map((item, idx) => {
@@ -727,7 +953,7 @@ export function CommandPalette() {
                         onClick={() => executeItem(item)}
                         className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-left transition-colors cursor-pointer ${
                           isSelected
-                            ? "bg-[#12203A] border border-[#34E8B8]/35"
+                            ? "bg-[#12203A] border border-white/35"
                             : "border border-transparent hover:bg-[#0D172B]"
                         }`}
                       >
@@ -780,7 +1006,7 @@ export function CommandPalette() {
               </div>
               <span className="text-[#34E8B8] inline-flex items-center gap-1">
                 <Sparkles className="w-3 h-3" />
-                Denial Control Room OS 5.0
+                Denial Control Room
               </span>
             </div>
           </motion.div>

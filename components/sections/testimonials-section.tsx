@@ -56,7 +56,7 @@ export function TestimonialsSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <MotionHeader
           badge={
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#34E8B8]/10 border border-[#34E8B8]/25 text-[#34E8B8] text-xs font-mono font-semibold uppercase tracking-wider mb-2">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#34E8B8]/10 border border-white/30 text-[#34E8B8] text-xs font-mono font-semibold uppercase tracking-wider mb-2">
               <BookOpenCheck className="w-3.5 h-3.5" />
               10 · Modeled RCM Denial-Cure Playbooks · Synthetic Benchmarks
             </div>

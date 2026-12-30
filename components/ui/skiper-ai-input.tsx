@@ -32,7 +32,7 @@ export function SkiperAiInput({
       {/* Search Input Box */}
       <form
         onSubmit={handleSubmit}
-        className="relative flex items-center rounded-2xl bg-[#060A13] border-2 border-[#223356] focus-within:border-[#2DE1C2] shadow-2xl transition-all duration-300 overflow-hidden p-2 group"
+        className="relative flex items-center rounded-2xl bg-[#060A13] border-2 border-[#223356] focus-within:border-white/70 shadow-2xl transition-all duration-300 overflow-hidden p-2 group"
       >
         <div className="pl-3 pr-2 text-[#2DE1C2]">
           <Sparkles className="w-5 h-5 animate-pulse" />
@@ -48,7 +48,7 @@ export function SkiperAiInput({
 
         <button
           type="submit"
-          className="px-4 py-2.5 rounded-xl bg-[#2DE1C2] hover:bg-[#25CBAE] text-[#04120F] font-bold text-xs flex items-center gap-1.5 transition-all shadow-[0_0_15px_rgba(45,225,194,0.3)] shrink-0"
+          className="px-4 py-2.5 rounded-xl bg-[#2DE1C2] hover:bg-[#25CBAE] text-[#04120F] font-bold text-xs flex items-center gap-1.5 transition-all shadow-[0_0_15px_rgba(255,255,255,0.3)] shrink-0"
         >
           <span>Ask AI</span>
           <Send className="w-3.5 h-3.5" />
@@ -64,7 +64,7 @@ export function SkiperAiInput({
               key={prompt}
               type="button"
               onClick={() => handleSelectPrompt(prompt)}
-              className="text-left text-xs font-mono text-slate-300 hover:text-white bg-[#0B1220] hover:bg-[#101A2F] border border-[#223356] hover:border-[#2DE1C2]/40 px-3.5 py-2 rounded-xl transition-colors truncate cursor-pointer"
+              className="text-left text-xs font-mono text-slate-300 hover:text-white bg-[#0B1220] hover:bg-[#101A2F] border border-[#223356] hover:border-white/45 px-3.5 py-2 rounded-xl transition-colors truncate cursor-pointer"
               title={prompt}
             >
               &quot;{prompt}&quot;

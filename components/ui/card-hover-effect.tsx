@@ -49,10 +49,10 @@ export const HoverEffect = ({
               />
             )}
           </AnimatePresence>
-          <div className="rounded-2xl h-full w-full p-5 overflow-hidden bg-[#0B1220] border border-[#223356] group-hover:border-[#2DE1C2]/50 relative z-20 flex flex-col justify-between transition-colors">
+          <div className="rounded-2xl h-full w-full p-5 overflow-hidden bg-[#0B1220] border border-[#223356] group-hover:border-white/50 relative z-20 flex flex-col justify-between transition-colors">
             <div>
               <div className="flex items-center justify-between mb-3">
-                <span className="text-[11px] font-mono text-[#2DE1C2] bg-[#2DE1C2]/10 border border-[#2DE1C2]/20 px-2.5 py-0.5 rounded">
+                <span className="text-[11px] font-mono text-[#2DE1C2] bg-[#2DE1C2]/10 border border-white/30 px-2.5 py-0.5 rounded">
                   {item.protocol}
                 </span>
                 {item.badge && (

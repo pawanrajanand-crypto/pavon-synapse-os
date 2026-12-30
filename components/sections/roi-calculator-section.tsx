@@ -114,26 +114,26 @@ export function RoiCalculatorSection({
   return (
     <section
       id="roi"
-      className="py-20 md:py-24 bg-[#05070B] border-b border-slate-900/[0.06] dark:border-white/[0.06] relative font-sans overflow-hidden"
+      className="py-12 sm:py-16 bg-[#05070B] border-b border-slate-900/[0.06] dark:border-white/[0.06] relative font-sans overflow-hidden"
     >
       {/* Ambient Cyan & Emerald Light Orbs behind Glass ROI Modeler */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div
-          className="animate-liquid-orb absolute -top-20 left-[15%] w-[460px] h-[360px] rounded-full blur-[100px]"
+          className="animate-liquid-orb absolute -top-20 left-[15%] w-[460px] h-[360px] rounded-full blur-3xl"
           style={{ background: "radial-gradient(circle, rgba(34,211,238,0.16) 0%, transparent 72%)" }}
         />
         <div
-          className="animate-liquid-orb absolute bottom-0 right-[12%] w-[480px] h-[360px] rounded-full blur-[100px] [animation-delay:-6s]"
-          style={{ background: "radial-gradient(circle, rgba(16,185,129,0.16) 0%, transparent 72%)" }}
+          className="animate-liquid-orb absolute bottom-0 right-[12%] w-[480px] h-[360px] rounded-full blur-3xl [animation-delay:-6s]"
+          style={{ background: "radial-gradient(circle, rgba(255,255,255,0.12) 0%, transparent 72%)" }}
         />
       </div>
 
-      <div className="relative z-10 w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Motion Header */}
         <MotionHeader
           as={headingAs}
           badge={
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#34E8B8]/10 border border-[#34E8B8]/30 text-[#34E8B8] text-xs font-mono font-semibold uppercase tracking-widest mb-2">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/[0.07] border border-white/35 text-[#34E8B8] text-xs font-mono font-semibold uppercase tracking-widest mb-2">
               <Calculator className="w-3.5 h-3.5" />
               835 Leakage &amp; Cash Acceleration Estimator
             </div>
@@ -168,8 +168,8 @@ export function RoiCalculatorSection({
                 onClick={() => setScenario(p.id)}
                 className={`apple-gel-press px-3.5 py-1.5 rounded-full border transition-all cursor-pointer ${
                   active
-                    ? "bg-[#151F30] border-[#34E8B8]/60 text-[#34E8B8] font-bold shadow-[0_0_14px_rgba(52,232,184,0.18)]"
-                    : "bg-slate-900/75 border-slate-700/70 text-slate-300 hover:text-white hover:border-[#34E8B8]/40"
+                    ? "bg-[#151F30] border-white/70 text-white font-bold shadow-[0_0_16px_rgba(255,255,255,0.22)]"
+                    : "bg-slate-900/75 border-white/15 text-slate-300 hover:text-white hover:border-white/45"
                 }`}
               >
                 {p.label}
@@ -309,7 +309,7 @@ export function RoiCalculatorSection({
                 <span className="text-[10.5px] font-mono text-cyan-100/80 font-semibold uppercase tracking-[0.12em]">
                   Projected Cash &amp; Operations Lift
                 </span>
-                <span className="text-[11px] font-mono text-emerald-300 bg-emerald-500/15 border border-emerald-400/35 px-2.5 py-0.5 rounded-full font-bold tabular-nums">
+                <span className="text-[11px] font-mono text-emerald-300 bg-white/10 border border-white/40 px-2.5 py-0.5 rounded-full font-bold tabular-nums">
                   {metrics.roiMultiple}× Projected ROI
                 </span>
               </div>
@@ -385,7 +385,7 @@ export function RoiCalculatorSection({
               <button
                 type="button"
                 onClick={handleOpenAudit}
-                className="apple-gel-press saas-cta-shimmer w-full py-3.5 px-5 rounded-full bg-gradient-to-r from-[#34E8B8] via-[#4FF2C8] to-[#67E3F9] hover:brightness-110 text-[#060B14] font-mono font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-[0_10px_30px_rgba(52,232,184,0.3)] transition-all cursor-pointer"
+                className="apple-gel-press saas-cta-shimmer w-full py-3.5 px-5 rounded-full bg-gradient-to-r from-[#34E8B8] via-[#4FF2C8] to-[#67E3F9] hover:brightness-110 text-[#060B14] border border-white/60 font-mono font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-[0_10px_30px_rgba(255,255,255,0.24)] transition-all cursor-pointer"
               >
                 <FileSpreadsheet className="w-4 h-4 shrink-0" />
                 <span>Request Free 835 Leakage Audit</span>

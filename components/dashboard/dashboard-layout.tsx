@@ -59,7 +59,7 @@ export function DashboardLayout({
     { id: "edi", label: "ANSI 835 Terminal", icon: Binary },
     { id: "appeals", label: "AI Appeal Studio", icon: FileSignature },
     { id: "roi", label: "ROI Yield Modeler", icon: Calculator },
-    { id: "glossary", label: "79 CARC / RARC Index", icon: BookOpen },
+    { id: "glossary", label: "100 CARC / RARC Index", icon: BookOpen },
     { id: "security", label: "Trust Enclave", icon: ShieldCheck },
   ];
 
@@ -67,7 +67,7 @@ export function DashboardLayout({
 
   return (
     <div className="min-h-screen bg-[#060A13] text-[#F2F6FA] flex font-sans selection:bg-[#34E8B8]/30 selection:text-white">
-      {/* OS 4.2 Desktop Sidebar */}
+      {/* Desktop Sidebar */}
       <aside className="hidden lg:flex flex-col w-64 bg-[#080F1D] border-r border-[#1E293B] shrink-0 justify-between">
         <div>
           {/* Brand */}
@@ -79,7 +79,7 @@ export function DashboardLayout({
                   Denial Control Room
                 </span>
                 <span className="text-[10px] text-[#67E3F9] font-mono">
-                  Control Plane OS 5.0
+                  Denial Workspace
                 </span>
               </div>
             </Link>
@@ -90,13 +90,13 @@ export function DashboardLayout({
             <button
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent("dcr:open-cmdk"))}
-              className="w-full px-3 py-2 rounded-xl bg-[#0D1628] hover:bg-[#131F36] border border-[#1E293B] hover:border-[#34E8B8]/40 flex items-center justify-between text-xs font-mono text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
+              className="w-full px-3 py-2 rounded-xl bg-[#0D1628] hover:bg-[#131F36] border border-[#1E293B] hover:border-white/45 flex items-center justify-between text-xs font-mono text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
             >
               <span className="flex items-center gap-2">
                 <Search className="w-3.5 h-3.5 text-[#34E8B8]" />
                 <span>Quick jump…</span>
               </span>
-              <kbd className="px-1.5 py-0.2 rounded bg-[#070B13] border border-[#1E293B] text-[10px] text-slate-400">
+              <kbd className="px-1.5 py-0.5 rounded bg-[#070B13] border border-[#1E293B] text-[10px] text-slate-400">
                 ⌘K
               </kbd>
             </button>
@@ -105,7 +105,7 @@ export function DashboardLayout({
           {/* Navigation Links with Spring Indicator */}
           <nav className="p-3 space-y-1">
             <span className="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-widest px-3 py-1.5 block">
-              Autonomous Modules
+              Workspace Modules
             </span>
 
             {navItems.map((item) => {
@@ -116,17 +116,17 @@ export function DashboardLayout({
                   key={item.id}
                   type="button"
                   onClick={() => setActiveView(item.id)}
-                  className={`relative w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+                  className={`tab-bubble-outpush relative w-full flex items-center justify-between px-3 py-2.5 rounded-2xl text-xs font-medium transition-all cursor-pointer ${
                     isActive
-                      ? "text-[#34E8B8] font-semibold"
-                      : "text-slate-400 hover:text-[#F2F6FA] hover:bg-[#0D1628]"
+                      ? "tab-bubble-active text-[#047857] dark:text-[#34E8B8] font-semibold"
+                      : "text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-[#F2F6FA] hover:bg-slate-200/75 dark:hover:bg-[#0D1628]"
                   }`}
                 >
                   {isActive && (
                     <motion.span
                       layoutId="dashboardSidebarActive"
-                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                      className="absolute inset-0 rounded-xl bg-[#111E35] border border-[#34E8B8]/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                      transition={{ type: "spring", stiffness: 500, damping: 20 }}
+                      className="absolute inset-0 rounded-2xl bg-gradient-to-b from-white to-[#EEF2F6] border border-slate-300/95 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.95),0_6px_16px_-4px_rgba(15,23,42,0.14)] dark:from-[#1A2D4F] dark:to-[#111E35] dark:border-white/55 dark:shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.22),0_0_20px_rgba(255,255,255,0.2)]"
                     />
                   )}
                   <div className="relative z-10 flex items-center gap-2.5">
@@ -138,7 +138,7 @@ export function DashboardLayout({
                     <span>{item.label}</span>
                   </div>
                   {item.badge && (
-                    <span className="relative z-10 text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-[#34E8B8]/12 text-[#34E8B8] border border-[#34E8B8]/30">
+                    <span className="relative z-10 text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-[#34E8B8]/12 text-[#34E8B8] border border-white/30">
                       {item.badge}
                     </span>
                   )}
@@ -166,14 +166,14 @@ export function DashboardLayout({
             className="w-full py-2 px-3 rounded-xl bg-[#0D1628] hover:bg-[#142038] border border-[#1E293B] text-xs font-semibold text-slate-300 hover:text-white flex items-center justify-center gap-1.5 transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to Control Plane</span>
+            <span>Back to Home</span>
           </Link>
         </div>
       </aside>
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top OS 5.0 Command Header */}
+        {/* Top Workspace Header */}
         <header className="h-15 bg-white/80 dark:bg-[#070B13]/92 backdrop-blur-2xl backdrop-saturate-180 border-b border-slate-900/[0.08] dark:border-[#1E293B] px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30 gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -187,7 +187,7 @@ export function DashboardLayout({
 
             {/* Breadcrumb */}
             <div className="flex items-center gap-2 text-xs font-mono shrink-0">
-              <span className="text-slate-500 hidden sm:inline">OS 5.0</span>
+              <span className="text-slate-500 hidden sm:inline">PavON</span>
               <span className="text-slate-600 hidden sm:inline">/</span>
               <span className="text-[#F2F6FA] font-bold uppercase tracking-wider">
                 {navItems.find((i) => i.id === activeView)?.label || "Command Deck"}
@@ -227,13 +227,13 @@ export function DashboardLayout({
               <Search className="w-4 h-4" />
             </button>
 
-            <div className="hidden md:flex items-center gap-1.5 font-mono text-[11px] text-[#34E8B8] bg-[#34E8B8]/10 px-2.5 py-1 rounded-lg border border-[#34E8B8]/25">
+            <div className="hidden md:flex items-center gap-1.5 font-mono text-[11px] text-[#34E8B8] bg-[#34E8B8]/10 px-2.5 py-1 rounded-lg border border-white/30">
               <Sparkles className="w-3 h-3" />
-              <span>140ms Engine Live</span>
+              <span>Sandbox Active</span>
             </div>
 
             <div className="flex items-center gap-2 pl-2 border-l border-[#1E293B]">
-              <div className="w-7 h-7 rounded-full bg-[#34E8B8]/18 border border-[#34E8B8]/40 flex items-center justify-center text-[#34E8B8] font-bold text-xs font-mono">
+              <div className="w-7 h-7 rounded-full bg-[#34E8B8]/18 border border-white/40 flex items-center justify-center text-[#34E8B8] font-bold text-xs font-mono">
                 PR
               </div>
               <div className="hidden sm:flex flex-col text-right">
@@ -270,7 +270,7 @@ export function DashboardLayout({
                       }}
                       className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium ${
                         activeView === item.id
-                          ? "bg-[#111E35] text-[#34E8B8] border border-[#34E8B8]/35 font-bold"
+                          ? "bg-[#111E35] text-[#34E8B8] border border-white/35 font-bold"
                           : "text-slate-300 hover:bg-[#101827]"
                       }`}
                     >

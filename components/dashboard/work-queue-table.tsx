@@ -75,12 +75,13 @@ export function WorkQueueTable({ initialClaims }: WorkQueueTableProps) {
     }
   };
 
-  const handleSelectRow = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    const next = new Set(selectedIds);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    setSelectedIds(next);
+  const toggleSelectRow = (id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   };
 
   const handleSort = (field: "billedNumber" | "probabilityNumber" | "id") => {
@@ -107,7 +108,7 @@ export function WorkQueueTable({ initialClaims }: WorkQueueTableProps) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: "some" }}
       transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-      className="rounded-xl border border-[#1E293B] hover:border-[#20D9B7]/30 bg-[#0B1220] shadow-xl overflow-hidden font-sans transition-all"
+      className="rounded-xl border border-[#1E293B] hover:border-white/45 bg-[#0B1220] shadow-xl overflow-hidden font-sans transition-all"
     >
       {/* Table Toolbar */}
       <div className="p-4 bg-[#070B13] border-b border-[#1E293B] flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -122,7 +123,7 @@ export function WorkQueueTable({ initialClaims }: WorkQueueTableProps) {
               setCurrentPage(1);
             }}
             placeholder="Search claims by ID, patient, payer, CARC code..."
-            className="w-full bg-[#101827] border border-[#1E293B] rounded-lg pl-9 pr-4 py-2 text-xs text-white placeholder-[#718096] focus:outline-none focus:border-[#20D9B7] transition-colors font-mono"
+            className="w-full bg-[#101827] border border-[#1E293B] rounded-lg pl-9 pr-4 py-2 text-xs text-white placeholder-[#718096] focus:outline-none focus:border-white/70 transition-colors font-mono"
           />
         </div>
 
@@ -181,6 +182,7 @@ export function WorkQueueTable({ initialClaims }: WorkQueueTableProps) {
               <th className="py-2.5 px-2 w-8">
                 <input
                   type="checkbox"
+                  aria-label="Select all visible claims"
                   onChange={handleSelectAll}
                   checked={
                     paginatedClaims.length > 0 &&
@@ -235,11 +237,12 @@ export function WorkQueueTable({ initialClaims }: WorkQueueTableProps) {
                     isSelected ? "bg-[#151F30]" : ""
                   }`}
                 >
-                  <td className="py-2.5 px-2" onClick={(e) => handleSelectRow(claim.id, e)}>
+                  <td className="py-2.5 px-2" onClick={(e) => e.stopPropagation()}>
                     <input
                       type="checkbox"
+                      aria-label={`Select claim ${claim.id}`}
                       checked={isSelected}
-                      onChange={() => {}}
+                      onChange={() => toggleSelectRow(claim.id)}
                       className="rounded border-[#1E293B] bg-[#070B13] accent-[#20D9B7] cursor-pointer"
                     />
                   </td>
@@ -288,7 +291,7 @@ export function WorkQueueTable({ initialClaims }: WorkQueueTableProps) {
                         e.stopPropagation();
                         setSelectedClaim(claim);
                       }}
-                      className="px-2 py-1 rounded-md bg-[#101827] hover:bg-[#151F30] border border-[#1E293B] hover:border-[#20D9B7]/50 text-[#20D9B7] text-[11px] font-semibold inline-flex items-center gap-1 transition-all cursor-pointer"
+                      className="px-2 py-1 rounded-md bg-[#101827] hover:bg-[#151F30] border border-[#1E293B] hover:border-white/50 text-[#20D9B7] text-[11px] font-semibold inline-flex items-center gap-1 transition-all cursor-pointer"
                     >
                       <span>Review</span>
                       <ExternalLink className="w-3 h-3" />

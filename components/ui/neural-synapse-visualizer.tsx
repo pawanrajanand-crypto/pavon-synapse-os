@@ -501,7 +501,7 @@ export function NeuralSynapseVisualizer() {
               }}
               className={`px-2.5 py-1 rounded-md transition-all cursor-pointer flex items-center gap-1 ${
                 !isBlocked
-                  ? "bg-[#20D9B7]/20 text-[#20D9B7] border border-[#20D9B7]/40 font-bold"
+                  ? "bg-[#20D9B7]/20 text-[#20D9B7] border border-white/40 font-bold"
                   : "text-slate-400 hover:text-white"
               }`}
             >
@@ -802,7 +802,7 @@ export function NeuralSynapseVisualizer() {
                         repeat: Infinity,
                         ease: "easeOut",
                       }}
-                      className="absolute top-1/2 left-1/2 w-2 h-2 -ml-1 -mt-1 rounded-full bg-gradient-to-r from-amber-300 to-[#20D9B7] shadow-[0_0_8px_#20D9B7]"
+                      className="absolute top-1/2 left-1/2 w-2 h-2 -ml-1 -mt-1 rounded-full bg-gradient-to-r from-amber-300 to-[#20D9B7] shadow-[0_0_8px_rgba(255,255,255,0.45)]"
                     />
                   );
                 })}
@@ -859,7 +859,7 @@ export function NeuralSynapseVisualizer() {
                 <span
                   className={`relative inline-flex rounded-full h-3 w-3 border-2 border-white ${
                     activeZone === "axon"
-                      ? "bg-[#20D9B7] shadow-[0_0_12px_#20D9B7]"
+                      ? "bg-[#20D9B7] shadow-[0_0_12px_rgba(255,255,255,0.45)]"
                       : "bg-cyan-500"
                   }`}
                 />
@@ -867,7 +867,7 @@ export function NeuralSynapseVisualizer() {
               <span
                 className={`absolute left-6 top-1/2 -translate-y-1/2 whitespace-nowrap px-2 py-0.5 rounded-md border text-[9px] font-mono transition-all ${
                   activeZone === "axon"
-                    ? "bg-[#091A36]/95 border-[#20D9B7]/70 text-[#20D9B7] font-bold shadow-[0_0_14px_rgba(32,217,183,0.3)]"
+                    ? "bg-[#091A36]/95 border-white/70 text-[#20D9B7] font-bold shadow-[0_0_14px_rgba(255,255,255,0.3)]"
                     : "bg-[#040A1E]/85 border-cyan-500/35 text-slate-300"
                 }`}
               >
@@ -933,7 +933,7 @@ export function NeuralSynapseVisualizer() {
                     isBlocked
                       ? "bg-slate-600"
                       : activeZone === "soma2"
-                      ? "bg-[#20D9B7] shadow-[0_0_12px_#20D9B7]"
+                      ? "bg-[#20D9B7] shadow-[0_0_12px_rgba(255,255,255,0.45)]"
                       : "bg-teal-500"
                   }`}
                 />
@@ -943,7 +943,7 @@ export function NeuralSynapseVisualizer() {
                   isBlocked
                     ? "bg-[#040A1E]/85 border-slate-700 text-slate-500 line-through"
                     : activeZone === "soma2"
-                    ? "bg-[#061D1E]/95 border-[#20D9B7]/75 text-[#20D9B7] font-bold shadow-[0_0_14px_rgba(32,217,183,0.3)]"
+                    ? "bg-[#061D1E]/95 border-white/70 text-[#20D9B7] font-bold shadow-[0_0_14px_rgba(255,255,255,0.3)]"
                     : "bg-[#040A1E]/85 border-teal-500/40 text-teal-300"
                 }`}
               >
@@ -1053,7 +1053,7 @@ export function NeuralSynapseVisualizer() {
                       className={`px-1.5 py-0.5 rounded border ${
                         isBlocked
                           ? "bg-rose-500/15 border-rose-500/35 text-rose-300"
-                          : "bg-[#20D9B7]/12 border-[#20D9B7]/35 text-[#20D9B7]"
+                          : "bg-[#20D9B7]/12 border-white/35 text-[#20D9B7]"
                       }`}
                     >
                       {isBlocked ? "BLOCKED · WRITE-OFF" : zoneData.x12After}

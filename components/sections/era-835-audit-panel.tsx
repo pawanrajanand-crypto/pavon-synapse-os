@@ -2,6 +2,7 @@
 
 import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   SAMPLE_835_BATCHES,
@@ -25,6 +26,7 @@ import {
   TrendingUp,
   ShieldCheck,
   CloudUpload,
+  Scale,
 } from "lucide-react";
 
 function fmtUsd(val: number): string {
@@ -49,6 +51,7 @@ function priorityStyle(p: "CRITICAL" | "HIGH" | "STANDARD" | "MONITOR"): string 
 }
 
 export function Era835AuditPanel() {
+  const router = useRouter();
   const { saveAuditReport, user } = useAuth();
   const [presetIdx, setPresetIdx] = useState(0);
   const [rawEdi, setRawEdi] = useState(SAMPLE_835_BATCHES[0].rawEdi);
@@ -148,8 +151,8 @@ export function Era835AuditPanel() {
                 onClick={() => handleLoadPreset(idx)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer ${
                   presetIdx === idx
-                    ? "bg-[#34E8B8] text-[#070B13] shadow-[0_0_16px_rgba(52,232,184,0.28)]"
-                    : "bg-[#101A2F] text-slate-300 border border-[#1E293B] hover:border-[#34E8B8]/40"
+                    ? "bg-[#34E8B8] text-[#070B13] shadow-[0_0_16px_rgba(255,255,255,0.28)]"
+                    : "bg-[#101A2F] text-slate-300 border border-[#1E293B] hover:border-white/45"
                 }`}
               >
                 {batch.label}
@@ -188,7 +191,7 @@ export function Era835AuditPanel() {
               type="button"
               disabled={!parsed.report}
               onClick={handleDownloadCsv}
-              className="px-3.5 py-2 rounded-xl text-xs font-mono font-semibold bg-[#101A2F] hover:bg-[#162440] border border-[#34E8B8]/40 text-[#34E8B8] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 transition-colors"
+              className="px-3.5 py-2 rounded-xl text-xs font-mono font-semibold bg-[#101A2F] hover:bg-[#162440] border border-white/40 text-[#34E8B8] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 transition-colors"
             >
               {csvDownloaded ? (
                 <CheckCircle2 className="w-3.5 h-3.5" />
@@ -202,7 +205,7 @@ export function Era835AuditPanel() {
               type="button"
               disabled={!parsed.report}
               onClick={handleExportPdf}
-              className="saas-cta-shimmer px-4 py-2 rounded-xl text-xs font-mono font-bold bg-[#34E8B8] hover:bg-[#4FF0C6] text-[#070B13] inline-flex items-center gap-1.5 shadow-[0_0_20px_rgba(52,232,184,0.25)] cursor-pointer disabled:opacity-40 transition-all"
+              className="saas-cta-shimmer px-4 py-2 rounded-xl text-xs font-mono font-bold bg-[#34E8B8] hover:bg-[#4FF0C6] text-[#070B13] inline-flex items-center gap-1.5 shadow-[0_0_20px_rgba(255,255,255,0.25)] cursor-pointer disabled:opacity-40 transition-all"
             >
               <FileText className="w-3.5 h-3.5" />
               <span>Executive PDF Brief</span>
@@ -247,14 +250,14 @@ export function Era835AuditPanel() {
         </div>
 
         {/* Client-Side Browser HIPAA Safe Harbor PHI Scrubber Certificate Bar */}
-        <div className="p-3 rounded-xl bg-[#070D1A] border border-[#34E8B8]/25 flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono">
+        <div className="p-3 rounded-xl bg-[#070D1A] border border-white/30 flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono">
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={() => setSafeHarborEnabled((v) => !v)}
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-bold cursor-pointer transition-colors ${
                 safeHarborEnabled
-                  ? "bg-[#34E8B8]/15 border-[#34E8B8]/40 text-[#34E8B8]"
+                  ? "bg-[#34E8B8]/15 border-white/40 text-[#34E8B8]"
                   : "bg-[#F2C97D]/10 border-[#F2C97D]/35 text-[#F2C97D]"
               }`}
             >
@@ -296,7 +299,7 @@ export function Era835AuditPanel() {
               onChange={(e) => setRawEdi(e.target.value)}
               rows={8}
               spellCheck={false}
-              className="w-full rounded-xl bg-[#060A13] border border-[#1E293B] focus:border-[#34E8B8]/60 p-3 text-xs font-mono text-[#67E3F9] outline-none leading-relaxed"
+              className="w-full rounded-xl bg-[#060A13] border border-[#1E293B] focus:border-white/60 p-3 text-xs font-mono text-[#67E3F9] outline-none leading-relaxed"
             />
           </div>
         )}
@@ -337,7 +340,7 @@ export function Era835AuditPanel() {
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-[#0B1220] border border-[#34E8B8]/35 shadow-[0_0_24px_rgba(52,232,184,0.08)]">
+            <div className="p-4 rounded-2xl bg-[#0B1220] border border-white/35 shadow-[0_0_24px_rgba(255,255,255,0.12)]">
               <div className="text-[10px] font-mono text-[#34E8B8] uppercase tracking-wider flex items-center gap-1">
                 <TrendingUp className="w-3 h-3" />
                 Expected Cash Recovery
@@ -367,6 +370,53 @@ export function Era835AuditPanel() {
               </div>
             </div>
           </div>
+
+          {/* ANSI X12 835 BPR02 Bank Tie-Out Reconciliation Strip */}
+          {parsed.report.reconciliation.bprAmount !== null && (
+            <div
+              className={`px-4 py-3 rounded-2xl border flex flex-wrap items-center justify-between gap-2.5 text-[11px] font-mono ${
+                parsed.report.reconciliation.balanced
+                  ? "bg-emerald-500/10 border-emerald-500/35 text-emerald-300"
+                  : "bg-amber-500/10 border-amber-500/35 text-amber-300"
+              }`}
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                {parsed.report.reconciliation.balanced ? (
+                  <CheckCircle2 className="w-4 h-4 shrink-0 text-[#34E8B8]" />
+                ) : (
+                  <AlertTriangle className="w-4 h-4 shrink-0 text-[#F2C97D]" />
+                )}
+                <strong className="uppercase tracking-wider">
+                  {parsed.report.reconciliation.balanced
+                    ? "Bank Tie-Out: BALANCED ($0.00 Variance)"
+                    : `Bank Tie-Out: Out of Balance (${fmtUsd(parsed.report.reconciliation.variance ?? 0)})`}
+                </strong>
+                <span className="text-slate-300">
+                  BPR02: {parsed.report.reconciliation.bprAmount.toLocaleString("en-US", { style: "currency", currency: "USD" })} · CLP04 Sum: {parsed.report.reconciliation.sumClaimPaid.toLocaleString("en-US", { style: "currency", currency: "USD" })} − PLB: {parsed.report.reconciliation.sumPlbOffsets.toLocaleString("en-US", { style: "currency", currency: "USD" })}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 text-[10px] text-slate-300">
+                {parsed.report.reconciliation.paymentMethod && (
+                  <span className="px-2 py-0.5 rounded bg-[#070D1A] border border-[#1E293B]">
+                    {parsed.report.reconciliation.paymentMethod}
+                  </span>
+                )}
+                {parsed.report.reconciliation.paymentDate && (
+                  <span>EFT: {parsed.report.reconciliation.paymentDate}</span>
+                )}
+                {parsed.report.reconciliation.traceNumber && (
+                  <span className="text-[#67E3F9]">
+                    TRN: {parsed.report.reconciliation.traceNumber}
+                  </span>
+                )}
+                {parsed.report.reconciliation.reversalsCount > 0 && (
+                  <span className="px-2 py-0.5 rounded bg-rose-500/15 border border-rose-500/35 text-rose-300 font-bold">
+                    {parsed.report.reconciliation.reversalsCount} Reversal(s) CLP02=22
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* PLB Alert Strip if detected */}
           {parsed.report.plbAdjustments.length > 0 && (
@@ -495,22 +545,64 @@ export function Era835AuditPanel() {
                         </div>
                       </td>
                       <td className="px-4 py-3 align-top text-right">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            window.dispatchEvent(
-                              new CustomEvent("dcr:ask-pavon", {
-                                detail: {
-                                  query: `Draft an appeal for ${cl.claimId} (${cl.payer}, CPT ${cl.cpt}, ${cl.primaryCarc}, ${fmtUsd(cl.deniedAmount)}): ${cl.rootCause}`,
-                                },
-                              })
-                            )
-                          }
-                          className="px-2.5 py-1.5 rounded-lg bg-[#34E8B8]/12 hover:bg-[#34E8B8]/25 border border-[#34E8B8]/35 text-[#34E8B8] font-mono text-[10px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
-                        >
-                          <Bot className="w-3 h-3" />
-                          <span>Draft</span>
-                        </button>
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const payerUp = cl.payer.toUpperCase();
+                              const payerId =
+                                payerUp.includes("UNITED") || payerUp.includes("UHC")
+                                  ? "UHC_COMMERCIAL"
+                                  : payerUp.includes("HUMANA")
+                                  ? "HUMANA_MA"
+                                  : payerUp.includes("AETNA")
+                                  ? "AETNA_COMMERCIAL"
+                                  : payerUp.includes("CIGNA")
+                                  ? "CIGNA_COMMERCIAL"
+                                  : payerUp.includes("BLUE") || payerUp.includes("BCBS")
+                                  ? "BCBS_COMMERCIAL"
+                                  : "MEDICARE_PART_B";
+                              try {
+                                window.sessionStorage.setItem(
+                                  "pavon_pending_appeal_handoff_v1",
+                                  JSON.stringify({
+                                    claim_id: cl.claimId,
+                                    payer_id: payerId,
+                                    cpt_code: cl.cpt,
+                                    carc_code: cl.primaryCarc,
+                                    rarc_code: cl.rarcs[0] || "",
+                                    billed_amount: cl.billed,
+                                    denial_reason: `${cl.primaryCarc}: ${cl.rootCause}`,
+                                  })
+                                );
+                              } catch {
+                                // ignore storage restrictions
+                              }
+                              router.push("/appeals");
+                            }}
+                            title="Open pre-filled in Policy-Anchored Appeal Studio"
+                            className="px-2.5 py-1.5 rounded-lg bg-[#35E8FF]/12 hover:bg-[#35E8FF]/25 border border-[#35E8FF]/40 text-[#67E3F9] font-mono text-[10px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
+                          >
+                            <Scale className="w-3 h-3" />
+                            <span>Appeal</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              window.dispatchEvent(
+                                new CustomEvent("dcr:ask-pavon", {
+                                  detail: {
+                                    query: `Draft an appeal for ${cl.claimId} (${cl.payer}, CPT ${cl.cpt}, ${cl.primaryCarc}, ${fmtUsd(cl.deniedAmount)}): ${cl.rootCause}`,
+                                  },
+                                })
+                              )
+                            }
+                            className="px-2.5 py-1.5 rounded-lg bg-[#34E8B8]/12 hover:bg-[#34E8B8]/25 border border-white/35 text-[#34E8B8] font-mono text-[10px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
+                          >
+                            <Bot className="w-3 h-3" />
+                            <span>Draft</span>
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}

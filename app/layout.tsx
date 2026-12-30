@@ -1,20 +1,17 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Inter, JetBrains_Mono } from "next/font/google";
-import { Cursor3D } from "@/components/ui/cursor-3d";
 import { LiquidGlassOptics } from "@/components/ui/liquid-glass-optics";
-import { AiVoiceChatBot } from "@/components/ui/ai-voice-chat-bot";
-import { CommandPalette } from "@/components/ui/command-palette";
-import { AuditLeadModal } from "@/components/ui/audit-lead-modal";
-import { AuthModal } from "@/components/ui/auth-modal";
+import { DeferredGlobalOverlays } from "@/components/ui/deferred-global-overlays";
 import { AuthProvider } from "@/components/context/auth-context";
 import { AiModeProvider } from "@/components/context/ai-mode-context";
 import { ThemeProvider } from "@/components/context/theme-context";
+import { AccessibilityProvider } from "@/components/context/accessibility-context";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
+  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
 });
 
@@ -34,9 +31,9 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://denial-control-room-os.netlify.app"),
-  title: "PavON™ — Denial Control Room OS | Autonomous Healthcare RCM & Pre-Adjudication AI",
+  title: "PavON — Denial Control Room | Pre-Submission 837P Scrubber & Denial Recovery",
   description:
-    "PavON Denial Control Room OS architected by Pavan Raj. G. Autonomous 6-Gate X12 837P firewall, agentic payer counter-AI, CMS-0057-F FHIR R4 lab, 79 CARC/30 RARC engine, and multi-claim 835 audit recovery for medical billing companies, clinics & health systems.",
+    "Pre-submission X12 837P claim scrubbing, 835 remittance auditing, live CMS ICD-10-CM & LCD lookup, and policy-backed appeal drafting for US medical billing teams, clinics, and health systems.",
   keywords: [
     "Denial Control Room",
     "Autonomous RCM SaaS",
@@ -55,9 +52,9 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Pavan Raj. G" }],
   openGraph: {
-    title: "Denial Control Room OS — Autonomous Healthcare RCM & Denial Prevention SaaS",
+    title: "PavON — Denial Control Room | Claim Scrubbing & Denial Recovery",
     description:
-      "Deterministic 6-Gate 837P firewall, agentic payer counter-AI, CMS-0057-F FHIR lab, and sub-140ms causal remittance intelligence.",
+      "Catch preventable X12 837P claim errors before submission, audit 835 remittances, and draft policy-backed appeals with live CMS lookups.",
     type: "website",
     locale: "en_US",
     images: [
@@ -71,9 +68,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Denial Control Room OS — Autonomous Healthcare RCM Platform",
+    title: "PavON — Denial Control Room | Claim Scrubbing & Denial Recovery",
     description:
-      "Prevent claim denials before adjudication with 6-Gate X12 837P scrubbing, agentic counter-bot defense & FHIR R4 automation.",
+      "Pre-submission X12 837P scrubbing, 835 remittance auditing, and appeal drafting built for US billing teams.",
     images: ["/images/Healthcare Denial Management AI Dashboard.png"],
   },
   robots: {
@@ -111,9 +108,12 @@ const jsonLd = {
         "name": "Pavan Raj. G",
       },
       "offers": {
-        "@type": "Offer",
-        "price": "0",
+        "@type": "AggregateOffer",
+        "lowPrice": "0",
+        "highPrice": "6100",
         "priceCurrency": "USD",
+        "offerCount": "4",
+        "description": "Free interactive sandbox; Pro Biller $99/mo ($79/mo billed annually).",
       },
     },
     {
@@ -152,42 +152,33 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${plusJakartaSans.variable} ${inter.variable} ${jetbrainsMono.variable} dark scroll-smooth`}
+      className={`${plusJakartaSans.variable} ${inter.variable} ${jetbrainsMono.variable} dark`}
     >
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('pavon-theme');if(t==='light'||t==='dark'){var r=document.documentElement;r.classList.remove('light','dark');r.classList.add(t);r.setAttribute('data-theme',t);r.style.colorScheme=t;}}catch(e){}})();`,
+            __html: `(function(){try{var r=document.documentElement;var t=localStorage.getItem('pavon-theme');if(t==='light'||t==='dark'){r.classList.remove('light','dark');r.classList.add(t);r.setAttribute('data-theme',t);r.style.colorScheme=t;}var a=localStorage.getItem('pavon-a11y-prefs');if(a){var p=JSON.parse(a);if(p.reducedTransparency)r.setAttribute('data-reduced-transparency','true');if(p.increasedContrast)r.setAttribute('data-increased-contrast','true');if(p.reducedMotion)r.setAttribute('data-reduced-motion','true');}}catch(e){}})();`,
           }}
-        />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
-          rel="stylesheet"
         />
       </head>
       <body className="min-h-screen w-full max-w-[100vw] overflow-x-clip bg-[#05070B] text-[#F5F5F7] font-sans flex flex-col selection:bg-[#20D9B7]/30 selection:text-white">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          }}
         />
         <ThemeProvider>
-          <LiquidGlassOptics />
-          <AuthProvider>
-            <AiModeProvider>
-              <CommandPalette />
-              <AuditLeadModal />
-              <AuthModal />
-              <AiVoiceChatBot />
-              {children}
-              <Cursor3D />
-            </AiModeProvider>
-          </AuthProvider>
+          <AccessibilityProvider>
+            <LiquidGlassOptics>
+              <AuthProvider>
+                <AiModeProvider>
+                  <DeferredGlobalOverlays />
+                  {children}
+                </AiModeProvider>
+              </AuthProvider>
+            </LiquidGlassOptics>
+          </AccessibilityProvider>
         </ThemeProvider>
       </body>
     </html>

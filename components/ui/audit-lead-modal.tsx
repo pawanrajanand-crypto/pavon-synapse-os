@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { scrubFreeTextPhiInBrowser } from "@/lib/phi-safe-harbor-scrubber";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   X,
@@ -20,6 +21,7 @@ interface AuditModalPrefill {
   ehr?: string;
   monthlyVolume?: string;
   primaryPain?: string;
+  planInterest?: string;
 }
 
 const ORG_TYPES = [
@@ -63,9 +65,13 @@ export function AuditLeadModal() {
   const [ehr, setEhr] = useState(EHR_OPTIONS[0]);
   const [monthlyVolume, setMonthlyVolume] = useState(VOLUME_OPTIONS[1]);
   const [primaryPain, setPrimaryPain] = useState(PAIN_OPTIONS[0]);
+  const [planInterest, setPlanInterest] = useState("");
   const [notes, setNotes] = useState("");
+  const [botField, setBotField] = useState("");
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
+  const [referenceId, setReferenceId] = useState("");
+  const [deliveredChannels, setDeliveredChannels] = useState<string[]>([]);
 
   useEffect(() => {
     const onOpen = (ev: Event) => {
@@ -76,8 +82,12 @@ export function AuditLeadModal() {
       if (d.ehr) setEhr(d.ehr);
       if (d.monthlyVolume) setMonthlyVolume(d.monthlyVolume);
       if (d.primaryPain) setPrimaryPain(d.primaryPain);
+      setPlanInterest(d.planInterest || "");
+      setBotField("");
       setStatus("idle");
       setErrorMsg("");
+      setReferenceId("");
+      setDeliveredChannels([]);
       setOpen(true);
     };
     window.addEventListener("dcr:open-audit-modal", onOpen);
@@ -98,37 +108,83 @@ export function AuditLeadModal() {
     setStatus("submitting");
     setErrorMsg("");
 
-    const payload = new URLSearchParams();
-    payload.append("form-name", "rcm-leakage-audit");
-    payload.append("subject", `New PavON 835 Leakage Audit Request — ${organization || name}`);
-    payload.append("bot-field", "");
-    payload.append("name", name.trim());
-    payload.append("email", email.trim());
-    payload.append("organization", organization.trim());
-    payload.append("orgType", orgType);
-    payload.append("ehr", ehr);
-    payload.append("monthlyVolume", monthlyVolume);
-    payload.append("primaryPain", primaryPain);
-    payload.append("source", source);
-    payload.append("notes", notes.trim());
+    const isLocalhost =
+      typeof window !== "undefined" &&
+      (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+
+    const rawNotes = notes.trim();
+    const safeNotes = rawNotes
+      ? scrubFreeTextPhiInBrowser(rawNotes).scrubbedText
+      : "";
+
+    const apiBody = {
+      name: name.trim(),
+      email: email.trim(),
+      organization: organization.trim(),
+      orgType,
+      ehr,
+      monthlyVolume,
+      primaryPain,
+      planInterest,
+      source,
+      notes: safeNotes,
+      botField: botField.trim(),
+    };
+
+    const formPayload = new URLSearchParams();
+    formPayload.append("form-name", "rcm-leakage-audit");
+    formPayload.append(
+      "subject",
+      `New PavON 835 Leakage Audit Request — ${organization.trim() || name.trim()}`
+    );
+    formPayload.append("bot-field", botField.trim());
+    formPayload.append("name", apiBody.name);
+    formPayload.append("email", apiBody.email);
+    formPayload.append("organization", apiBody.organization);
+    formPayload.append("orgType", apiBody.orgType);
+    formPayload.append("ehr", apiBody.ehr);
+    formPayload.append("monthlyVolume", apiBody.monthlyVolume);
+    formPayload.append("primaryPain", apiBody.primaryPain);
+    formPayload.append("planInterest", apiBody.planInterest);
+    formPayload.append("source", apiBody.source);
+    formPayload.append("notes", safeNotes);
 
     try {
-      const res = await fetch("/__forms.html", {
+      const apiPromise = fetch("/api/audit-request", {
         method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: payload.toString(),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(apiBody),
       });
 
-      // On Netlify production res.ok is 200. In local Next.js dev/start static HTML returns 405; treat cleanly only on localhost.
-      const isLocalhost =
-        typeof window !== "undefined" &&
-        (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+      const netlifyPromise =
+        isLocalhost || botField.trim().length > 0
+          ? Promise.resolve(null)
+          : fetch("/__forms.html", {
+              method: "POST",
+              headers: { "Content-Type": "application/x-www-form-urlencoded" },
+              body: formPayload.toString(),
+            }).catch(() => null);
 
-      if (res.ok || (isLocalhost && res.status === 405)) {
-        setStatus("success");
-      } else {
-        throw new Error(`Submission returned HTTP ${res.status}`);
+      const [apiRes, netlifyRes] = await Promise.all([apiPromise, netlifyPromise]);
+      const apiJson = (await apiRes.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        referenceId?: string;
+        deliveredVia?: string[];
+      };
+
+      if (!apiRes.ok || !apiJson.ok) {
+        throw new Error(apiJson.error || `Submission returned HTTP ${apiRes.status}`);
       }
+
+      const channels = Array.isArray(apiJson.deliveredVia) ? [...apiJson.deliveredVia] : [];
+      if (netlifyRes && netlifyRes.ok) {
+        channels.push("netlify_forms");
+      }
+
+      setReferenceId(apiJson.referenceId || "");
+      setDeliveredChannels(channels);
+      setStatus("success");
     } catch (err) {
       setStatus("error");
       setErrorMsg(
@@ -159,7 +215,7 @@ export function AuditLeadModal() {
             exit={{ opacity: 0, scale: 0.96, y: 10 }}
             transition={{ type: "spring", stiffness: 380, damping: 32 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl rounded-3xl border border-[#34E8B8]/40 bg-[#070E1C]/98 shadow-[0_32px_100px_rgba(0,0,0,0.92),0_0_50px_rgba(52,232,184,0.16)] overflow-hidden my-auto"
+            className="w-full max-w-xl rounded-3xl border border-white/40 bg-[#070E1C]/98 shadow-[0_32px_100px_rgba(0,0,0,0.92),0_0_50px_rgba(255,255,255,0.16)] overflow-hidden my-auto"
           >
             {/* Top Prism Specular Accent */}
             <div className="h-[2px] w-full bg-gradient-to-r from-[#34E8B8] via-[#67E3F9] to-[#B8A8FF]" />
@@ -177,6 +233,12 @@ export function AuditLeadModal() {
                 <p className="text-xs text-slate-400 mt-0.5">
                   Get a custom Executive PDF Recovery Brief showing missed CO-45 downcoding, PLB offsets &amp; top CO-197 root causes.
                 </p>
+                {planInterest && (
+                  <span className="inline-flex items-center gap-1.5 mt-2 px-2.5 py-0.5 rounded-full bg-[#34E8B8]/12 border border-[#34E8B8]/35 text-[10px] font-mono font-semibold text-[#34E8B8]">
+                    <Building2 className="w-3 h-3" />
+                    Selected Track: {planInterest}
+                  </span>
+                )}
               </div>
               <button
                 type="button"
@@ -192,19 +254,34 @@ export function AuditLeadModal() {
             <div className="p-6">
               {status === "success" ? (
                 <div className="py-6 text-center space-y-4">
-                  <div className="w-14 h-14 mx-auto rounded-2xl bg-[#34E8B8]/15 border border-[#34E8B8]/40 flex items-center justify-center text-[#34E8B8]">
+                  <div className="w-14 h-14 mx-auto rounded-2xl bg-[#34E8B8]/15 border border-white/40 flex items-center justify-center text-[#34E8B8]">
                     <CheckCircle2 className="w-7 h-7" />
                   </div>
                   <div>
                     <h4 className="text-xl font-heading font-semibold text-[#F2F6FA]">
-                      Audit Request Received
+                      {deliveredChannels.length > 0
+                        ? "Audit Request Received"
+                        : "Request Validated (Preview Mode)"}
                     </h4>
-                    <p className="text-xs sm:text-sm text-slate-300 mt-1.5 max-w-md mx-auto leading-relaxed">
-                      Thank you, <strong className="text-[#F2F6FA]">{name || "team"}</strong>. We&apos;ll send your de-identified 835 Safe Harbor checklist and pilot brief to{" "}
-                      <span className="font-mono text-[#67E3F9]">{email}</span> within 1 business day.
+                    {referenceId && (
+                      <div className="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/15 text-[10.5px] font-mono text-[#67E3F9]">
+                        Ref: {referenceId}
+                      </div>
+                    )}
+                    <p className="text-xs sm:text-sm text-slate-300 mt-2 max-w-md mx-auto leading-relaxed">
+                      {deliveredChannels.length > 0 ? (
+                        <>
+                          Thank you, <strong className="text-[#F2F6FA]">{name || "team"}</strong>. Your Safe Harbor scrubbed request has been logged ({deliveredChannels.join(", ").replace(/_/g, " ")}) — we&apos;ll send your checklist and pilot brief to{" "}
+                          <span className="font-mono text-[#67E3F9]">{email}</span> within 1 business day.
+                        </>
+                      ) : (
+                        <>
+                          No email/CRM backend variable is configured in this preview environment yet, so no external email was sent. Click below to send this request directly by email or book a 15-minute walkthrough.
+                        </>
+                      )}
                     </p>
                   </div>
-                  <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-2">
+                  <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-2.5 pt-2">
                     <a
                       href="https://calendly.com/pavanraj-rcm/15min"
                       target="_blank"
@@ -214,6 +291,19 @@ export function AuditLeadModal() {
                       <Calendar className="w-3.5 h-3.5" />
                       <span>Fast-Track: Book 15-Min Walkthrough</span>
                     </a>
+                    {deliveredChannels.length === 0 && (
+                      <a
+                        href={`mailto:pavanraj.rcm@gmail.com?subject=${encodeURIComponent(
+                          `[${referenceId || "AUDIT"}] PavON 835 Leakage Audit — ${organization}`
+                        )}&body=${encodeURIComponent(
+                          `Name: ${name}\nEmail: ${email}\nOrganization: ${organization}\nType: ${orgType}\nTrack: ${planInterest || "Free 835 Audit"}\nEHR: ${ehr}\nMonthly Volume: ${monthlyVolume}\nBottleneck: ${primaryPain}`
+                        )}`}
+                        className="px-4 py-2.5 rounded-xl bg-[#0D1A30] border border-[#67E3F9]/40 text-[#67E3F9] hover:text-white font-mono text-xs inline-flex items-center gap-1.5"
+                      >
+                        <FileSpreadsheet className="w-3.5 h-3.5" />
+                        <span>Send via Email</span>
+                      </a>
+                    )}
                     <button
                       type="button"
                       onClick={() => setOpen(false)}
@@ -231,9 +321,16 @@ export function AuditLeadModal() {
                   className="space-y-4"
                 >
                   <input type="hidden" name="form-name" value="rcm-leakage-audit" />
-                  <p className="hidden">
+                  <p className="hidden" aria-hidden="true">
                     <label>
-                      Don&apos;t fill this out: <input name="bot-field" />
+                      Don&apos;t fill this out:{" "}
+                      <input
+                        name="bot-field"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        value={botField}
+                        onChange={(e) => setBotField(e.target.value)}
+                      />
                     </label>
                   </p>
 
@@ -249,7 +346,7 @@ export function AuditLeadModal() {
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="Jordan Lee"
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B1426] border border-[#1E293B] focus:border-[#34E8B8]/60 text-xs text-[#F2F6FA] placeholder:text-slate-500 outline-none"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B1426] border border-[#1E293B] focus:border-white/60 text-xs text-[#F2F6FA] placeholder:text-slate-500 outline-none"
                       />
                     </div>
                     <div>
@@ -263,7 +360,7 @@ export function AuditLeadModal() {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="j.lee@rcmgroup.com"
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B1426] border border-[#1E293B] focus:border-[#34E8B8]/60 text-xs text-[#F2F6FA] placeholder:text-slate-500 outline-none"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B1426] border border-[#1E293B] focus:border-white/60 text-xs text-[#F2F6FA] placeholder:text-slate-500 outline-none"
                       />
                     </div>
                   </div>
@@ -280,7 +377,7 @@ export function AuditLeadModal() {
                         value={organization}
                         onChange={(e) => setOrganization(e.target.value)}
                         placeholder="Apex Medical Billing LLC"
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B1426] border border-[#1E293B] focus:border-[#34E8B8]/60 text-xs text-[#F2F6FA] placeholder:text-slate-500 outline-none"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B1426] border border-[#1E293B] focus:border-white/60 text-xs text-[#F2F6FA] placeholder:text-slate-500 outline-none"
                       />
                     </div>
                     <div>
@@ -291,7 +388,7 @@ export function AuditLeadModal() {
                         name="orgType"
                         value={orgType}
                         onChange={(e) => setOrgType(e.target.value)}
-                        className="w-full px-3 py-2.5 rounded-xl bg-[#0B1426] border border-[#1E293B] focus:border-[#34E8B8]/60 text-xs text-[#F2F6FA] outline-none"
+                        className="w-full px-3 py-2.5 rounded-xl bg-[#0B1426] border border-[#1E293B] focus:border-white/60 text-xs text-[#F2F6FA] outline-none"
                       >
                         {ORG_TYPES.map((t) => (
                           <option key={t} value={t} className="bg-[#070B13]">
@@ -311,7 +408,7 @@ export function AuditLeadModal() {
                         name="ehr"
                         value={ehr}
                         onChange={(e) => setEhr(e.target.value)}
-                        className="w-full px-3 py-2.5 rounded-xl bg-[#0B1426] border border-[#1E293B] focus:border-[#34E8B8]/60 text-xs text-[#F2F6FA] outline-none"
+                        className="w-full px-3 py-2.5 rounded-xl bg-[#0B1426] border border-[#1E293B] focus:border-white/60 text-xs text-[#F2F6FA] outline-none"
                       >
                         {EHR_OPTIONS.map((o) => (
                           <option key={o} value={o} className="bg-[#070B13]">
@@ -328,7 +425,7 @@ export function AuditLeadModal() {
                         name="monthlyVolume"
                         value={monthlyVolume}
                         onChange={(e) => setMonthlyVolume(e.target.value)}
-                        className="w-full px-3 py-2.5 rounded-xl bg-[#0B1426] border border-[#1E293B] focus:border-[#34E8B8]/60 text-xs text-[#F2F6FA] outline-none"
+                        className="w-full px-3 py-2.5 rounded-xl bg-[#0B1426] border border-[#1E293B] focus:border-white/60 text-xs text-[#F2F6FA] outline-none"
                       >
                         {VOLUME_OPTIONS.map((v) => (
                           <option key={v} value={v} className="bg-[#070B13]">
@@ -347,7 +444,7 @@ export function AuditLeadModal() {
                       name="primaryPain"
                       value={primaryPain}
                       onChange={(e) => setPrimaryPain(e.target.value)}
-                      className="w-full px-3 py-2.5 rounded-xl bg-[#0B1426] border border-[#1E293B] focus:border-[#34E8B8]/60 text-xs text-[#F2F6FA] outline-none"
+                      className="w-full px-3 py-2.5 rounded-xl bg-[#0B1426] border border-[#1E293B] focus:border-white/60 text-xs text-[#F2F6FA] outline-none"
                     >
                       {PAIN_OPTIONS.map((p) => (
                         <option key={p} value={p} className="bg-[#070B13]">
@@ -367,7 +464,7 @@ export function AuditLeadModal() {
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
                       placeholder="e.g., High UHC CO-197 & CO-45 denials across 6 ortho clinics..."
-                      className="w-full px-3.5 py-2 rounded-xl bg-[#0B1426] border border-[#1E293B] focus:border-[#34E8B8]/60 text-xs text-[#F2F6FA] placeholder:text-slate-500 outline-none resize-none"
+                      className="w-full px-3.5 py-2 rounded-xl bg-[#0B1426] border border-[#1E293B] focus:border-white/60 text-xs text-[#F2F6FA] placeholder:text-slate-500 outline-none resize-none"
                     />
                   </div>
 

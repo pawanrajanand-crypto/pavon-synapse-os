@@ -80,9 +80,9 @@ export function AiPipelineSection() {
         {/* Section Header with Motion */}
         <MotionHeader
           badge={
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#20D9B7]/10 border border-[#20D9B7]/20 text-[#20D9B7] text-xs font-mono font-semibold uppercase tracking-wider mb-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#20D9B7]/10 border border-white/30 text-[#20D9B7] text-xs font-mono font-semibold uppercase tracking-wider mb-2">
               <Cpu className="w-3.5 h-3.5" />
-              03 · 140ms Autonomous Denial Intelligence Pipeline
+              03 · Sub-140ms (Target) Denial Intelligence Pipeline
             </div>
           }
           title={
@@ -102,15 +102,15 @@ export function AiPipelineSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: "some" }}
             transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-6 rounded-2xl border border-[#1E293B] hover:border-[#20D9B7]/40 bg-[#0B1220] p-6 shadow-xl transition-all hover:shadow-[0_12px_36px_-10px_rgba(32,217,183,0.15)]"
+            className="lg:col-span-6 rounded-2xl border border-[#1E293B] hover:border-white/45 bg-[#0B1220] p-6 shadow-xl transition-all hover:shadow-[0_12px_36px_-10px_rgba(255,255,255,0.15)]"
           >
             <div className="flex items-center justify-between pb-4 mb-4 border-b border-[#1E293B] text-xs">
               <span className="font-mono text-slate-300 font-semibold flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-[#20D9B7] animate-ping" />
                 Live Execution Sequence
               </span>
-              <span className="font-mono text-[#20D9B7] bg-[#20D9B7]/10 px-2 py-0.5 rounded border border-[#20D9B7]/20">
-                Avg Latency: 140ms
+              <span className="font-mono text-[#20D9B7] bg-[#20D9B7]/10 px-2 py-0.5 rounded border border-white/30">
+                Target Latency: 140ms (sandbox)
               </span>
             </div>
 
@@ -129,7 +129,7 @@ export function AiPipelineSection() {
             transition={{ duration: 0.45, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-6 flex flex-col gap-6"
           >
-            <div className="rounded-2xl border border-[#1E293B] hover:border-[#20D9B7]/40 bg-[#0B1220] p-6 shadow-xl flex flex-col justify-between transition-all hover:shadow-[0_12px_36px_-10px_rgba(32,217,183,0.15)]">
+            <div className="rounded-2xl border border-[#1E293B] hover:border-white/45 bg-[#0B1220] p-6 shadow-xl flex flex-col justify-between transition-all hover:shadow-[0_12px_36px_-10px_rgba(255,255,255,0.15)]">
               {/* Terminal Window Header */}
               <div className="flex items-center justify-between pb-3 border-b border-[#1E293B] text-xs font-mono">
                 <div className="flex items-center gap-2 text-slate-400">
@@ -151,7 +151,7 @@ export function AiPipelineSection() {
                     onClick={() => setActiveSample(idx)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all shrink-0 ${
                       activeSample === idx
-                        ? "bg-[#2DE1C2] text-[#04120F] shadow-[0_0_12px_rgba(45,225,194,0.3)]"
+                        ? "bg-[#2DE1C2] text-[#04120F] shadow-[0_0_12px_rgba(255,255,255,0.3)]"
                         : "bg-[#101A2F] text-slate-300 border border-[#223356] hover:bg-[#15223D]"
                     }`}
                   >

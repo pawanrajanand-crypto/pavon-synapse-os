@@ -270,8 +270,8 @@ export function DenialRiskSimulator() {
       {/* Section Strip Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 mb-6 border-b border-white/15">
         <div>
-          <div className="liquid-glass-pill inline-flex items-center gap-2 px-3 py-0.5 rounded-full text-cyan-100/90 text-[10px] font-mono font-semibold uppercase tracking-[0.12em] mb-2">
-            <Sparkles className="w-3 h-3 text-cyan-300" />
+          <div className="bg-slate-900/[0.06] dark:bg-white/[0.06] border border-slate-900/[0.1] dark:border-white/[0.12] inline-flex items-center gap-2 px-3 py-0.5 rounded-full text-sky-800 dark:text-cyan-100/90 text-[10px] font-mono font-semibold uppercase tracking-[0.12em] mb-2">
+            <Sparkles className="w-3 h-3 text-sky-600 dark:text-cyan-300" />
             Interactive Payer × CPT Claim-Denial Simulator
           </div>
           <h3 className="text-xl sm:text-2xl font-display font-bold tracking-[-0.03em] text-white">
@@ -290,9 +290,9 @@ export function DenialRiskSimulator() {
           <button
             type="button"
             onClick={() => setViewMode("control")}
-            className={`apple-gel-press px-3.5 py-1.5 rounded-full flex items-center gap-1.5 font-semibold transition-all cursor-pointer ${
+            className={`tab-bubble-outpush relative px-3.5 py-1.5 rounded-full flex items-center gap-1.5 font-semibold transition-all cursor-pointer ${
               viewMode === "control"
-                ? "bg-gradient-to-r from-emerald-400/25 to-cyan-400/25 text-white border border-cyan-400/50"
+                ? "tab-bubble-active bg-gradient-to-b from-emerald-400/35 to-cyan-400/25 text-white border border-cyan-300/65"
                 : "text-slate-400 hover:text-white border border-transparent"
             }`}
           >
@@ -302,9 +302,9 @@ export function DenialRiskSimulator() {
           <button
             type="button"
             onClick={() => setViewMode("edi")}
-            className={`apple-gel-press px-3.5 py-1.5 rounded-full flex items-center gap-1.5 font-semibold transition-all cursor-pointer ${
+            className={`tab-bubble-outpush relative px-3.5 py-1.5 rounded-full flex items-center gap-1.5 font-semibold transition-all cursor-pointer ${
               viewMode === "edi"
-                ? "bg-gradient-to-r from-cyan-400/25 to-emerald-400/25 text-white border border-cyan-400/50"
+                ? "tab-bubble-active bg-gradient-to-b from-cyan-400/35 to-emerald-400/25 text-white border border-cyan-300/65"
                 : "text-slate-400 hover:text-white border border-transparent"
             }`}
           >
@@ -337,8 +337,8 @@ export function DenialRiskSimulator() {
                     onClick={() => setSelectedPayer(p.id)}
                     className={`w-full px-3.5 py-2.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${
                       isSelected
-                        ? "bg-white/[0.09] backdrop-blur-xl border-cyan-300/65 text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.28),0_0_20px_rgba(34,211,238,0.16)]"
-                        : "bg-white/[0.03] border-white/15 text-slate-300 hover:bg-white/[0.06] hover:text-white"
+                        ? "bg-sky-500/[0.10] dark:bg-white/[0.09] border-sky-600/50 dark:border-cyan-300/65 text-slate-950 dark:text-white shadow-[0_4px_16px_rgba(34,211,238,0.14)]"
+                        : "bg-slate-900/[0.03] dark:bg-white/[0.03] border-slate-900/[0.08] dark:border-white/15 text-slate-700 dark:text-slate-300 hover:bg-slate-900/[0.06] dark:hover:bg-white/[0.06] hover:text-slate-950 dark:hover:text-white"
                     }`}
                   >
                     <span className="text-xs font-semibold truncate">{p.name}</span>
@@ -370,8 +370,8 @@ export function DenialRiskSimulator() {
                     onClick={() => setSelectedScenario(sc.id)}
                     className={`w-full px-3.5 py-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                       isSelected
-                        ? "bg-emerald-400/[0.12] backdrop-blur-xl border-emerald-300/65 text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.28),0_0_20px_rgba(16,185,129,0.16)]"
-                        : "bg-white/[0.03] border-white/15 text-slate-300 hover:bg-white/[0.06] hover:text-white"
+                        ? "bg-white/[0.10] dark:bg-white/[0.12] border-slate-900/30 dark:border-white/70 text-slate-950 dark:text-white shadow-[0_4px_16px_rgba(255,255,255,0.16)]"
+                        : "bg-slate-900/[0.03] dark:bg-white/[0.03] border-slate-900/[0.08] dark:border-white/15 text-slate-700 dark:text-slate-300 hover:bg-slate-900/[0.06] dark:hover:bg-white/[0.06] hover:text-slate-950 dark:hover:text-white"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -406,7 +406,7 @@ export function DenialRiskSimulator() {
               <span className="text-emerald-300 font-bold">
                 {scenario.confidence} Clean-Pass
               </span>
-              <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-bold">
+              <span className="px-2 py-0.5 rounded bg-white/10 border border-white/40 text-emerald-300 font-bold">
                 +{scenario.impactUsd} Protected
               </span>
             </div>
@@ -463,7 +463,7 @@ export function DenialRiskSimulator() {
               </div>
 
               {/* One-Click Copyable Clinical Appeal Citation */}
-              <div className="p-3.5 rounded-xl bg-[#07111F] border border-emerald-400/35 space-y-2.5">
+              <div className="p-3.5 rounded-xl bg-[#07111F] border border-white/35 space-y-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-300">
                     Statutory Clinical Appeal Citation Ready
@@ -488,7 +488,7 @@ export function DenialRiskSimulator() {
                     <button
                       type="button"
                       onClick={handleCopyCitation}
-                      className="px-2.5 py-1 rounded-lg bg-emerald-400/15 hover:bg-emerald-400 border border-emerald-400/50 text-[10px] font-mono font-bold text-emerald-300 hover:text-slate-950 flex items-center gap-1 transition-all cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-white/12 hover:bg-white border border-white/50 text-[10px] font-mono font-bold text-white hover:text-slate-950 flex items-center gap-1 transition-all cursor-pointer"
                     >
                       {copiedCitation ? (
                         <>
@@ -533,7 +533,7 @@ export function DenialRiskSimulator() {
                       item.type === "rem"
                         ? "bg-rose-500/12 text-rose-700 dark:text-rose-300 border-l-2 border-rose-500 dark:border-rose-400 font-medium"
                         : item.type === "add"
-                        ? "bg-emerald-500/12 text-emerald-800 dark:text-emerald-300 border-l-2 border-emerald-500 dark:border-emerald-400 font-semibold"
+                        ? "bg-emerald-500/12 text-emerald-800 dark:text-emerald-300 border-l-2 border-white/70 dark:border-white/65 font-semibold"
                         : "text-slate-600 dark:text-slate-400"
                     }`}
                   >

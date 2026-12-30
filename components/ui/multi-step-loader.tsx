@@ -43,7 +43,7 @@ export const MultiStepLoader = ({
             className={cn(
               "flex items-start gap-3.5 p-3.5 rounded-xl border transition-all duration-300",
               isCurrent
-                ? "bg-[#101A2F] border-[#2DE1C2]/60 shadow-[0_0_15px_rgba(45,225,194,0.15)]"
+                ? "bg-[#101A2F] border-white/60 shadow-[0_0_15px_rgba(255,255,255,0.15)]"
                 : isCompleted
                 ? "bg-[#0B1220]/70 border-[#223356]/60 opacity-80"
                 : "bg-transparent border-transparent opacity-40"

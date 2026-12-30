@@ -23,10 +23,10 @@ export function FinalCtaSection() {
           initial={{ opacity: 0.85, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: "some" }}
-          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full liquid-glass-pill border border-[#34E8B8]/35 text-[#34E8B8] text-[11px] font-mono font-semibold uppercase tracking-widest mb-4"
+          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.08] border border-slate-900/15 dark:border-white/40 text-emerald-700 dark:text-[#34E8B8] text-[11px] font-mono font-semibold uppercase tracking-widest mb-4"
         >
-          <Sparkles className="w-3.5 h-3.5 text-[#34E8B8]" />
-          PavON™ · Denial Control Room OS 4.2
+          <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-[#34E8B8]" />
+          PavON · Denial Control Room
         </motion.div>
 
         <motion.h2
@@ -36,8 +36,8 @@ export function FinalCtaSection() {
           transition={{ delay: 0.08, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           className="py-2 text-center text-3xl font-heading font-semibold tracking-[-0.014em] leading-[1.14] text-balance text-[#F2F6FA] sm:text-5xl lg:text-[3.35rem] max-w-4xl"
         >
-          Deploy Autonomous Denial Control{" "}
-          <span className="text-clinical-gradient block sm:inline">in Days, Not Quarters.</span>
+          Find Missed Denials in One{" "}
+          <span className="text-clinical-gradient block sm:inline">De-Identified 835 File.</span>
         </motion.h2>
 
         <motion.p
@@ -47,7 +47,7 @@ export function FinalCtaSection() {
           transition={{ delay: 0.16, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           className="mt-4 text-slate-300 text-sm sm:text-base text-center max-w-[56ch] leading-[1.7] text-pretty font-body"
         >
-          Start with a zero-risk, de-identified X12 835 leakage audit — see every missed CO-45 downcoding, stealth PLB offset, and top CO-197 root cause before writing a single line of EHR integration code.
+          Start with a de-identified X12 835 batch. Review CO-45 underpayments, PLB adjustments, and repeat CO-197 auth denials before touching your EHR.
         </motion.p>
 
         {/* SaaS Action Buttons */}
@@ -66,7 +66,7 @@ export function FinalCtaSection() {
                   new CustomEvent("dcr:open-audit-modal", { detail: { source: "Final CTA Banner" } })
                 )
               }
-              className="saas-cta-shimmer px-6 py-3.5 rounded-2xl bg-gradient-to-r from-[#34E8B8] via-[#4FF2C8] to-[#67E3F9] text-[#060B14] font-bold text-sm flex items-center gap-2 shadow-[0_0_32px_rgba(52,232,184,0.35)] transition-all font-mono cursor-pointer"
+              className="saas-cta-shimmer px-6 py-3.5 rounded-2xl bg-gradient-to-r from-[#34E8B8] via-[#4FF2C8] to-[#67E3F9] text-[#060B14] border border-white/60 font-bold text-sm flex items-center gap-2 shadow-[0_0_32px_rgba(255,255,255,0.26)] transition-all font-mono cursor-pointer"
             >
               <FileSpreadsheet className="w-4 h-4" />
               <span>Request Free 835 Audit</span>
@@ -116,7 +116,7 @@ export function FinalCtaSection() {
           <span>30-Day Read-First Rollout</span>
           <span className="text-slate-700">·</span>
           <span className="text-[#F2F6FA] font-semibold">
-            Sub-140ms Pre-Flight Engine
+            No EHR Integration Required to Start
           </span>
         </motion.div>
       </LampContainer>

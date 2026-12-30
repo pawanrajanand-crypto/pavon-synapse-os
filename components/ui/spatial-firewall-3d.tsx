@@ -184,36 +184,25 @@ export function SpatialFirewall3D() {
 
   return (
     <div
-      className="relative w-full max-w-[1160px] mx-auto pt-3 pb-2"
+      className="relative w-full max-w-[1160px] mx-auto pt-0 pb-0"
       style={{ perspective: isSpatialEnabled ? "1400px" : "none" }}
     >
       {/* Ambient Cyan & Emerald Refractive Orbs Behind 3D 6-Gate Firewall */}
       <div aria-hidden="true" className="pointer-events-none absolute -inset-x-6 inset-y-0 overflow-visible">
         <div
-          className="animate-liquid-orb absolute -top-10 left-[12%] w-80 h-80 rounded-full blur-[90px]"
+          className="animate-liquid-orb absolute -top-10 left-[12%] w-80 h-80 rounded-full blur-3xl"
           style={{ background: "radial-gradient(circle, rgba(34,211,238,0.22) 0%, transparent 70%)" }}
         />
         <div
-          className="animate-liquid-orb absolute -bottom-8 right-[14%] w-80 h-80 rounded-full blur-[90px] [animation-delay:-7s]"
-          style={{ background: "radial-gradient(circle, rgba(16,185,129,0.22) 0%, transparent 70%)" }}
+          className="animate-liquid-orb absolute -bottom-8 right-[14%] w-80 h-80 rounded-full blur-3xl [animation-delay:-7s]"
+          style={{ background: "radial-gradient(circle, rgba(255,255,255,0.12) 0%, transparent 70%)" }}
         />
       </div>
 
       <div
         ref={stageRef}
-        className="relative w-full space-y-4 transition-shadow duration-300"
+        className="relative w-full space-y-3 transition-shadow duration-300"
       >
-        {/* FLOATING LIQUID GLASS STATUS CAPSULE (Navigation/Control Layer) */}
-        <div className="relative z-20 flex justify-center md:justify-end px-2 sm:px-0">
-          <div className="liquid-glass-pill apple-optical-lens inline-flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-full max-w-full">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse shrink-0" />
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-300 shrink-0 hidden sm:inline-block" />
-            <span className="text-[10px] sm:text-[10.5px] font-mono font-semibold tracking-[0.11em] uppercase text-slate-700 dark:text-cyan-100/90 text-center leading-snug sm:whitespace-nowrap">
-              CLEARINGHOUSE RELEASED · Zero-PHI Safe Harbor · Clean-Pass Verified
-            </span>
-          </div>
-        </div>
-
         {/* CARD 1: 6-Gate 837P Pre-Adjudication Chassis (Serene Content Layer · Concentric 28px -> 16px Radii) */}
         <div className="apple-content-card relative z-10 rounded-[28px] p-5 sm:p-6 overflow-hidden">
           {/* Subtle Horizontal Laser Scan Sweep (Strictly Clipped Inside Card 1) */}
@@ -229,17 +218,26 @@ export function SpatialFirewall3D() {
           />
 
           {/* Chassis Top Bar: Fluid Apple Capsule Segmented CARC Control */}
-          <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-900/[0.07] dark:border-white/[0.08]">
-            <div className="flex items-center gap-2.5">
+          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-slate-900/[0.07] dark:border-white/[0.08]">
+            <div className="flex items-start sm:items-center gap-2.5 min-w-0">
               <div className="w-9 h-9 rounded-[12px] bg-sky-500/10 dark:bg-cyan-400/10 border border-sky-500/20 dark:border-cyan-400/25 flex items-center justify-center shrink-0">
                 <ShieldCheck className="w-4 h-4 text-sky-700 dark:text-cyan-400" />
               </div>
-              <div className="text-left">
-                <div className="text-[10.5px] font-mono font-semibold uppercase tracking-[0.11em] text-slate-800 dark:text-cyan-100/90">
-                  6-Gate 837P Pre-Adjudication Chassis
+              <div className="text-left min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="text-[10.5px] font-mono font-semibold uppercase tracking-[0.11em] text-slate-800 dark:text-cyan-100/90">
+                    6-Gate 837P Pre-Adjudication Chassis
+                  </div>
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/[0.08] border border-slate-900/15 dark:border-white/35 max-w-full">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse shrink-0" />
+                    <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-300 shrink-0 hidden sm:inline-block" />
+                    <span className="text-[9px] sm:text-[9.5px] font-mono font-semibold tracking-[0.06em] sm:tracking-[0.09em] uppercase text-emerald-700 dark:text-emerald-200 leading-tight sm:whitespace-nowrap">
+                      CLEARINGHOUSE RELEASED · Zero-PHI Safe Harbor
+                    </span>
+                  </div>
                 </div>
-                <div className="text-[11px] font-sans text-slate-500 dark:text-slate-400">
-                  ANSI X12 5010 Outbound Scrub · Real-Time Gate Interception
+                <div className="text-[11px] font-sans text-slate-500 dark:text-slate-400 mt-0.5">
+                  ANSI X12 5010 Outbound Scrub · Clean-Pass Verified Interception
                 </div>
               </div>
             </div>
@@ -258,17 +256,17 @@ export function SpatialFirewall3D() {
                       key={sc.code}
                       type="button"
                       onClick={() => handleSelectCarc(idx)}
-                      className={`apple-gel-press relative px-3 py-1 rounded-full font-mono text-[11px] font-bold transition-colors cursor-pointer ${
+                      className={`tab-bubble-outpush relative px-3 py-1 rounded-full font-mono text-[11px] font-bold transition-colors cursor-pointer ${
                         isActive
-                          ? "text-slate-950 dark:text-white"
-                          : "text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white"
+                          ? "tab-bubble-active text-slate-950 dark:text-white"
+                          : "text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white"
                       }`}
                     >
                       {isActive && (
                         <motion.span
                           layoutId="appleCarcThumb"
-                          transition={{ type: "spring", stiffness: 460, damping: 32 }}
-                          className="absolute inset-0 rounded-full bg-white dark:bg-white/[0.14] border border-slate-900/[0.08] dark:border-cyan-300/40 shadow-[0_2px_8px_rgba(15,23,42,0.1),inset_0_1px_0_rgba(255,255,255,1)] dark:shadow-[0_0_14px_rgba(34,211,238,0.22),inset_0_1px_0_rgba(255,255,255,0.28)]"
+                          transition={{ type: "spring", stiffness: 520, damping: 20 }}
+                          className="absolute inset-0 rounded-full bg-gradient-to-b from-white via-slate-50 to-slate-100 dark:from-white/30 dark:via-white/20 dark:to-white/15 border border-slate-900/20 dark:border-white/70 shadow-[0_3px_10px_rgba(15,23,42,0.18),inset_0_1.5px_0_rgba(255,255,255,1)] dark:shadow-[0_0_18px_rgba(255,255,255,0.32),inset_0_1.5px_0_rgba(255,255,255,0.55)]"
                         />
                       )}
                       <span className="relative z-10">{sc.code}</span>
@@ -280,7 +278,9 @@ export function SpatialFirewall3D() {
               <button
                 type="button"
                 onClick={() => setIsAutoCycling((v) => !v)}
-                className="apple-gel-press liquid-glass-pill inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[10px] font-mono font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white cursor-pointer"
+                data-no-nested-blur="true"
+                data-liquid-tactile="true"
+                className="apple-gel-press bg-slate-100/90 dark:bg-white/[0.06] hover:bg-slate-200/80 dark:hover:bg-white/[0.12] border border-slate-900/[0.08] dark:border-white/[0.1] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[10px] font-mono font-semibold text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white cursor-pointer"
                 title={isAutoCycling ? "Auto-cycling active (click to pause)" : "Paused (click to resume auto-cycle)"}
               >
                 {isAutoCycling ? (
@@ -356,7 +356,7 @@ export function SpatialFirewall3D() {
               className="w-[200%] h-[200%] -translate-x-1/4 -translate-y-1/4 animate-spin [animation-duration:6s]"
               style={{
                 background:
-                  "conic-gradient(from 0deg, transparent 0deg 235deg, #22d3ee 290deg, #10b981 335deg, transparent 360deg)",
+                  "conic-gradient(from 0deg, transparent 0deg 230deg, rgba(255,255,255,0.95) 290deg, rgba(226,240,255,0.75) 335deg, transparent 360deg)",
               }}
             />
           </div>
@@ -384,7 +384,7 @@ export function SpatialFirewall3D() {
                 </h2>
 
                 {/* Concentric Auto-Patch Callout (R_inner = 16px) */}
-                <div className="p-3 sm:p-3.5 rounded-[16px] bg-emerald-500/[0.07] dark:bg-emerald-400/[0.06] border border-emerald-600/20 dark:border-emerald-400/25 flex items-start gap-2.5">
+                <div className="p-3 sm:p-3.5 rounded-[16px] bg-white/[0.06] dark:bg-white/[0.05] border border-slate-900/15 dark:border-white/30 flex items-start gap-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]">
                   <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                   <div className="text-xs font-mono text-slate-800 dark:text-slate-200 leading-relaxed break-words min-w-0">
                     <span className="text-emerald-700 dark:text-emerald-300 font-bold">Auto-Patch Applied: </span>
@@ -414,7 +414,7 @@ export function SpatialFirewall3D() {
                       })
                     )
                   }
-                  className="apple-gel-press inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-600/10 dark:bg-emerald-500/15 hover:bg-emerald-600 dark:hover:bg-emerald-400 text-emerald-800 dark:text-emerald-300 hover:text-white dark:hover:text-slate-950 border border-emerald-600/30 dark:border-emerald-400/40 font-mono font-bold text-[11px] transition-all cursor-pointer whitespace-nowrap"
+                  className="apple-gel-press inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/[0.12] hover:bg-white text-slate-900 dark:text-white hover:text-slate-950 border border-slate-900/20 dark:border-white/45 font-mono font-bold text-[11px] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_0_16px_rgba(255,255,255,0.12)] transition-all cursor-pointer whitespace-nowrap"
                 >
                   <Lock className="w-3 h-3" />
                   <span>Inspect in PavON AI</span>

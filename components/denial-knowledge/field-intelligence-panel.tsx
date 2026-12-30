@@ -30,7 +30,7 @@ function accentClass(accent: "coral" | "champagne" | "cyan" | "mint") {
   if (accent === "coral") return "text-[#FB7D95] border-[#FB7D95]/30";
   if (accent === "champagne") return "text-[#F2C97D] border-[#F2C97D]/30";
   if (accent === "cyan") return "text-[#67E3F9] border-[#67E3F9]/30";
-  return "text-[#34E8B8] border-[#34E8B8]/30";
+  return "text-[#34E8B8] border-white/30";
 }
 
 export function FieldIntelligencePanel() {
@@ -122,7 +122,7 @@ export function FieldIntelligencePanel() {
                 }}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-mono border cursor-pointer transition-all ${
                   domainFilter === dom
-                    ? "bg-[#34E8B8]/15 border-[#34E8B8]/55 text-[#34E8B8] font-bold"
+                    ? "bg-[#34E8B8]/15 border-white/55 text-[#34E8B8] font-bold"
                     : "bg-[#0B1220] border-[#1E293B] text-[#94A3B8] hover:text-[#F2F6FA]"
                 }`}
               >
@@ -145,7 +145,7 @@ export function FieldIntelligencePanel() {
                   className={`w-full text-left p-3.5 rounded-xl border transition-all cursor-pointer ${
                     isSelected
                       ? "bg-[#101C33] border-[#67E3F9]/60 shadow-[0_0_20px_rgba(103,227,249,0.12)]"
-                      : "bg-[#0B1220] border-[#1E293B] hover:border-[#34E8B8]/40 hover:bg-[#0D1628]"
+                      : "bg-[#0B1220] border-[#1E293B] hover:border-white/45 hover:bg-[#0D1628]"
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1">
@@ -230,7 +230,7 @@ export function FieldIntelligencePanel() {
                   </div>
 
                   {/* 3-Step Proven Counter-Playbook */}
-                  <div className="p-4 rounded-xl bg-[#070B13] border border-[#34E8B8]/30 space-y-2">
+                  <div className="p-4 rounded-xl bg-[#070B13] border border-white/30 space-y-2">
                     <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#34E8B8] flex items-center gap-1.5">
                       <ShieldCheck className="w-4 h-4" />
                       <span>Proven RCM Counter-Playbook</span>
@@ -252,7 +252,7 @@ export function FieldIntelligencePanel() {
                       <button
                         type="button"
                         onClick={() => handleCopy(activeTrap.id, activeTrap.copyableActionTemplate)}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#34E8B8]/15 border border-[#34E8B8]/40 text-[#34E8B8] hover:bg-[#34E8B8] hover:text-[#070B13] font-bold transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#34E8B8]/15 border border-white/40 text-[#34E8B8] hover:bg-[#34E8B8] hover:text-[#070B13] font-bold transition-colors cursor-pointer"
                       >
                         {copiedId === activeTrap.id ? (
                           <>

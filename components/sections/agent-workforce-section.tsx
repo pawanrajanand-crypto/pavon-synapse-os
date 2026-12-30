@@ -38,19 +38,19 @@ interface RcmAgent {
 const AGENT_FLEET: RcmAgent[] = [
   {
     id: "vera",
-    codename: "VERA",
-    role: "Front-End Clearance & Eligibility Agent",
+    codename: "Eligibility",
+    role: "Front-End Clearance & Prior Auth",
     stage: "PRE-REGISTRATION",
     protocol: "X12 270/271 · 278 · FHIR",
     accent: "#F2C97D",
-    latency: "84ms Wire",
-    capacityBoost: "4.6× Intake Speed",
+    latency: "Pre-Visit Check",
+    capacityBoost: "Fewer Intake Errors",
     targetCarcs: ["CO-27", "CO-38", "PR-1", "CO-22"],
     summary:
-      "Runs automated real-time eligibility, deductible accumulation, hidden secondary discovery, and HMO referral verification before check-in.",
+      "Checks coverage status, deductibles, secondary insurance, and HMO referral requirements before the patient checks in.",
     humanGuardrail:
-      "Never cancels a clinical visit autonomously — routes flagged accounts to Registration Workqueue with exact secondary ID or copay script.",
-    liveActionLabel: "Test VERA 270/278 Sim",
+      "Never cancels an appointment automatically — flags accounts for the registration team with the exact coverage issue.",
+    liveActionLabel: "Try 270/278 Check",
     targetHash: "#payer-intelligence",
     icon: Radar,
     telemetrySample:
@@ -58,19 +58,19 @@ const AGENT_FLEET: RcmAgent[] = [
   },
   {
     id: "aegis",
-    codename: "AEGIS",
-    role: "6-Gate Pre-Flight 837P Firewall Agent",
+    codename: "Scrubber",
+    role: "6-Gate Pre-Submission 837P Check",
     stage: "PRE-SUBMISSION",
-    protocol: "X12 837P/I · NCCI · LCD",
+    protocol: "X12 837P · NCCI · ICD-10 · LCD",
     accent: "#34E8B8",
-    latency: "12ms / Claim",
-    capacityBoost: "98.4% First-Pass",
+    latency: "Batch Pre-Flight",
+    capacityBoost: "FY2026 ICD-10 Ready",
     targetCarcs: ["CO-16", "CO-18", "CO-29", "CO-50", "CO-97", "CO-197"],
     summary:
-      "Scrubs every claim across CMS NPI Luhn checksums, payer enrollment, REF*G1 auths, NCCI Modifiers 25/59/XS, LCD necessity, and SHA-256 duplicates.",
+      "Checks claims for NPI Luhn checksums, prior auth references, NCCI modifier rules, FY2026 ICD-10-CM validity, timely filing windows, and duplicates.",
     humanGuardrail:
-      "Holds high-risk claims in pre-bill review with exact segment fix (e.g. SV1*HC:99214:25) — coder signs off before release.",
-    liveActionLabel: "Run AEGIS 837P Firewall",
+      "Holds flagged claims with the exact EDI segment to review (such as SV1*HC:99214:25) — a coder approves changes before release.",
+    liveActionLabel: "Open 837P Scrubber",
     targetHash: "#workspace",
     workbenchTab: "preflight",
     icon: ShieldCheck,
@@ -79,19 +79,19 @@ const AGENT_FLEET: RcmAgent[] = [
   },
   {
     id: "striker",
-    codename: "STRIKER",
-    role: "Counter-Adjudication & CMS-0057-F Agent",
+    codename: "Payer Defense",
+    role: "Denial Pattern & CMS-0057-F Tracking",
     stage: "PAYER DEFENSE",
-    protocol: "CRD / DTR / PAS · PLB Sentinel",
+    protocol: "CRD / DTR / PAS · PLB Check",
     accent: "#FB7D95",
-    latency: "140ms Rebuttal",
-    capacityBoost: "113× Cost Edge",
+    latency: "Rule-Based Review",
+    capacityBoost: "Modeled Appeal Prep",
     targetCarcs: ["CO-45", "CO-50", "CO-197", "CO-252"],
     summary:
-      "Neutralizes 1.2s payer auto-deny algorithms (PxDx, nH Predict), traps stealth E&M 99214→99213 downcoding & PLB offsets, and enforces 72h federal clocks.",
+      "Tracks common automated payer edits (such as PxDx and nH Predict), flags E&M 99214→99213 downcoding and PLB recoupments, and tracks CMS-0057-F response timelines.",
     humanGuardrail:
-      "Packages CMS-0057-F statutory violation notices & ERISA rebuttals for RCM supervisor 2FA approval prior to transmission.",
-    liveActionLabel: "Simulate STRIKER Counter-AI",
+      "Prepares draft escalation notices and policy citations for supervisor sign-off before anything is sent.",
+    liveActionLabel: "Open Payer Simulator",
     targetHash: "#workspace",
     workbenchTab: "bots",
     icon: Swords,
@@ -100,19 +100,19 @@ const AGENT_FLEET: RcmAgent[] = [
   },
   {
     id: "pavon",
-    codename: "PavON",
-    role: "Causal RCA & Statutory Appeal Agent",
+    codename: "Appeals & 835",
+    role: "Remittance Audit & Appeal Drafting",
     stage: "REMITTANCE & RECOVERY",
     protocol: "X12 835 ERA · LCD/NCD · ERISA",
     accent: "#67E3F9",
-    latency: "140ms Graph",
-    capacityBoost: "3.8× Cash / FTE Hr",
-    targetCarcs: ["79 CARCs", "30 RARCs", "PLB", "NSA IDR"],
+    latency: "Batch Audit",
+    capacityBoost: "PDF & CSV Worklists",
+    targetCarcs: ["100 CARCs", "45 RARCs", "14 PLBs", "NSA IDR"],
     summary:
-      "Deconstructs multi-claim 835 remittances, maps systemic EHR root causes, synthesizes citation-backed appeals, and exports Executive PDF/CSV recovery briefs.",
+      "Parses multi-claim 835 remittances, ties out BPR02 check totals, groups repeat root causes, drafts citation-backed appeal letters, and exports PDF/CSV briefs.",
     humanGuardrail:
-      "100% Human-in-the-Loop governance gate — zero autonomous appeal filing or EHR master file writes without signed approval.",
-    liveActionLabel: "Launch PavON Studio",
+      "Human sign-off is required before exporting or submitting any appeal letter.",
+    liveActionLabel: "Open Appeal Studio",
     targetHash: "#workspace",
     workbenchTab: "pavon",
     icon: Bot,
@@ -143,9 +143,9 @@ export function AgentWorkforceSection() {
   return (
     <section
       id="agents"
-      className="py-16 sm:py-20 lg:py-24 bg-[#060A13] border-b border-[#1E293B] relative overflow-hidden"
+      className="scroll-mt-24 py-12 sm:py-14 lg:py-16 bg-[#060A13] border-b border-[#1E293B] relative overflow-hidden"
     >
-      <div className="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-10">
+      <div className="w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-10">
         {/* CFO-Aligned Header: Capacity Creation > Headcount Hype */}
         <SaasReveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-2xl">
@@ -177,12 +177,14 @@ export function AgentWorkforceSection() {
               <motion.button
                 key={agent.id}
                 type="button"
-                whileHover={{ y: -4 }}
+                whileHover={{ y: -5, scale: 1.028 }}
+                whileTap={{ y: 2, scale: 0.965 }}
+                transition={{ type: "spring", stiffness: 480, damping: 20 }}
                 onClick={() => setSelectedId(agent.id)}
-                className={`relative text-left p-5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between gap-4 ${
+                className={`tab-bubble-outpush relative text-left p-5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between gap-4 ${
                   isSelected
-                    ? "bg-[#0E182D] border-[#34E8B8]/50 shadow-[0_18px_45px_-15px_rgba(52,232,184,0.22)]"
-                    : "bg-[#090F1D] border-[#1E293B] hover:border-slate-600"
+                    ? "tab-bubble-active bg-gradient-to-b from-white to-[#F1F5F9] dark:from-[#13223D] dark:to-[#0B1426] border-slate-300 dark:border-white/65 shadow-[0_14px_34px_-12px_rgba(15,23,42,0.16)] dark:shadow-[0_18px_45px_-15px_rgba(255,255,255,0.24)]"
+                    : "bg-white/90 dark:bg-[#090F1D] border-slate-300/80 dark:border-white/12 hover:border-slate-400 dark:hover:border-white/45"
                 }`}
               >
                 {isSelected && (
@@ -305,7 +307,7 @@ export function AgentWorkforceSection() {
                   <button
                     type="button"
                     onClick={() => handleLaunchAgent(active)}
-                    className="saas-cta-shimmer px-5 py-3 rounded-xl bg-[#34E8B8] hover:bg-[#4FF0C6] text-[#070B13] font-mono font-bold text-xs flex items-center justify-center gap-2 shadow-[0_6px_24px_rgba(52,232,184,0.25)] cursor-pointer transition-all"
+                    className="saas-cta-shimmer px-5 py-3 rounded-xl bg-[#34E8B8] hover:bg-[#4FF0C6] text-[#070B13] font-mono font-bold text-xs flex items-center justify-center gap-2 border border-white/55 shadow-[0_6px_24px_rgba(255,255,255,0.22)] cursor-pointer transition-all"
                   >
                     <span>{active.liveActionLabel}</span>
                     <ArrowUpRight className="w-4 h-4" />

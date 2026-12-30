@@ -1,11 +1,11 @@
 import React from "react";
-import dynamic from "next/dynamic";
 import { NavbarSection } from "@/components/sections/navbar-section";
 import { HeroSection } from "@/components/sections/hero-section";
 import { IntegrationsMarquee } from "@/components/sections/integrations-marquee";
+import { RcmLifecycleSection } from "@/components/sections/rcm-lifecycle-section";
+import { PayerClearanceSection } from "@/components/sections/payer-clearance-section";
 import { SaasBentoSection } from "@/components/sections/saas-bento-section";
 import { AgentWorkforceSection } from "@/components/sections/agent-workforce-section";
-import { PayerClearanceSection } from "@/components/sections/payer-clearance-section";
 import { CompetitorComparisonSection } from "@/components/sections/competitor-comparison-section";
 import { ClientPilotSection } from "@/components/sections/client-pilot-section";
 import { SaasPricingSection } from "@/components/sections/saas-pricing-section";
@@ -15,40 +15,15 @@ import { FinalCtaSection } from "@/components/sections/final-cta-section";
 import { FooterSection } from "@/components/sections/footer-section";
 import { Scroll3DHud } from "@/components/ui/scroll-3d-hud";
 import { ProductTour } from "@/components/ui/product-tour";
-
-// Unified 5-Engine Interactive Cloud Sandbox dynamically loaded for fast TTI
-const SaasWorkbenchSection = dynamic(
-  () =>
-    import("@/components/sections/saas-workbench-section").then(
-      (mod) => mod.SaasWorkbenchSection
-    ),
-  {
-    loading: () => (
-      <div className="py-24 flex items-center justify-center bg-[#060A13]">
-        <div className="w-8 h-8 rounded-full border-2 border-[#34E8B8] border-t-transparent animate-spin" />
-      </div>
-    ),
-  }
-);
-
-const RoiCalculatorSection = dynamic(
-  () =>
-    import("@/components/sections/roi-calculator-section").then(
-      (mod) => mod.RoiCalculatorSection
-    ),
-  {
-    loading: () => (
-      <div className="py-24 flex items-center justify-center bg-[#070B13]">
-        <div className="w-8 h-8 rounded-full border-2 border-[#67E3F9] border-t-transparent animate-spin" />
-      </div>
-    ),
-  }
-);
+import {
+  DeferredWorkbenchSection,
+  DeferredRoiSection,
+} from "@/components/sections/deferred-home-sections";
 
 export default function Home() {
   return (
     <main className="min-h-screen max-w-[100vw] overflow-x-clip bg-[#05070B] text-[#F5F5F7] flex flex-col selection:bg-[#34E8B8]/30 selection:text-white relative">
-      {/* Spatial Scroll Progress & Section Navigator */}
+      {/* Spatial Scroll Progress & Chronological RCM Section Navigator */}
       <Scroll3DHud />
 
       {/* Interactive 60-Second Guided Product Tour Overlay */}
@@ -57,40 +32,35 @@ export default function Home() {
       {/* Glassmorphic SaaS Command Topbar */}
       <NavbarSection />
 
-      {/* 01 · SaaS Product Hero + Rapid 16-Code CARC Flip + Border-Beam Neural Synapse Console */}
+      {/* 01 · Hero Control Deck + 3D 6-Gate Firewall + KPI Telemetry Strip */}
       <HeroSection />
 
       {/* Native Multi-EHR & Clearinghouse Interoperability Ribbon */}
       <IntegrationsMarquee />
 
-      {/* 02 · Autonomous Control Plane: Animated Dataflow Beam + Telemetry Deltas + 6-Tile Bento */}
-      <SaasBentoSection />
+      {/* 02 · Structured 5-Stage End-to-End US Healthcare RCM Cycle Master Navigator */}
+      <RcmLifecycleSection />
 
-      {/* 03 · Named Agentic RCM Workforce (VERA · AEGIS · STRIKER · PavON — Capacity Creation) */}
-      <AgentWorkforceSection />
-
-      {/* 04 · Unified Interactive Cloud Sandbox (6 Live Engines via Spring Magnetic Dock) */}
-      <SaasWorkbenchSection />
-
-      {/* 05 · Live Payer Friction Leaderboard & 270/271 + 278 Clearance Simulator */}
+      {/* 03 · RCM Stage 01 — Front-End Patient Access, 270/271 Eligibility & 278 Prior Auth Clearance */}
       <PayerClearanceSection />
 
-      {/* 06 · Market Positioning & Buyer-Role Fit Matrix (BPO, CFO, VP RCM & CIO) */}
+      {/* 04 · RCM Stage 02 — Autonomous Control Plane + Governance King Card */}
+      <SaasBentoSection />
+
+      {/* 05 · Named Agentic RCM Workforce (VERA · AEGIS · STRIKER · PavON) */}
+      <AgentWorkforceSection />
+
+      {/* 06 · RCM Stages 02–05 — Unified 7-Engine Cloud Sandbox (Queue Yield · 837P · 9-Bot · Policy Appeals · PavON · FHIR · 835) */}
+      <DeferredWorkbenchSection />
+
+      {/* 07 · Executive Business Case: Market Positioning, ROI Modeler, 30-Day Pilot & Plans */}
       <CompetitorComparisonSection />
-
-      {/* 07 · Real-Time Revenue Yield & Payback ROI Modeler */}
-      <RoiCalculatorSection />
-
-      {/* 09 · 30-Day Non-Invasive Rollout Roadmap & Interactive 14-Day Client Pilot Builder */}
+      <DeferredRoiSection />
       <ClientPilotSection />
-
-      {/* 10 · SaaS Deployment Plans (Annual/Monthly Spring Switch + Border-Beam Tier) */}
       <SaasPricingSection />
 
-      {/* 11 · Zero-Retention Security Enclave & Human-in-the-Loop Governance */}
+      {/* 08 · Cryptographic Vault (AES-256-GCM · RBAC · RAM tmpfs) & Architect Sign-Off */}
       <SecurityComplianceSection />
-
-      {/* 12 · Compact Product Architect Card (Pavan Raj. G) + SaaS Conversion CTA + Footer */}
       <SaasArchitectStrip />
       <FinalCtaSection />
       <FooterSection />

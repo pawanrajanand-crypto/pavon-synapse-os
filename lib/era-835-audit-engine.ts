@@ -34,6 +34,19 @@ export interface Parsed835Plb {
   note: string;
 }
 
+export interface Era835Reconciliation {
+  bprAmount: number | null;
+  paymentMethod: string | null;
+  paymentDate: string | null;
+  traceNumber: string | null;
+  sumClaimPaid: number;
+  sumPlbOffsets: number;
+  expectedNet: number;
+  variance: number | null;
+  balanced: boolean | null;
+  reversalsCount: number;
+}
+
 export interface Era835AuditReport {
   fileLabel: string;
   generatedAt: string;
@@ -45,6 +58,7 @@ export interface Era835AuditReport {
   totalDenied: number;
   totalExpectedRecovery: number;
   totalPlbOffsets: number;
+  reconciliation: Era835Reconciliation;
   claims: Parsed835Claim[];
   plbAdjustments: Parsed835Plb[];
   carcBreakdown: { code: string; count: number; deniedAmount: number; expectedRecovery: number }[];
@@ -256,8 +270,15 @@ export function parseEra835Batch(rawEdi: string, fileLabel = "Uploaded 835 ERA")
     .filter(Boolean);
 
   let payerName = "Commercial / Medicare Payer";
+  let bprAmount: number | null = null;
+  let paymentMethod: string | null = null;
+  let paymentDate: string | null = null;
+  let traceNumber: string | null = null;
+  let reversalsCount = 0;
   const claims: Parsed835Claim[] = [];
   const plbAdjustments: Parsed835Plb[] = [];
+
+  const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 
   let active: {
     claimId: string;
@@ -317,11 +338,23 @@ export function parseEra835Batch(rawEdi: string, fileLabel = "Uploaded 835 ERA")
 
     if (tag === "N1" && els[1] === "PR" && els[2]) {
       payerName = els[2];
+    } else if (tag === "BPR" && els.length >= 3) {
+      const parsedBpr = parseFloat(els[2] || "");
+      if (Number.isFinite(parsedBpr)) bprAmount = round2(parsedBpr);
+      paymentMethod = els[4] || null;
+      const rawDate = els[16] || "";
+      paymentDate = /^\d{8}$/.test(rawDate)
+        ? `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}`
+        : rawDate || null;
+    } else if (tag === "TRN" && els[2]) {
+      traceNumber = els[2];
     } else if (tag === "CLP" && els.length >= 5) {
       finalizeClaim();
+      const statusCode = els[2] || "2";
+      if (statusCode === "22") reversalsCount += 1;
       active = {
         claimId: els[1] || `CLM-${claims.length + 1}`,
-        statusCode: els[2] || "2",
+        statusCode,
         billed: parseFloat(els[3] || "0") || 0,
         paid: parseFloat(els[4] || "0") || 0,
         patientResp: parseFloat(els[5] || "0") || 0,
@@ -406,17 +439,39 @@ export function parseEra835Batch(rawEdi: string, fileLabel = "Uploaded 835 ERA")
     (a, b) => b.expectedRecovery - a.expectedRecovery
   );
 
+  const totalBilled = round2(claims.reduce((s, c) => s + c.billed, 0));
+  const totalPaid = round2(claims.reduce((s, c) => s + c.paid, 0));
+  const totalDenied = round2(claims.reduce((s, c) => s + c.deniedAmount, 0));
+  const totalExpectedRecovery = round2(claims.reduce((s, c) => s + c.expectedRecovery, 0));
+  const totalPlbOffsets = round2(plbAdjustments.reduce((s, p) => s + p.amount, 0));
+  // ANSI X12 835 balancing equation: BPR02 == sum(CLP04) - sum(PLB adjustment amounts)
+  const expectedNet = round2(totalPaid - totalPlbOffsets);
+  const variance = bprAmount !== null ? round2(bprAmount - expectedNet) : null;
+  const balanced = variance !== null ? Math.abs(variance) < 0.01 : null;
+
   return {
     fileLabel,
     generatedAt: "Safe Harbor Audit Snapshot",
     payerName,
     totalClaims: claims.length,
     deniedClaims: claims.filter((c) => c.deniedAmount > 0).length,
-    totalBilled: claims.reduce((s, c) => s + c.billed, 0),
-    totalPaid: claims.reduce((s, c) => s + c.paid, 0),
-    totalDenied: claims.reduce((s, c) => s + c.deniedAmount, 0),
-    totalExpectedRecovery: claims.reduce((s, c) => s + c.expectedRecovery, 0),
-    totalPlbOffsets: plbAdjustments.reduce((s, p) => s + p.amount, 0),
+    totalBilled,
+    totalPaid,
+    totalDenied,
+    totalExpectedRecovery,
+    totalPlbOffsets,
+    reconciliation: {
+      bprAmount,
+      paymentMethod,
+      paymentDate,
+      traceNumber,
+      sumClaimPaid: totalPaid,
+      sumPlbOffsets: totalPlbOffsets,
+      expectedNet,
+      variance,
+      balanced,
+      reversalsCount,
+    },
     claims,
     plbAdjustments,
     carcBreakdown,
@@ -504,7 +559,7 @@ export function openExecutivePdfBrief(report: Era835AuditReport): void {
 <body>
   <div class="header">
     <div>
-      <div class="brand">PavON™ · Denial Control Room OS 4.2 — Executive 835 Recovery Brief</div>
+      <div class="brand">PavON · Denial Control Room — 835 Recovery Brief</div>
       <div class="sub">Batch: ${report.fileLabel} · Payer: ${report.payerName} · Generated ${report.generatedAt}</div>
     </div>
     <div class="badge">ZERO-PHI SYNTHETIC AUDIT</div>
@@ -552,7 +607,7 @@ export function openExecutivePdfBrief(report: Era835AuditReport): void {
   </table>
 
   <div class="footer">
-    <span>Architected by Pavan Raj. G · Denial Control Room OS 4.2</span>
+    <span>Built by Pavan Raj. G · PavON Denial Control Room</span>
     <span>HIPAA Safe Harbor Synthetic Sandbox · Zero Live PHI</span>
   </div>
   <script>window.onload = () => setTimeout(() => window.print(), 250);</script>

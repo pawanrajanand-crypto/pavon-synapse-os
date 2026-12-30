@@ -183,7 +183,7 @@ export function CausalTreeScrollytelling() {
               <div className="flex items-center gap-2">
                 <BrandLogo size={24} />
                 <span className="text-white font-bold tracking-wider">CAUSAL ROOT TREE</span>
-                <span className="px-1.5 py-0.2 rounded bg-[#0D1B2A] text-[#35E8FF] border border-[#35E8FF]/30 text-[10px]">
+                <span className="px-1.5 py-0.5 rounded bg-[#0D1B2A] text-[#35E8FF] border border-[#35E8FF]/30 text-[10px]">
                   v4.2 AI CORE
                 </span>
               </div>
@@ -241,7 +241,7 @@ export function CausalTreeScrollytelling() {
                     {/* Concentric Holographic Pulse Rings around the Processor */}
                     <div className="relative flex items-center justify-center">
                       <div className="absolute w-28 h-28 rounded-2xl border-2 border-[#35E8FF] animate-ping opacity-35" />
-                      <div className="absolute w-36 h-36 rounded-full border border-dashed border-[#20D9B7]/50 animate-[spin_20s_linear_infinite]" />
+                      <div className="absolute w-36 h-36 rounded-full border border-dashed border-white/50 animate-[spin_20s_linear_infinite]" />
                       
                       {/* Personalized Website Logo Tag On Chip */}
                       <motion.div
@@ -270,7 +270,7 @@ export function CausalTreeScrollytelling() {
                     className="absolute inset-x-0 top-[35%] bottom-[25%] pointer-events-none flex flex-col items-center justify-center"
                   >
                     <div className="w-16 h-full bg-gradient-to-t from-[#35E8FF]/30 via-[#20D9B7]/30 to-[#35E8FF]/30 blur-md animate-pulse" />
-                    <div className="relative z-10 px-3 py-1 rounded-full bg-[#081B24]/90 border border-[#20D9B7] text-[#20D9B7] text-xs font-mono font-bold shadow-[0_0_20px_#20D9B7] flex items-center gap-1.5">
+                    <div className="relative z-10 px-3 py-1 rounded-full bg-[#081B24]/90 border border-white/70 text-[#20D9B7] text-xs font-mono font-bold shadow-[0_0_20px_rgba(255,255,255,0.45)] flex items-center gap-1.5">
                       <Zap className="w-3.5 h-3.5 text-[#35E8FF] animate-bounce" />
                       <span>CLEARINGHOUSE BUS STREAMING (ANSI 837)</span>
                     </div>
@@ -291,7 +291,7 @@ export function CausalTreeScrollytelling() {
                     <motion.div
                       animate={{ scale: [1, 1.04, 1] }}
                       transition={{ duration: 2, repeat: Infinity }}
-                      className="relative z-10 px-3.5 py-1 rounded-full bg-[#041D18]/95 border border-[#20D9B7] text-white text-xs font-mono font-bold shadow-[0_0_22px_rgba(32,217,183,0.7)] flex items-center gap-2"
+                      className="relative z-10 px-3.5 py-1 rounded-full bg-[#041D18]/95 border border-white/70 text-white text-xs font-mono font-bold shadow-[0_0_22px_rgba(255,255,255,0.42)] flex items-center gap-2"
                     >
                       <CheckCircle2 className="w-4 h-4 text-[#20D9B7]" />
                       <span>CANOPY IMMUNITY: +$1.84M CASH RECOVERED</span>
@@ -299,13 +299,13 @@ export function CausalTreeScrollytelling() {
 
                     {/* Interactive Node Callout Pins */}
                     <div className="w-full flex justify-between px-2 mt-auto text-[9px] font-mono text-white">
-                      <span className="px-2 py-0.5 rounded bg-[#061B16] border border-[#20D9B7]/50 text-[#20D9B7]">
+                      <span className="px-2 py-0.5 rounded bg-[#061B16] border border-white/50 text-[#20D9B7]">
                         ● Spine $8.7k (94%)
                       </span>
-                      <span className="px-2 py-0.5 rounded bg-[#061B16] border border-[#20D9B7]/50 text-[#35E8FF]">
+                      <span className="px-2 py-0.5 rounded bg-[#061B16] border border-white/50 text-[#35E8FF]">
                         ● MRI $6.8k (89%)
                       </span>
-                      <span className="px-2 py-0.5 rounded bg-[#061B16] border border-[#20D9B7]/50 text-white">
+                      <span className="px-2 py-0.5 rounded bg-[#061B16] border border-white/50 text-white">
                         ● EHR Lockout (100%)
                       </span>
                     </div>

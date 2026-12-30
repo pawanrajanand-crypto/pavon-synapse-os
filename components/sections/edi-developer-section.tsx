@@ -136,7 +136,7 @@ export function EdiDeveloperSection({ embedded = false }: { embedded?: boolean }
           <>
             <MotionHeader
               badge={
-                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#20D9B7]/10 border border-[#20D9B7]/20 text-[#20D9B7] text-xs font-mono font-semibold uppercase tracking-wider mb-2">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#20D9B7]/10 border border-white/30 text-[#20D9B7] text-xs font-mono font-semibold uppercase tracking-wider mb-2">
                   <Binary className="w-3.5 h-3.5" />
                   Healthcare EDI &amp; Standards Sandbox
                 </div>
@@ -199,7 +199,7 @@ export function EdiDeveloperSection({ embedded = false }: { embedded?: boolean }
           className={
             embedded
               ? "rounded-2xl border border-[#1E293B] bg-[#0B1220] p-5 md:p-7 shadow-xl"
-              : "mt-6 rounded-2xl border border-[#1E293B] hover:border-[#20D9B7]/40 bg-[#0B1220] p-6 md:p-8 shadow-2xl transition-all hover:shadow-[0_15px_35px_-10px_rgba(32,217,183,0.15)]"
+              : "mt-6 rounded-2xl border border-[#1E293B] hover:border-white/45 bg-[#0B1220] p-6 md:p-8 shadow-2xl transition-all hover:shadow-[0_15px_35px_-10px_rgba(255,255,255,0.15)]"
           }
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 mb-6 border-b border-[#223356] gap-4">
@@ -221,7 +221,7 @@ export function EdiDeveloperSection({ embedded = false }: { embedded?: boolean }
                   onClick={() => setActiveSegmentIndex(idx)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all shrink-0 ${
                     activeSegmentIndex === idx
-                      ? "bg-[#2DE1C2] text-[#04120F] shadow-[0_0_12px_rgba(45,225,194,0.3)]"
+                      ? "bg-[#2DE1C2] text-[#04120F] shadow-[0_0_12px_rgba(255,255,255,0.3)]"
                       : "bg-[#101A2F] text-slate-300 border border-[#223356] hover:bg-[#15223D]"
                   }`}
                 >

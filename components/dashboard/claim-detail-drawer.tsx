@@ -95,13 +95,13 @@ Metro Medical Specialists / Denial Control Room AI Support`;
         className="w-full max-w-4xl bg-[#0B1220] border-l border-[#1E293B] shadow-2xl h-full flex flex-col justify-between overflow-y-auto animate-in slide-in-from-right duration-300 font-sans"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Specular OS 4.2 Accent */}
+        {/* Top Accent */}
         <div className="h-[2px] w-full bg-gradient-to-r from-[#34E8B8] via-[#67E3F9] to-[#B8A8FF] shrink-0" />
 
         {/* Top Header */}
         <div className="p-5 bg-[#070B13] border-b border-[#1E293B] flex items-center justify-between gap-3 sticky top-0 z-20">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-[#101827] border border-[#34E8B8]/35 flex items-center justify-center text-[#34E8B8] font-mono font-bold text-sm shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[#101827] border border-white/35 flex items-center justify-center text-[#34E8B8] font-mono font-bold text-sm shrink-0">
               {claim.id.replace("C-", "")}
             </div>
             <div className="min-w-0">
@@ -120,7 +120,7 @@ Metro Medical Specialists / Denial Control Room AI Support`;
                 >
                   {claim.priority}
                 </span>
-                <span className="text-[10px] font-mono text-[#34E8B8] bg-[#34E8B8]/10 border border-[#34E8B8]/25 px-2 py-0.5 rounded font-bold">
+                <span className="text-[10px] font-mono text-[#34E8B8] bg-[#34E8B8]/10 border border-white/30 px-2 py-0.5 rounded font-bold">
                   {claim.status}
                 </span>
               </div>
@@ -142,7 +142,7 @@ Metro Medical Specialists / Denial Control Room AI Support`;
                   })
                 );
               }}
-              className="px-3 py-1.5 rounded-xl bg-[#34E8B8]/15 hover:bg-[#34E8B8]/25 border border-[#34E8B8]/40 text-[#34E8B8] text-xs font-mono font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-3 py-1.5 rounded-xl bg-[#34E8B8]/15 hover:bg-[#34E8B8]/25 border border-white/40 text-[#34E8B8] text-xs font-mono font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <Bot className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Ask PavON</span>
@@ -173,7 +173,7 @@ Metro Medical Specialists / Denial Control Room AI Support`;
               onClick={() => setActiveTab(tab.id)}
               className={`px-3 py-2 text-xs font-mono font-semibold transition-colors border-b-2 -mb-px ${
                 activeTab === tab.id
-                  ? "border-[#20D9B7] text-[#20D9B7]"
+                  ? "border-white/70 text-[#20D9B7]"
                   : "border-transparent text-[#A7B4C7] hover:text-white"
               }`}
             >
@@ -284,7 +284,7 @@ Metro Medical Specialists / Denial Control Room AI Support`;
                 </p>
               </div>
 
-              <div className="bg-[#101827] p-4 rounded-xl border border-[#20D9B7]/40 space-y-2">
+              <div className="bg-[#101827] p-4 rounded-xl border border-white/40 space-y-2">
                 <span className="text-[#20D9B7] font-bold block flex items-center gap-1.5 uppercase tracking-wider text-[11px]">
                   <Check className="w-3.5 h-3.5" />
                   Prescribed Operational Remedy
@@ -419,7 +419,7 @@ Metro Medical Specialists / Denial Control Room AI Support`;
                         </button>
                       </div>
 
-                      <div className="bg-[#070B13] p-4 rounded-xl border border-[#1E293B] text-xs font-mono text-slate-300 whitespace-pre-wrap max-h-80 overflow-y-auto leading-relaxed border-l-4 border-l-[#20D9B7]">
+                      <div className="bg-[#070B13] p-4 rounded-xl border border-[#1E293B] text-xs font-mono text-slate-300 whitespace-pre-wrap max-h-80 overflow-y-auto leading-relaxed border-l-4 border-l-white/70">
                         {sampleAppealLetter}
                       </div>
 

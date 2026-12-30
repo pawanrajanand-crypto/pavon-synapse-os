@@ -2,6 +2,20 @@ import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { getSupabaseServiceClient } from "@/lib/supabase";
 
+const NO_STORE_HEADERS = {
+  "Cache-Control": "no-store, no-cache, must-revalidate, private",
+  Pragma: "no-cache",
+};
+
+function assertSupabaseOk(
+  result: { error: { message: string } | null },
+  context: string
+) {
+  if (result.error) {
+    throw new Error(`${context}: ${result.error.message}`);
+  }
+}
+
 export async function POST(request: Request) {
   const secretKey = process.env.STRIPE_SECRET_KEY;
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
@@ -9,13 +23,16 @@ export async function POST(request: Request) {
   if (!secretKey || !webhookSecret) {
     return NextResponse.json(
       { error: "Stripe webhook environment variables are not configured." },
-      { status: 503 }
+      { status: 503, headers: NO_STORE_HEADERS }
     );
   }
 
   const signature = request.headers.get("stripe-signature");
   if (!signature) {
-    return NextResponse.json({ error: "Missing stripe-signature header." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Missing stripe-signature header." },
+      { status: 400, headers: NO_STORE_HEADERS }
+    );
   }
 
   const stripe = new Stripe(secretKey);
@@ -26,7 +43,10 @@ export async function POST(request: Request) {
     event = stripe.webhooks.constructEvent(rawBody, signature, webhookSecret);
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Invalid webhook signature.";
-    return NextResponse.json({ error: msg }, { status: 400 });
+    return NextResponse.json(
+      { error: msg },
+      { status: 400, headers: NO_STORE_HEADERS }
+    );
   }
 
   const sb = getSupabaseServiceClient();
@@ -46,7 +66,7 @@ export async function POST(request: Request) {
 
       if (sb) {
         if (userId) {
-          await sb
+          const profileRes = await sb
             .from("profiles")
             .update({
               plan_tier: planTier,
@@ -56,8 +76,9 @@ export async function POST(request: Request) {
               updated_at: new Date().toISOString(),
             })
             .eq("id", userId);
+          assertSupabaseOk(profileRes, "profiles.update(by id) failed");
         } else if (customerEmail) {
-          await sb
+          const profileRes = await sb
             .from("profiles")
             .update({
               plan_tier: planTier,
@@ -67,9 +88,10 @@ export async function POST(request: Request) {
               updated_at: new Date().toISOString(),
             })
             .eq("email", customerEmail);
+          assertSupabaseOk(profileRes, "profiles.update(by email) failed");
         }
 
-        await sb.from("billing_events").upsert(
+        const eventRes = await sb.from("billing_events").upsert(
           {
             stripe_event_id: event.id,
             event_type: event.type,
@@ -79,6 +101,7 @@ export async function POST(request: Request) {
           },
           { onConflict: "stripe_event_id" }
         );
+        assertSupabaseOk(eventRes, "billing_events.upsert failed");
       }
     } else if (
       event.type === "customer.subscription.updated" ||
@@ -90,7 +113,7 @@ export async function POST(request: Request) {
       const planTier = isActive ? sub.metadata?.plan_tier || "pro_biller" : "free";
 
       if (sb && customerId) {
-        await sb
+        const profileRes = await sb
           .from("profiles")
           .update({
             plan_tier: planTier,
@@ -98,8 +121,9 @@ export async function POST(request: Request) {
             updated_at: new Date().toISOString(),
           })
           .eq("stripe_customer_id", customerId);
+        assertSupabaseOk(profileRes, "profiles.update(by stripe_customer_id) failed");
 
-        await sb.from("billing_events").upsert(
+        const eventRes = await sb.from("billing_events").upsert(
           {
             stripe_event_id: event.id,
             event_type: event.type,
@@ -107,12 +131,16 @@ export async function POST(request: Request) {
           },
           { onConflict: "stripe_event_id" }
         );
+        assertSupabaseOk(eventRes, "billing_events.upsert failed");
       }
     }
 
-    return NextResponse.json({ received: true });
+    return NextResponse.json({ received: true }, { headers: NO_STORE_HEADERS });
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Webhook processing error.";
-    return NextResponse.json({ error: msg }, { status: 500 });
+    return NextResponse.json(
+      { error: msg },
+      { status: 500, headers: NO_STORE_HEADERS }
+    );
   }
 }

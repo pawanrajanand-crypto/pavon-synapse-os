@@ -121,8 +121,8 @@ export const Compare = ({
             className={cn(
               "px-2.5 py-1 rounded-lg border transition-all flex items-center gap-1 text-[11px]",
               sliderPosition > 70
-                ? "bg-emerald-950/80 border-emerald-500/80 text-emerald-300 shadow-[0_0_12px_rgba(32,217,183,0.3)]"
-                : "bg-[#09101E] border-[#1E293B] text-slate-400 hover:text-emerald-300 hover:border-emerald-900"
+                ? "bg-emerald-950/80 border-white/70 text-emerald-300 shadow-[0_0_12px_rgba(255,255,255,0.3)]"
+                : "bg-[#09101E] border-[#1E293B] text-slate-400 hover:text-emerald-300 hover:border-white/70"
             )}
           >
             <ShieldCheck className="w-3 h-3 text-[#20D9B7]" />
@@ -175,7 +175,7 @@ export const Compare = ({
 
         {/* Futuristic Laser Divider Bar with Glowing Core & Pulse */}
         <div
-          className="absolute top-0 bottom-0 w-[2px] bg-gradient-to-b from-[#35E8FF] via-[#20D9B7] to-[#35E8FF] shadow-[0_0_18px_#35E8FF,0_0_30px_#20D9B7] z-30 pointer-events-none"
+          className="absolute top-0 bottom-0 w-[2px] bg-gradient-to-b from-[#35E8FF] via-[#20D9B7] to-[#35E8FF] shadow-[0_0_18px_#35E8FF,0_0_30px_rgba(255,255,255,0.45)] z-30 pointer-events-none"
           style={{ left: `${sliderPosition}%` }}
         >
           {/* Laser vertical aura */}
@@ -183,7 +183,7 @@ export const Compare = ({
 
           {/* Central Circular Drag Handle */}
           <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-9 h-9 rounded-full bg-[#070D1A] border-2 border-[#35E8FF] flex items-center justify-center text-[#35E8FF] shadow-[0_0_20px_rgba(53,232,255,0.7)] group">
-            <span className="absolute inset-0 rounded-full border border-[#20D9B7] animate-ping opacity-40" />
+            <span className="absolute inset-0 rounded-full border border-white/70 animate-ping opacity-40" />
             <MoveHorizontal className="w-4 h-4 text-[#35E8FF] group-hover:scale-110 transition-transform" />
           </div>
         </div>

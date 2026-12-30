@@ -1,18 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import {
-  GitCommit,
   Scale,
-  Clock,
-  DollarSign,
-  FileCheck,
-  CheckCircle2,
-  ExternalLink,
-  ShieldCheck,
   Sparkles,
-  ArrowRight,
 } from "lucide-react";
 
 interface AppealLevel {
@@ -212,7 +203,7 @@ const APPEAL_SYSTEMS: AppealSystem[] = [
         formName: "Federal Judicial Pleading",
         winRateBenchmark: "Settlement Focus",
         strategyTip:
-          "Pursue for recurring systemic prior-authorization algorithm denials or illegal downcoding of inpatient care.",
+          "Pursue for recurring systemic prior-authorization algorithm denials or disputed automated downcoding of inpatient care.",
       },
     ],
   },
@@ -230,7 +221,7 @@ export function AppealsHierarchyNavigator() {
     <div className="w-full rounded-2xl bg-[#060A13] border border-[#1E293B] shadow-2xl p-6 md:p-8 font-sans">
       <div className="flex flex-col md:flex-row md:items-center justify-between pb-6 mb-6 border-b border-[#1E293B] gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#20D9B7]/10 border border-[#20D9B7]/20 text-[#20D9B7] text-xs font-mono font-semibold uppercase tracking-wider mb-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#20D9B7]/10 border border-white/30 text-[#20D9B7] text-xs font-mono font-semibold uppercase tracking-wider mb-2">
             <Scale className="w-3.5 h-3.5" />
             Statutory Healthcare Appeals Roadmap
           </div>
@@ -257,7 +248,7 @@ export function AppealsHierarchyNavigator() {
               }}
               className={`px-4 py-2 rounded-xl whitespace-nowrap transition-all font-semibold ${
                 isSelected
-                  ? "bg-[#20D9B7] text-[#070B13] shadow-md shadow-[#20D9B7]/20"
+                  ? "bg-[#20D9B7] text-[#070B13] shadow-md shadow-white/15"
                   : "bg-[#0B1220] text-slate-300 border border-[#1E293B] hover:bg-[#101827]"
               }`}
             >
@@ -284,7 +275,7 @@ export function AppealsHierarchyNavigator() {
               onClick={() => setActiveLevelNumber(lvl.level)}
               className={`p-3 rounded-xl border text-left transition-all font-mono ${
                 isActive
-                  ? "bg-[#101827] border-[#20D9B7] shadow-lg shadow-[#20D9B7]/15"
+                  ? "bg-[#101827] border-white/70 shadow-lg shadow-white/15"
                   : "bg-[#0B1220] border-[#1E293B] hover:bg-[#0E1626]"
               }`}
             >
@@ -310,7 +301,7 @@ export function AppealsHierarchyNavigator() {
             </h3>
           </div>
           <div className="flex items-center gap-2">
-            <span className="px-3 py-1 rounded bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-bold text-xs">
+            <span className="px-3 py-1 rounded bg-emerald-500/10 border border-white/30 text-emerald-400 font-bold text-xs">
               Benchmark Win Rate: {activeLevel.winRateBenchmark}
             </span>
           </div>
@@ -339,7 +330,7 @@ export function AppealsHierarchyNavigator() {
         </div>
 
         {/* Strategic Clinical & Legal Advice Box */}
-        <div className="p-4 rounded-xl bg-[#070B13] border border-[#20D9B7]/40 space-y-1.5 font-sans">
+        <div className="p-4 rounded-xl bg-[#070B13] border border-white/40 space-y-1.5 font-sans">
           <div className="flex items-center gap-1.5 text-xs font-mono font-bold text-[#20D9B7]">
             <Sparkles className="w-3.5 h-3.5" />
             <span>EXECUTIVE RCM STRATEGY &amp; EVIDENCE ADVICE:</span>

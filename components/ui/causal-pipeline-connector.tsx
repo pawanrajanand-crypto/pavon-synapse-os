@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useId } from "react";
+import React from "react";
 import { motion } from "framer-motion";
-import { Zap, GitCommit, Binary, Activity, Sparkles } from "lucide-react";
+import { Zap, Binary, Activity } from "lucide-react";
 import { useAiMode } from "@/components/context/ai-mode-context";
 
 interface CausalPipelineConnectorProps {
@@ -20,7 +20,6 @@ export function CausalPipelineConnector({
   code = "0.14ms ATTRIBUTION",
   className = "",
 }: CausalPipelineConnectorProps) {
-  const uid = useId();
   const { isAiMode, mode } = useAiMode();
   const glowColor = mode === "deep_causal" ? "#FF6B00" : isAiMode ? "#35E8FF" : "#20D9B7";
 

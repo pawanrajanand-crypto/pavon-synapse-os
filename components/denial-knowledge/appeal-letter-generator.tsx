@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import {
   FileSignature,
   Copy,
@@ -9,14 +8,6 @@ import {
   Download,
   Printer,
   Sparkles,
-  ShieldCheck,
-  AlertCircle,
-  FileText,
-  Building2,
-  Calendar,
-  User,
-  Hash,
-  DollarSign,
 } from "lucide-react";
 import carcData from "@/data/carc-rarc.json";
 
@@ -124,14 +115,14 @@ export function AppealLetterGenerator({
   const [selectedCarcCode, setSelectedCarcCode] = useState(initialCode);
   const [selectedPayerId, setSelectedPayerId] = useState(() => detectPayerId(initialPayer));
   const [patientName, setPatientName] = useState(initialPatient || "Elena R. Vance");
-  const [patientDob, setPatientDob] = useState("1974-11-03");
+  const [patientDob] = useState("1974-11-03");
   const [memberId, setMemberId] = useState(initialClaimId ? `MBR-${initialClaimId.replace(/\D/g, "") || "84920"}` : "UHC-98214502");
   const [claimId, setClaimId] = useState(initialClaimId || "CLM-90214");
   const [dos, setDos] = useState(initialDos || "2026-08-15");
   const [cptCode, setCptCode] = useState(initialCpt || "73721 (MRI Lower Extremity w/o Contrast)");
   const [billedAmount, setBilledAmount] = useState(initialAmount || "$4,850.00");
   const [providerName, setProviderName] = useState("Dr. Marcus Vance, MD (NPI: 1982736450)");
-  const [facilityName, setFacilityName] = useState("Metro Regional Medical Center");
+  const [facilityName] = useState("Metro Regional Medical Center");
   const [appealType, setAppealType] = useState<"standard" | "expedited" | "medicare_redet">("expedited");
   const [copied, setCopied] = useState(false);
 
@@ -264,7 +255,7 @@ ENCLOSURES ATTACHED:
       {/* Top Banner */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between pb-6 mb-6 border-b border-[#1E293B] gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#20D9B7]/10 border border-[#20D9B7]/20 text-[#20D9B7] text-xs font-mono font-semibold uppercase tracking-wider mb-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#20D9B7]/10 border border-white/30 text-[#20D9B7] text-xs font-mono font-semibold uppercase tracking-wider mb-2">
             <Sparkles className="w-3.5 h-3.5" />
             AI Appeal Synthesizer &amp; Statutory Legal Drafter
           </div>
@@ -302,7 +293,7 @@ ENCLOSURES ATTACHED:
               <select
                 value={selectedCarcCode}
                 onChange={(e) => setSelectedCarcCode(e.target.value)}
-                className="w-full bg-[#101827] border border-[#1E293B] rounded-lg px-3 py-2 text-white font-mono focus:outline-none focus:border-[#20D9B7]"
+                className="w-full bg-[#101827] border border-[#1E293B] rounded-lg px-3 py-2 text-white font-mono focus:outline-none focus:border-white/70"
               >
                 {carcData.map((c) => (
                   <option key={c.code} value={c.code}>
@@ -318,7 +309,7 @@ ENCLOSURES ATTACHED:
               <select
                 value={selectedPayerId}
                 onChange={(e) => setSelectedPayerId(e.target.value)}
-                className="w-full bg-[#101827] border border-[#1E293B] rounded-lg px-3 py-2 text-white font-mono focus:outline-none focus:border-[#20D9B7]"
+                className="w-full bg-[#101827] border border-[#1E293B] rounded-lg px-3 py-2 text-white font-mono focus:outline-none focus:border-white/70"
               >
                 {PAYER_OPTIONS.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -345,7 +336,7 @@ ENCLOSURES ATTACHED:
                     onClick={() => setAppealType(tier.id)}
                     className={`px-2 py-1.5 rounded text-[10px] font-bold text-center transition-all ${
                       appealType === tier.id
-                        ? "bg-[#20D9B7] text-[#070B13] shadow-md shadow-[#20D9B7]/20"
+                        ? "bg-[#20D9B7] text-[#070B13] shadow-md shadow-white/15"
                         : "bg-[#101827] text-slate-300 border border-[#1E293B] hover:bg-[#151F30]"
                     }`}
                   >
@@ -437,14 +428,14 @@ ENCLOSURES ATTACHED:
           </div>
 
           {/* Quick Metrics Tag */}
-          <div className="p-3.5 rounded-xl bg-[#101827] border border-[#20D9B7]/30 flex items-center justify-between text-xs font-mono">
+          <div className="p-3.5 rounded-xl bg-[#101827] border border-white/30 flex items-center justify-between text-xs font-mono">
             <div>
               <span className="text-slate-400 block text-[10px]">Overturn Velocity Benchmark</span>
               <span className="text-[#20D9B7] font-bold text-sm">
                 {activeCarc.appealSuccessRate} Overturned upon Appeal
               </span>
             </div>
-            <span className="px-2 py-1 rounded bg-[#20D9B7]/10 text-[#20D9B7] text-[10px] border border-[#20D9B7]/30 font-bold">
+            <span className="px-2 py-1 rounded bg-[#20D9B7]/10 text-[#20D9B7] text-[10px] border border-white/30 font-bold">
               {activeCarc.actionType}
             </span>
           </div>
@@ -463,7 +454,7 @@ ENCLOSURES ATTACHED:
               <button
                 type="button"
                 onClick={handleCopy}
-                className="px-3 py-1.5 rounded-lg bg-[#151F30] hover:bg-[#1E293B] border border-[#1E293B] hover:border-[#20D9B7]/40 text-xs text-white font-mono flex items-center gap-1.5 transition-all"
+                className="px-3 py-1.5 rounded-lg bg-[#151F30] hover:bg-[#1E293B] border border-[#1E293B] hover:border-white/45 text-xs text-white font-mono flex items-center gap-1.5 transition-all"
               >
                 {copied ? (
                   <>
@@ -491,7 +482,7 @@ ENCLOSURES ATTACHED:
               <button
                 type="button"
                 onClick={handlePrint}
-                className="px-3 py-1.5 rounded-lg bg-[#20D9B7] hover:bg-[#00BFA5] text-[#070B13] font-bold text-xs font-mono flex items-center gap-1.5 shadow-md shadow-[#20D9B7]/20 transition-all"
+                className="px-3 py-1.5 rounded-lg bg-[#20D9B7] hover:bg-[#00BFA5] text-[#070B13] font-bold text-xs font-mono flex items-center gap-1.5 shadow-md shadow-white/15 transition-all"
                 title="Print legal appeal packet"
               >
                 <Printer className="w-3.5 h-3.5" />

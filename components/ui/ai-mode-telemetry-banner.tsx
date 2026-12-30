@@ -4,18 +4,13 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAiMode, AiModeType } from "@/components/context/ai-mode-context";
 import {
-  Sparkles,
-  Cpu,
-  Activity,
   Zap,
   ShieldCheck,
   Flame,
   Radio,
   Sliders,
   ChevronRight,
-  TrendingUp,
   Terminal,
-  CheckCircle2,
 } from "lucide-react";
 
 export function AiModeTelemetryBanner() {
@@ -36,7 +31,7 @@ export function AiModeTelemetryBanner() {
             type="button"
             className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-semibold transition-all border shadow-sm ${
               isAiMode
-                ? "bg-[#20D9B7]/15 text-[#20D9B7] border-[#20D9B7]/40 shadow-[0_0_12px_rgba(32,217,183,0.3)]"
+                ? "bg-[#20D9B7]/15 text-[#20D9B7] border-white/40 shadow-[0_0_12px_rgba(255,255,255,0.3)]"
                 : "bg-slate-800 text-slate-400 border-slate-700"
             }`}
           >
@@ -177,7 +172,7 @@ export function AiModeTelemetryBanner() {
                   <div className="text-emerald-400 font-bold">{evt.amount}</div>
                   <div className="text-slate-300 md:col-span-2 flex items-center justify-between">
                     <span className="line-clamp-1 text-slate-300">{evt.action}</span>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 shrink-0 ml-2">
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-white/30 shrink-0 ml-2">
                       {evt.status.toUpperCase()}
                     </span>
                   </div>

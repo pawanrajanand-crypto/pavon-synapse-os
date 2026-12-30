@@ -13,9 +13,10 @@ interface ClickBurst {
 export function Cursor3D() {
   const [isVisible, setIsVisible] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const [isOverBot, setIsOverBot] = useState(false);
   const [isClicking, setIsClicking] = useState(false);
-  const [hoverLabel, setHoverLabel] = useState<string | null>(null);
   const [clickBursts, setClickBursts] = useState<ClickBurst[]>([]);
+  const isOverBotRef = useRef(false);
 
   // Instant raw mouse coordinates
   const rawMouseX = useMotionValue(-100);
@@ -38,6 +39,16 @@ export function Cursor3D() {
 
   const burstCounter = useRef(0);
 
+  const updateOverBotState = useCallback((target: EventTarget | null) => {
+    const overBot = Boolean(
+      (target as HTMLElement | null)?.closest?.('[data-pavon-bot="true"]')
+    );
+    if (overBot !== isOverBotRef.current) {
+      isOverBotRef.current = overBot;
+      setIsOverBot(overBot);
+    }
+  }, []);
+
   const handleMouseMove = useCallback(
     (e: MouseEvent) => {
       const { clientX, clientY } = e;
@@ -45,6 +56,7 @@ export function Cursor3D() {
       rawMouseY.set(clientY);
 
       if (!isVisible) setIsVisible(true);
+      updateOverBotState(e.target);
 
       // Calculate instantaneous velocity for tilt
       const now = performance.now();
@@ -56,12 +68,17 @@ export function Cursor3D() {
       const targetRotate = Math.max(-22, Math.min(22, vx * 12));
       rawTilt.set(targetRotate);
     },
-    [rawMouseX, rawMouseY, rawTilt, isVisible]
+    [rawMouseX, rawMouseY, rawTilt, isVisible, updateOverBotState]
   );
 
   const handleMouseDown = useCallback(
     (e: MouseEvent) => {
       setIsClicking(true);
+      const overBot =
+        isOverBotRef.current ||
+        Boolean((e.target as HTMLElement | null)?.closest?.('[data-pavon-bot="true"]'));
+      if (overBot) return;
+
       const id = ++burstCounter.current;
       const amounts = ["+$14.8k", "+$4,850", "+$6.4k", "+$9.8k", "+$3.1k", "+$$$"];
       const randomAmount = amounts[Math.floor(Math.random() * amounts.length)];
@@ -96,6 +113,7 @@ export function Cursor3D() {
     const handleMouseOver = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       if (!target) return;
+      updateOverBotState(target);
 
       const interactive = target.closest(
         'a, button, [role="button"], input, textarea, select, [data-interactive="true"], .interactive-card, summary, .cursor-pointer'
@@ -103,21 +121,8 @@ export function Cursor3D() {
 
       if (interactive) {
         setIsHovered(true);
-        const customLabel = interactive.getAttribute("data-cursor-label");
-        if (customLabel) {
-          setHoverLabel(customLabel);
-        } else if (interactive.tagName === "BUTTON" || interactive.getAttribute("role") === "button") {
-          setHoverLabel("RECOVER REVENUE");
-        } else if (interactive.tagName === "INPUT" || interactive.tagName === "TEXTAREA") {
-          setHoverLabel("SEARCH CODES");
-        } else if (interactive.tagName === "A") {
-          setHoverLabel("EXPLORE DECK");
-        } else {
-          setHoverLabel("SELECT");
-        }
       } else {
         setIsHovered(false);
-        setHoverLabel(null);
       }
     };
 
@@ -139,7 +144,7 @@ export function Cursor3D() {
       document.removeEventListener("mouseover", handleMouseOver);
       document.documentElement.classList.remove("custom-cursor-active");
     };
-  }, [handleMouseMove, handleMouseDown, handleMouseUp]);
+  }, [handleMouseMove, handleMouseDown, handleMouseUp, updateOverBotState]);
 
   return (
     <div
@@ -170,8 +175,8 @@ export function Cursor3D() {
         >
           <defs>
             <linearGradient id="cursorArrowGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#20D9B7" />
-              <stop offset="100%" stopColor="#35E8FF" />
+              <stop offset="0%" stopColor="#FFFFFF" />
+              <stop offset="100%" stopColor="#E2E8F0" />
             </linearGradient>
           </defs>
 
@@ -179,7 +184,7 @@ export function Cursor3D() {
           <path
             d="M 1 1 L 1 19.5 L 6 14.5 L 11 23.5 L 14.5 21.8 L 9.5 12.8 L 16.5 12.8 Z"
             fill="#060A13"
-            stroke={isHovered ? "#35E8FF" : "#20D9B7"}
+            stroke={isHovered ? "#FFFFFF" : "rgba(255,255,255,0.88)"}
             strokeWidth="1.8"
             strokeLinejoin="round"
           />
@@ -201,7 +206,7 @@ export function Cursor3D() {
         </svg>
       </motion.div>
 
-      {/* 2. Dynamic 3D Dollar ($) Satellite with Organic Inertia & Bank Tilt */}
+      {/* 2. Dynamic 3D Dollar ($) Satellite with Organic Inertia & Bank Tilt (Hides Over Dollar Bot) */}
       <motion.div
         style={{
           x: satX,
@@ -211,17 +216,23 @@ export function Cursor3D() {
           rotate: smoothTilt,
         }}
         animate={{
-          scale: isClicking ? 0.82 : isHovered ? 1.25 : 1,
+          opacity: isOverBot ? 0 : 1,
+          scale: isOverBot ? 0.3 : isClicking ? 0.82 : isHovered ? 1.25 : 1,
         }}
-        transition={{ duration: 0.1 }}
+        transition={{ duration: 0.14 }}
+        data-dollar-satellite="true"
+        data-hidden-over-bot={isOverBot ? "true" : "false"}
         className="absolute top-0 left-0 pointer-events-none select-none z-20 flex items-center justify-center"
       >
-        {/* Matte Precision Dollar Disc (Cursor Light Deactivated) */}
+        {/* Matte Precision Dollar Disc (Preserves Obsidian Medallion in Light & Dark Modes) */}
         <div
-          className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors duration-200 ${
+          style={{
+            backgroundColor: isHovered ? "#0B1220" : "rgba(7, 11, 19, 0.94)",
+          }}
+          className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors duration-200 ring-1 ring-slate-900/20 dark:ring-0 ${
             isHovered
-              ? "bg-[#0B1220] border-2 border-[#67E3F9]"
-              : "bg-[#070B13]/95 border border-[#34E8B8]/80"
+              ? "border-2 border-white shadow-[0_0_12px_rgba(255,255,255,0.45)]"
+              : "border border-white/75"
           }`}
         >
           {/* Vector Dollar Symbol ($) with Dual Strike-Through Spine */}
@@ -265,7 +276,7 @@ export function Cursor3D() {
             {/* Inner Emerald Glow Accent */}
             <path
               d="M 3.2 -4 C 3.2 -6.2, -3.2 -6.2, -3.2 -2.8 C -3.2 -0.2, 3.2 0.2, 3.2 2.8 C 3.2 6.2, -3.2 6.2, -3.2 4"
-              stroke={isHovered ? "#35E8FF" : "#20D9B7"}
+              stroke={isHovered ? "#FFFFFF" : "#E2E8F0"}
               strokeWidth="0.8"
               strokeLinecap="round"
               fill="none"

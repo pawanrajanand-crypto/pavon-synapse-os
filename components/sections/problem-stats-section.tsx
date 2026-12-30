@@ -60,7 +60,7 @@ function CounterStat({
   const colorStyles = {
     denial: "text-[#EF4444] border-rose-500/20 bg-rose-500/5 hover:border-rose-500/40 hover:shadow-[0_12px_32px_-10px_rgba(244,63,94,0.18)]",
     atrisk: "text-[#F59E0B] border-amber-500/20 bg-amber-500/5 hover:border-amber-500/40 hover:shadow-[0_12px_32px_-10px_rgba(245,158,11,0.18)]",
-    brand: "text-[#20D9B7] border-teal-500/20 bg-teal-500/5 hover:border-teal-500/40 hover:shadow-[0_12px_32px_-10px_rgba(32,217,183,0.18)]",
+    brand: "text-[#20D9B7] border-teal-500/20 bg-teal-500/5 hover:border-teal-500/40 hover:shadow-[0_12px_32px_-10px_rgba(255,255,255,0.18)]",
   };
 
   return (
@@ -177,10 +177,10 @@ export function ProblemStatsSection() {
           viewport={{ once: true, amount: "some" }}
           transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
           whileHover={{ y: -4, transition: { duration: 0.2 } }}
-          className="mt-10 p-6 rounded-2xl bg-[#0B1220] border border-[#1E293B] hover:border-[#20D9B7]/40 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 transition-all shadow-xl hover:shadow-[0_10px_30px_-10px_rgba(32,217,183,0.12)]"
+          className="mt-10 p-6 rounded-2xl bg-[#0B1220] border border-[#1E293B] hover:border-white/45 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 transition-all shadow-xl hover:shadow-[0_10px_30px_-10px_rgba(255,255,255,0.12)]"
         >
           <div className="flex items-start gap-4">
-            <div className="p-3 rounded-xl bg-[#20D9B7]/10 border border-[#20D9B7]/20 text-[#20D9B7] shrink-0">
+            <div className="p-3 rounded-xl bg-[#20D9B7]/10 border border-white/30 text-[#20D9B7] shrink-0">
               <ArrowDownRight className="w-6 h-6" />
             </div>
             <div>
@@ -195,7 +195,7 @@ export function ProblemStatsSection() {
               </p>
             </div>
           </div>
-          <div className="shrink-0 font-mono text-xs text-[#20D9B7] bg-[#101827] px-4 py-2 rounded-lg border border-[#20D9B7]/30 flex items-center gap-1.5 shadow-inner">
+          <div className="shrink-0 font-mono text-xs text-[#20D9B7] bg-[#101827] px-4 py-2 rounded-lg border border-white/30 flex items-center gap-1.5 shadow-inner">
             <Sparkles className="w-3.5 h-3.5 text-[#20D9B7]" />
             Zero-Loss Paradigm
           </div>

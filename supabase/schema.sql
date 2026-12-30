@@ -101,6 +101,32 @@ create policy "billing_events_no_client_access"
   to authenticated
   using (false);
 
+-- 4. Audit & 30-Day Shadow Pilot Lead Requests (Service role insert/read only)
+create table if not exists public.audit_requests (
+  id uuid primary key default gen_random_uuid(),
+  reference_id text unique not null,
+  name text not null,
+  email text not null,
+  organization text not null,
+  org_type text not null,
+  ehr text,
+  monthly_volume text,
+  primary_pain text,
+  plan_interest text,
+  source text,
+  notes_scrubbed text,
+  phi_redactions_applied integer not null default 0,
+  created_at timestamptz not null default now()
+);
+
+alter table public.audit_requests enable row level security;
+
+drop policy if exists "audit_requests_no_client_access" on public.audit_requests;
+create policy "audit_requests_no_client_access"
+  on public.audit_requests for select
+  to authenticated
+  using (false);
+
 -- Auto-create profile row whenever a new user signs up via Supabase Auth
 create or replace function public.handle_new_user()
 returns trigger

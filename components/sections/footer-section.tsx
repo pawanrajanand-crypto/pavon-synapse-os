@@ -3,13 +3,34 @@
 import React from "react";
 import Link from "next/link";
 import { BrandLogo } from "@/components/ui/brand-logo";
-import { Mail, Calendar, Download } from "lucide-react";
+import { useAccessibility } from "@/components/context/accessibility-context";
+import {
+  Mail,
+  Calendar,
+  Download,
+  EyeOff,
+  Contrast,
+  PauseCircle,
+  RotateCcw,
+} from "lucide-react";
 import { Linkedin, Github } from "@/components/ui/social-icons";
 
 export function FooterSection() {
+  const {
+    reducedTransparency,
+    increasedContrast,
+    reducedMotion,
+    toggleReducedTransparency,
+    toggleIncreasedContrast,
+    toggleReducedMotion,
+    resetAccessibility,
+  } = useAccessibility();
+
+  const hasAnyA11yOverride = reducedTransparency || increasedContrast || reducedMotion;
+
   return (
-    <footer className="bg-[#040810] border-t border-[#1E293B] text-slate-400 text-xs">
-      <div className="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-14 pb-28 sm:pb-32">
+    <footer className="bg-[#040810] transition-colors border-t border-slate-900/[0.08] dark:border-[#1E293B] text-slate-600 dark:text-slate-400 text-xs">
+      <div className="w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 py-14 pb-28 sm:pb-32">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
           {/* Brand Column */}
           <div className="lg:col-span-2 space-y-4">
@@ -17,15 +38,15 @@ export function FooterSection() {
               <BrandLogo size={30} />
               <div className="flex flex-col">
                 <span className="font-heading font-semibold text-sm pavon-wordmark-gradient tracking-tight">
-                  PavON™ · Denial Control Room OS
+                  PavON · Denial Control Room
                 </span>
                 <span className="text-[11px] font-mono text-[#34E8B8]">
-                  Autonomous RCM Control Plane · OS 5.0
+                  Pre-Submission Scrubbing &amp; Denial Recovery
                 </span>
               </div>
             </Link>
             <p className="text-slate-400 text-xs sm:text-[13px] leading-[1.68] max-w-[44ch] font-body text-pretty">
-              Deterministic pre-flight 837P scrubbing, agentic payer-bot defense, CMS-0057-F FHIR automation, and causal 835 remittance intelligence for multi-EHR healthcare organizations.
+              X12 837P pre-submission checks, 835 remittance auditing, live CMS ICD-10-CM &amp; LCD lookups, and policy-backed appeal drafting for US billing teams.
             </p>
 
             {/* Architect Attribution & Direct Links */}
@@ -37,7 +58,7 @@ export function FooterSection() {
               <div className="flex flex-wrap items-center gap-2">
                 <a
                   href="mailto:pavanraj.rcm@gmail.com"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0D1526] border border-[#1E293B] text-slate-200 hover:border-[#34E8B8]/50 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0D1526] border border-[#1E293B] text-slate-200 hover:border-white/55 transition-colors"
                 >
                   <Mail className="w-3.5 h-3.5 text-[#34E8B8]" />
                   <span>pavanraj.rcm@gmail.com</span>
@@ -81,7 +102,7 @@ export function FooterSection() {
             <ul className="space-y-2.5">
               <li>
                 <Link href="/#platform" className="hover:text-[#34E8B8] transition-colors">
-                  Control Plane Overview
+                  Platform Overview
                 </Link>
               </li>
               <li>
@@ -119,14 +140,30 @@ export function FooterSection() {
             </h4>
             <ul className="space-y-2.5">
               <li>
+                <Link href="/ar-command" className="hover:text-[#35E8FF] transition-colors inline-flex items-center gap-1.5 text-slate-200 font-medium">
+                  <span>A/R Command Center</span>
+                  <span className="text-[10px] font-mono text-[#35E8FF] bg-[#35E8FF]/10 px-1.5 py-0.5 rounded whitespace-nowrap shrink-0">
+                    3-Pillar
+                  </span>
+                </Link>
+              </li>
+              <li>
+                <Link href="/appeals" className="hover:text-[#35E8FF] transition-colors inline-flex items-center gap-1.5 text-slate-200 font-medium">
+                  <span>Policy-Anchored Appeal Studio</span>
+                  <span className="text-[10px] font-mono text-[#34E8B8] bg-[#34E8B8]/10 px-1.5 py-0.5 rounded whitespace-nowrap shrink-0">
+                    RAG+PDF
+                  </span>
+                </Link>
+              </li>
+              <li>
                 <Link href="/dashboard" className="hover:text-[#34E8B8] transition-colors text-slate-200 font-medium">
                   Priority Denial Queue
                 </Link>
               </li>
               <li>
                 <Link href="/denial-codes" className="hover:text-[#34E8B8] transition-colors inline-flex items-center gap-1.5">
-                  <span>79 CARC &amp; RARC Index</span>
-                  <span className="text-[10px] font-mono text-[#34E8B8] bg-[#34E8B8]/10 px-1.5 py-0.5 rounded">
+                  <span>100 CARC · 45 RARC · PLB Index</span>
+                  <span className="text-[10px] font-mono text-[#34E8B8] bg-[#34E8B8]/10 px-1.5 py-0.5 rounded whitespace-nowrap shrink-0">
                     Live
                   </span>
                 </Link>
@@ -143,7 +180,7 @@ export function FooterSection() {
               </li>
               <li>
                 <Link href="/security" className="hover:text-[#34E8B8] transition-colors">
-                  Zero-Retention Enclave Spec
+                  Security &amp; Safe Harbor
                 </Link>
               </li>
               <li>
@@ -186,8 +223,86 @@ export function FooterSection() {
           </div>
         </div>
 
+        {/* Subtle Live Accessibility Material Preview Bar */}
+        <div
+          role="region"
+          aria-label="Accessibility Material Preview"
+          className="mt-10 p-3.5 sm:px-5 rounded-2xl bg-white/80 dark:bg-white/[0.03] border border-slate-900/[0.08] dark:border-white/[0.08] flex flex-col md:flex-row md:items-center justify-between gap-3"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
+            <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.11em] text-slate-800 dark:text-slate-200">
+              Accessibility Modes
+            </span>
+            <span className="text-[11px] font-sans text-slate-500 dark:text-slate-400">
+              Auto-syncs OS preferences or preview live optical material overrides:
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={reducedTransparency}
+              onClick={toggleReducedTransparency}
+              data-liquid-tactile="true"
+              className={`apple-gel-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-mono font-medium border transition-colors cursor-pointer ${
+                reducedTransparency
+                  ? "a11y-switch-active"
+                  : "bg-slate-900/[0.04] dark:bg-white/[0.04] border-slate-900/[0.1] dark:border-white/[0.12] text-slate-700 dark:text-slate-300 hover:bg-slate-900/[0.08] dark:hover:bg-white/[0.09]"
+              }`}
+            >
+              <EyeOff className="w-3.5 h-3.5 shrink-0" />
+              <span>Reduced Transparency</span>
+            </button>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={increasedContrast}
+              onClick={toggleIncreasedContrast}
+              data-liquid-tactile="true"
+              className={`apple-gel-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-mono font-medium border transition-colors cursor-pointer ${
+                increasedContrast
+                  ? "a11y-switch-active"
+                  : "bg-slate-900/[0.04] dark:bg-white/[0.04] border-slate-900/[0.1] dark:border-white/[0.12] text-slate-700 dark:text-slate-300 hover:bg-slate-900/[0.08] dark:hover:bg-white/[0.09]"
+              }`}
+            >
+              <Contrast className="w-3.5 h-3.5 shrink-0" />
+              <span>Increased Contrast</span>
+            </button>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={reducedMotion}
+              onClick={toggleReducedMotion}
+              data-liquid-tactile="true"
+              className={`apple-gel-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-mono font-medium border transition-colors cursor-pointer ${
+                reducedMotion
+                  ? "a11y-switch-active"
+                  : "bg-slate-900/[0.04] dark:bg-white/[0.04] border-slate-900/[0.1] dark:border-white/[0.12] text-slate-700 dark:text-slate-300 hover:bg-slate-900/[0.08] dark:hover:bg-white/[0.09]"
+              }`}
+            >
+              <PauseCircle className="w-3.5 h-3.5 shrink-0" />
+              <span>Reduced Motion</span>
+            </button>
+
+            {hasAnyA11yOverride && (
+              <button
+                type="button"
+                onClick={resetAccessibility}
+                className="apple-gel-press inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[10.5px] font-mono text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white underline cursor-pointer"
+                title="Reset all accessibility overrides"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>Reset</span>
+              </button>
+            )}
+          </div>
+        </div>
+
         {/* Bottom Governance & Status Bar */}
-        <div className="mt-12 pt-7 border-t border-[#1E293B] flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 text-[11px] text-slate-500 pr-0 xl:pr-72">
+        <div className="mt-7 pt-7 border-t border-slate-900/[0.08] dark:border-[#1E293B] flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 text-[11px] text-slate-500 pr-0 xl:pr-20">
           <p className="max-w-3xl leading-relaxed">
             <strong className="text-slate-300">Sandbox Notice:</strong> Denial Control Room is an interactive healthcare RCM SaaS architecture built by Pavan Raj. G. All claim batches, payers, patient records, and pricing tiers operate strictly on 100% synthetic data. No live Protected Health Information (PHI) is processed or retained.
           </p>
@@ -198,7 +313,7 @@ export function FooterSection() {
             <span>·</span>
             <span className="text-[#34E8B8] inline-flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-[#34E8B8] animate-pulse" />
-              All Systems Operational
+              Local Sandbox Active
             </span>
           </div>
         </div>

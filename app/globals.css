@@ -59,7 +59,7 @@
 
     --teal-primary: #34E8B8;
     --teal-secondary: #00BFA5;
-    --teal-glow: rgba(52, 232, 184, 0.2);
+    --teal-glow: rgba(255, 255, 255, 0.24);
 
     --text-primary: #f8fafc;
     --text-body: #CBD5E1;
@@ -67,16 +67,40 @@
     --text-muted: #64748B;
 
     --border-default: #1E293B;
-    --border-subtle: rgba(255, 255, 255, 0.07);
-    --border-hover: rgba(52, 232, 184, 0.35);
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-hover: rgba(255, 255, 255, 0.45);
 
     --status-success: #34E8B8;
-    --status-success-bg: rgba(52, 232, 184, 0.1);
+    --status-success-bg: rgba(255, 255, 255, 0.12);
     --status-warning: #F2C97D;
     --status-warning-bg: rgba(242, 201, 125, 0.1);
     --status-error: #FB7D95;
     --status-error-bg: rgba(251, 125, 149, 0.1);
     --brand-blue: #67E3F9;
+
+    /* Adaptive Translucent Material & Optical Lensing Tokens */
+    --lg-blur: 22px;
+    --lg-sat: 185%;
+    --lg-radius-outer: 1.75rem;
+    --lg-radius-card: 1.5rem;
+    --lg-radius-inner: 1rem;
+    --lg-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --lg-rim-top: rgba(255, 255, 255, 0.35);
+    --lg-shadow-rest: 0 14px 40px -12px rgba(0, 0, 0, 0.48);
+    --lg-shadow-dense: 0 24px 62px -12px rgba(0, 0, 0, 0.78);
+  }
+
+  html {
+    scroll-padding-top: 88px;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: contain;
+  }
+
+  button,
+  a,
+  [role="tab"],
+  [role="button"] {
+    touch-action: manipulation;
   }
 
   body {
@@ -267,20 +291,45 @@ pre,
   font-weight: 800;
 }
 
-/* Top-lit white-to-silver gradient display heading */
+/* Top-lit Pearl White-to-Glacier gradient display heading */
 .heading-liquid-silver {
-  background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 52%, #94A3B8 100%);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 58%, #BAE6FD 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-/* Signature Clinical-Fintech Display Gradient (White -> Electric Cyan -> Surgical Mint) */
+/* Signature 2026-2027 Editorial Tech Gradient (Ice Cyan -> Neon Mint -> Electric Violet) */
 .text-clinical-gradient {
-  background: linear-gradient(95deg, #F8FAFC 0%, #22D3EE 48%, #10B981 100%);
+  background: linear-gradient(96deg, #38BDF8 0%, #34F5C5 48%, #A78BFA 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+/* Hero Top Backlit Eyebrow Wordmark (DENIAL CONTROL ROOM) */
+.denial-backlight-title {
+  color: #FFFFFF;
+  font-weight: 900;
+  text-shadow:
+    0 0 18px rgba(255, 255, 255, 0.94),
+    0 0 42px rgba(255, 255, 255, 0.55),
+    0 0 84px rgba(226, 240, 255, 0.42),
+    0 0 120px rgba(56, 189, 248, 0.35);
+}
+
+/* Navbar Brand Crisp Architectural Wordmark (DENIAL CONTROL ROOM) */
+.denial-nav-backlight {
+  color: #FFFFFF;
+  font-weight: 800;
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.65),
+    0 0 10px rgba(255, 255, 255, 0.16);
+}
+
+html.light .denial-nav-backlight {
+  color: #030712;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
 /* Emphasized Keywords & Refined Low-Bloom Editorial Glows (MuseoModerno) */
@@ -295,7 +344,7 @@ pre,
   font-family: var(--font-heading);
   font-weight: 600;
   color: #34E8B8;
-  text-shadow: 0 0 16px rgba(52, 232, 184, 0.26);
+  text-shadow: 0 0 16px rgba(255, 255, 255, 0.26);
 }
 
 .keyword-gold {
@@ -325,7 +374,7 @@ pre,
 }
 
 .text-glow-teal {
-  text-shadow: 0 0 14px rgba(52, 232, 184, 0.26);
+  text-shadow: 0 0 14px rgba(255, 255, 255, 0.26);
 }
 
 .text-glow-blue {
@@ -337,7 +386,7 @@ pre,
 }
 
 .text-glow-hero {
-  text-shadow: 0 0 22px rgba(103, 227, 249, 0.22), 0 0 38px rgba(52, 232, 184, 0.16);
+  text-shadow: 0 0 22px rgba(103, 227, 249, 0.22), 0 0 38px rgba(255, 255, 255, 0.16);
 }
 
 /* Interactive Text Glow Transitions (180–250ms) */
@@ -356,7 +405,7 @@ pre,
 
 .hover-glow-teal:hover,
 .hover-glow-teal:focus-visible {
-  text-shadow: 0 0 18px rgba(52, 232, 184, 0.48);
+  text-shadow: 0 0 18px rgba(255, 255, 255, 0.42);
 }
 
 .transition-glow {
@@ -521,7 +570,54 @@ pre,
 }
 
 .animate-liquid-orb {
-  animation: liquidOrbFloat 14s ease-in-out infinite;
+  animation: liquidOrbFloat 16s ease-in-out infinite;
+  will-change: transform, opacity;
+  transform: translateZ(0);
+}
+
+/* Pure GPU Clinical Pulse Orb Animations (60–120fps, zero SVG filter repaint) */
+@keyframes pavonOrbPulse {
+  0%, 100% {
+    transform: scale(1) translateZ(0);
+    opacity: 0.52;
+  }
+  50% {
+    transform: scale(1.15) translateZ(0);
+    opacity: 0.14;
+  }
+}
+
+@keyframes pavonOrbOrbit {
+  from {
+    transform: rotate(0deg) translateZ(0);
+  }
+  to {
+    transform: rotate(360deg) translateZ(0);
+  }
+}
+
+@keyframes pavonEcgSweep {
+  from {
+    stroke-dashoffset: 84;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.pavon-orb-pulse {
+  animation: pavonOrbPulse 2.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.pavon-orb-orbit {
+  animation: pavonOrbOrbit 10s linear infinite;
+  will-change: transform;
+}
+
+.pavon-ecg-sweep {
+  stroke-dasharray: 42 42;
+  animation: pavonEcgSweep 2.1s linear infinite;
 }
 
 .liquid-glass-panel {
@@ -580,9 +676,9 @@ pre,
 .liquid-glass-elevated {
   background: linear-gradient(
     145deg,
-    rgba(255, 255, 255, 0.11) 0%,
+    rgba(255, 255, 255, 0.12) 0%,
     rgba(15, 23, 42, 0.35) 60%,
-    rgba(16, 185, 129, 0.07) 100%
+    rgba(255, 255, 255, 0.06) 100%
   );
   backdrop-filter: blur(36px) saturate(180%);
   -webkit-backdrop-filter: blur(36px) saturate(180%);
@@ -621,9 +717,9 @@ pre,
    ============================================================================ */
 .apple-content-card {
   background: linear-gradient(180deg, rgba(16, 21, 32, 0.94) 0%, rgba(11, 15, 23, 0.96) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.085);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
     0 18px 48px -20px rgba(0, 0, 0, 0.65);
   transition: border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
@@ -631,7 +727,11 @@ pre,
 }
 
 .apple-content-card:hover {
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.38);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
+    0 22px 54px -18px rgba(0, 0, 0, 0.72),
+    0 0 22px rgba(255, 255, 255, 0.10);
 }
 
 html.light .apple-content-card {
@@ -649,102 +749,363 @@ html.light .apple-content-card:hover {
     0 20px 44px -14px rgba(15, 23, 42, 0.11);
 }
 
-/* Detached Floating Apple Liquid Glass Capsule Navbar */
+/* Stacked Sliding Card-Deck Sheet Elevation (Dark & Porcelain Light Modes) */
+.deck-layer-sheet {
+  box-shadow:
+    0 -24px 64px -14px rgba(0, 0, 0, 0.84),
+    0 -2px 20px -4px rgba(255, 255, 255, 0.14),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.28);
+  background-color: #05070B;
+}
+
+html.light .deck-layer-sheet {
+  box-shadow:
+    0 -18px 46px -14px rgba(15, 23, 42, 0.14),
+    0 -1px 0 0 rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.96);
+  background-color: #f5f5f7;
+}
+
+/* Tactile Touch-Friendly Card Feedback & Coarse Pointer Hit-Target Ergonomics */
+.touch-card-tactile {
+  touch-action: manipulation;
+}
+
+.apple-content-card {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+@media (pointer: coarse) {
+  button[role="tab"],
+  .tab-bubble-outpush {
+    min-height: 44px;
+  }
+  .apple-content-card:active {
+    transform: scale(0.992);
+  }
+}
+
+/* Detached Floating Apple Liquid Glass Capsule Navbar (Elevated Glossy White Luminous Rim) */
 .apple-glass-nav {
   background: linear-gradient(
     180deg,
-    rgba(28, 34, 46, 0.62) 0%,
-    rgba(16, 20, 29, 0.56) 100%
+    rgba(28, 40, 68, 0.44) 0%,
+    rgba(13, 20, 38, 0.36) 100%
   );
-  backdrop-filter: blur(28px) saturate(185%);
-  -webkit-backdrop-filter: blur(28px) saturate(185%);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(22px) saturate(200%);
+  -webkit-backdrop-filter: blur(22px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-top-color: rgba(255, 255, 255, 0.64);
   box-shadow:
-    inset 0 1px 0.5px 0 rgba(255, 255, 255, 0.34),
-    inset 0 -1px 0.5px 0 rgba(255, 255, 255, 0.06),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.56),
+    inset 0 -1px 0.5px 0 rgba(255, 255, 255, 0.14),
+    0 0 28px -4px rgba(255, 255, 255, 0.24),
+    0 0 14px -2px rgba(125, 211, 252, 0.16),
     0 14px 40px -10px rgba(0, 0, 0, 0.55);
 }
 
 .apple-glass-nav-scrolled {
   background: linear-gradient(
     180deg,
-    rgba(26, 32, 44, 0.76) 0%,
-    rgba(14, 18, 27, 0.72) 100%
+    rgba(10, 16, 32, 0.92) 0%,
+    rgba(6, 10, 22, 0.89) 100%
   );
-  border-color: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(28px) saturate(210%);
+  -webkit-backdrop-filter: blur(28px) saturate(210%);
+  border-color: rgba(255, 255, 255, 0.38);
+  border-top-color: rgba(255, 255, 255, 0.68);
   box-shadow:
-    inset 0 1px 0.5px 0 rgba(255, 255, 255, 0.42),
-    inset 0 -1px 0.5px 0 rgba(34, 211, 238, 0.14),
-    0 22px 56px -12px rgba(0, 0, 0, 0.78);
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.52),
+    inset 0 -1px 0.5px 0 rgba(255, 255, 255, 0.14),
+    0 0 28px -6px rgba(56, 189, 248, 0.22),
+    0 22px 56px -12px rgba(0, 0, 0, 0.84);
+}
+
+/* Deterministic Single-Row Top Header, Corner Utility Dock & Hero Fold Geometry */
+.pavon-top-header {
+  top: 0.625rem;
+  margin-top: 0.625rem;
+}
+
+@media (min-width: 1024px) and (max-width: 1359px) {
+  .pavon-top-header {
+    top: 2.35rem;
+    margin-top: 2.35rem;
+  }
+}
+
+@media (min-width: 1360px) {
+  .pavon-top-header {
+    top: 0.75rem;
+    margin-top: 0.75rem;
+  }
+}
+
+.pavon-corner-dock {
+  display: none;
+}
+
+@media (min-width: 1024px) and (max-width: 1359px) {
+  .pavon-corner-dock {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.375rem;
+    top: 0.375rem;
+    right: 0.625rem;
+  }
+}
+
+@media (min-width: 1360px) and (max-width: 1559px) {
+  .pavon-corner-dock {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    top: 1.55rem;
+    right: 0.875rem;
+  }
+}
+
+@media (min-width: 1560px) {
+  .pavon-corner-dock {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.45rem;
+    top: 1.625rem;
+    right: 1rem;
+  }
+}
+
+.pavon-hero-fold {
+  min-height: calc(100svh - 90px);
+}
+
+@media (min-width: 1024px) and (max-width: 1359px) {
+  .pavon-hero-fold {
+    min-height: calc(100svh - 120px);
+  }
+}
+
+@media (min-width: 1360px) {
+  .pavon-hero-fold {
+    min-height: calc(100svh - 96px);
+  }
 }
 
 html.light .apple-glass-nav {
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.78) 0%,
-    rgba(248, 250, 252, 0.66) 100%
+    rgba(255, 255, 255, 0.54) 0%,
+    rgba(244, 248, 255, 0.40) 100%
   );
-  backdrop-filter: blur(32px) saturate(210%);
-  -webkit-backdrop-filter: blur(32px) saturate(210%);
-  border: 1px solid rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(26px) saturate(210%);
+  -webkit-backdrop-filter: blur(26px) saturate(210%);
+  border: 1px solid rgba(255, 255, 255, 0.90);
   box-shadow:
     inset 0 1px 0.5px 0 rgba(255, 255, 255, 1),
     inset 0 -1px 0.5px 0 rgba(15, 23, 42, 0.06),
-    0 12px 36px -10px rgba(15, 23, 42, 0.11),
-    0 1px 3px rgba(15, 23, 42, 0.05);
+    0 12px 36px -10px rgba(15, 23, 42, 0.10),
+    0 1px 3px rgba(15, 23, 42, 0.04);
 }
 
 html.light .apple-glass-nav-scrolled {
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.88) 0%,
-    rgba(248, 250, 252, 0.80) 100%
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(248, 250, 252, 0.91) 100%
   );
+  backdrop-filter: blur(28px) saturate(210%);
+  -webkit-backdrop-filter: blur(28px) saturate(210%);
   box-shadow:
     inset 0 1.5px 0.5px 0 rgba(255, 255, 255, 1),
-    inset 0 -1px 0.5px 0 rgba(8, 145, 178, 0.12),
-    0 20px 50px -12px rgba(15, 23, 42, 0.16),
-    0 2px 6px rgba(15, 23, 42, 0.06);
+    inset 0 -1px 0.5px 0 rgba(8, 145, 178, 0.14),
+    0 20px 50px -12px rgba(15, 23, 42, 0.18),
+    0 2px 6px rgba(15, 23, 42, 0.08);
 }
 
-/* Progressive SVG Optical Lensing on Chromium engines supporting backdrop SVG URLs */
-@supports (backdrop-filter: url(#apple-liquid-refraction) blur(20px)) {
-  .apple-optical-lens {
-    backdrop-filter: url(#apple-liquid-refraction) blur(26px) saturate(195%);
-    -webkit-backdrop-filter: url(#apple-liquid-refraction) blur(26px) saturate(195%);
-  }
+/* Hardware-accelerated optical glass blur (avoids software SVG feDisplacementMap scroll readback) */
+.apple-optical-lens {
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  transform: translateZ(0);
 }
 
-/* Apple Scroll-Edge Top Softening Veil (Dissolves Content Gliding Under Floating Nav) */
+/* Scroll-Edge Progressive Softening Veils (Top Nav & Bottom Floating Controls) */
 .apple-scroll-edge-top {
   background: linear-gradient(
     to bottom,
-    rgba(5, 7, 11, 0.84) 0%,
-    rgba(5, 7, 11, 0.42) 48%,
+    rgba(5, 7, 11, 0.88) 0%,
+    rgba(5, 7, 11, 0.44) 48%,
     rgba(5, 7, 11, 0) 100%
   );
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.7) 45%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.7) 45%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.72) 46%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.72) 46%, transparent 100%);
 }
 
 html.light .apple-scroll-edge-top {
   background: linear-gradient(
     to bottom,
-    rgba(245, 245, 247, 0.88) 0%,
-    rgba(245, 245, 247, 0.45) 48%,
+    rgba(245, 245, 247, 0.90) 0%,
+    rgba(245, 245, 247, 0.46) 48%,
     rgba(245, 245, 247, 0) 100%
   );
 }
 
-/* Apple Capsule Segmented Control Shell */
+.apple-scroll-edge-bottom {
+  background: linear-gradient(
+    to top,
+    rgba(5, 7, 11, 0.84) 0%,
+    rgba(5, 7, 11, 0.36) 50%,
+    rgba(5, 7, 11, 0) 100%
+  );
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.65) 48%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.65) 48%, transparent 100%);
+}
+
+html.light .apple-scroll-edge-bottom {
+  background: linear-gradient(
+    to top,
+    rgba(245, 245, 247, 0.88) 0%,
+    rgba(245, 245, 247, 0.38) 50%,
+    rgba(245, 245, 247, 0) 100%
+  );
+}
+
+/* Regular Material Variant (Floating Navigation, Action Bars, Modals — Higher Transparency) */
+.liquid-glass-regular {
+  position: relative;
+  background: linear-gradient(
+    145deg,
+    rgba(22, 31, 52, 0.44) 0%,
+    rgba(11, 17, 32, 0.36) 60%,
+    rgba(56, 189, 248, 0.07) 100%
+  );
+  backdrop-filter: blur(var(--lg-blur, 22px)) saturate(var(--lg-sat, 195%));
+  -webkit-backdrop-filter: blur(var(--lg-blur, 22px)) saturate(var(--lg-sat, 195%));
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  border-top-color: var(--lg-rim-top, rgba(255, 255, 255, 0.40));
+  border-left-color: rgba(255, 255, 255, 0.30);
+  box-shadow:
+    inset 1px 1px 0 0 rgba(255, 255, 255, 0.38),
+    inset -1px -1px 0 0 rgba(255, 255, 255, 0.08),
+    var(--lg-shadow-rest);
+  transition:
+    box-shadow 0.32s var(--lg-spring),
+    border-color 0.28s var(--lg-spring),
+    background 0.28s var(--lg-spring);
+}
+
+.liquid-glass-regular:hover {
+  box-shadow:
+    inset 1px 1px 0 0 rgba(255, 255, 255, 0.46),
+    inset -1px -1px 0 0 rgba(56, 189, 248, 0.16),
+    var(--lg-shadow-dense);
+}
+
+html.light .liquid-glass-regular {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.58) 0%,
+    rgba(244, 248, 255, 0.46) 100%
+  );
+  border: 1px solid rgba(15, 23, 42, 0.10);
+  border-top-color: rgba(255, 255, 255, 0.98);
+  border-left-color: rgba(255, 255, 255, 0.92);
+  box-shadow:
+    inset 1px 1px 0 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 0 rgba(15, 23, 42, 0.05),
+    0 14px 38px -12px rgba(15, 23, 42, 0.12);
+}
+
+/* Clear Material Variant (Ultra-Transparent Glass Strictly Over Hero Media + bg-black/25 Scrim) */
+.liquid-glass-clear {
+  position: relative;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.09) 0%,
+    rgba(255, 255, 255, 0.02) 55%,
+    rgba(56, 189, 248, 0.05) 100%
+  );
+  backdrop-filter: blur(20px) saturate(190%);
+  -webkit-backdrop-filter: blur(20px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-top-color: rgba(255, 255, 255, 0.44);
+  border-left-color: rgba(255, 255, 255, 0.34);
+  box-shadow:
+    inset 1px 1px 0 0 rgba(255, 255, 255, 0.42),
+    inset -1px -1px 0 0 rgba(255, 255, 255, 0.08),
+    0 14px 36px -12px rgba(0, 0, 0, 0.45);
+  transition:
+    background 0.28s var(--lg-spring),
+    border-color 0.28s var(--lg-spring),
+    box-shadow 0.28s var(--lg-spring),
+    transform 0.22s var(--lg-spring);
+}
+
+.liquid-glass-clear:hover {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.20) 0%,
+    rgba(255, 255, 255, 0.09) 65%,
+    rgba(56, 189, 248, 0.11) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.38);
+  box-shadow:
+    inset 1px 1px 0 0 rgba(255, 255, 255, 0.48),
+    0 20px 48px -12px rgba(0, 0, 0, 0.65);
+}
+
+/* Enforce No Stacked Glass-on-Glass: Nested Controls Inside Floating Glass Stay Non-Blurred */
+:is(.apple-glass-nav, .liquid-glass-regular, .liquid-glass-clear, .liquid-glass-elevated)
+  :is(.apple-glass-segmented, .liquid-glass-pill, [data-no-nested-blur="true"]) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Tactile Pointer Radial Highlight on Interactive Controls */
+[data-liquid-tactile] {
+  position: relative;
+  overflow: hidden;
+}
+
+[data-liquid-tactile]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    140px circle at var(--lg-px, 50%) var(--lg-py, 50%),
+    rgba(255, 255, 255, 0.24),
+    transparent 68%
+  );
+  opacity: 0;
+  transition: opacity 0.25s var(--lg-spring);
+  pointer-events: none;
+  z-index: 0;
+}
+
+[data-liquid-tactile]:hover::before,
+[data-liquid-tactile]:active::before {
+  opacity: 1;
+}
+
+html.light [data-liquid-tactile]::before {
+  background: radial-gradient(
+    140px circle at var(--lg-px, 50%) var(--lg-py, 50%),
+    rgba(255, 255, 255, 0.55),
+    transparent 68%
+  );
+}
+
+/* Capsule Segmented Control Shell */
 .apple-glass-segmented {
-  background: rgba(255, 255, 255, 0.055);
-  backdrop-filter: blur(20px) saturate(165%);
-  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.32);
 }
 
 html.light .apple-glass-segmented {
@@ -763,6 +1124,131 @@ html.light .apple-glass-segmented {
 
 .apple-gel-press:active {
   transform: scale(0.965);
+}
+
+/* Tactile Bubbly 3D Out-Push Tab & Segmented Pill System */
+.tab-bubble-outpush {
+  position: relative;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 0.22s ease,
+    background-color 0.22s ease,
+    color 0.2s ease;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 0 rgba(2, 6, 23, 0.45),
+    0 2.5px 0 0 rgba(2, 6, 23, 0.55),
+    0 4px 10px -2px rgba(0, 0, 0, 0.38);
+  will-change: transform;
+}
+
+.tab-bubble-outpush:hover {
+  transform: translate3d(0, -3px, 0) scale(1.045);
+  box-shadow:
+    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.22),
+    0 5.5px 0 0 rgba(255, 255, 255, 0.24),
+    0 12px 24px -4px rgba(255, 255, 255, 0.26);
+  z-index: 15;
+}
+
+.tab-bubble-outpush:active {
+  transform: translate3d(0, 1.5px, 0) scale(0.955);
+  transition-duration: 0.08s;
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.45),
+    0 1px 0 0 rgba(255, 255, 255, 0.28),
+    0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.tab-bubble-active {
+  transform: translate3d(0, -2.5px, 0) scale(1.03);
+  box-shadow:
+    inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.68),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.30),
+    0 4.5px 0 0 rgba(255, 255, 255, 0.32),
+    0 10px 26px -3px rgba(255, 255, 255, 0.28),
+    0 0 16px rgba(255, 255, 255, 0.22);
+  z-index: 12;
+}
+
+.tab-bubble-active:hover {
+  transform: translate3d(0, -4px, 0) scale(1.055);
+  box-shadow:
+    inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.78),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.38),
+    0 6px 0 0 rgba(255, 255, 255, 0.38),
+    0 14px 30px -4px rgba(255, 255, 255, 0.36),
+    0 0 22px rgba(255, 255, 255, 0.28);
+}
+
+html.light .tab-bubble-outpush {
+  box-shadow:
+    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 0 rgba(148, 163, 184, 0.28),
+    0 2.5px 0 0 rgba(148, 163, 184, 0.42),
+    0 4px 10px -2px rgba(15, 23, 42, 0.10);
+}
+
+html.light .tab-bubble-outpush:hover {
+  box-shadow:
+    inset 0 1.5px 0 0 rgba(255, 255, 255, 1),
+    inset 0 -1.5px 0 0 rgba(2, 132, 199, 0.24),
+    0 5px 0 0 rgba(2, 132, 199, 0.32),
+    0 12px 22px -4px rgba(14, 165, 233, 0.26);
+}
+
+html.light .tab-bubble-active {
+  box-shadow:
+    inset 0 1.5px 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1.5px 0 0 rgba(5, 150, 105, 0.25),
+    0 4px 0 0 rgba(2, 132, 199, 0.38),
+    0 10px 22px -4px rgba(14, 165, 233, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-bubble-outpush,
+  .tab-bubble-outpush:hover,
+  .tab-bubble-active,
+  .tab-bubble-active:hover {
+    transform: none !important;
+  }
+}
+
+html[data-reduced-motion="true"] :is(.tab-bubble-outpush, .tab-bubble-outpush:hover, .tab-bubble-active, .tab-bubble-active:hover) {
+  transform: none !important;
+}
+
+/* Hero Kinetic Gradient Shimmer & Aurora Motion */
+@keyframes heroGradientFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.hero-kinetic-gradient {
+  background-size: 220% auto;
+  animation: heroGradientFlow 6.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-kinetic-gradient {
+    animation: none !important;
+    background-position: 0% 50%;
+  }
+}
+
+html[data-reduced-motion="true"] .hero-kinetic-gradient {
+  animation: none !important;
+  background-position: 0% 50%;
 }
 
 /* ============================================================================
@@ -862,15 +1348,27 @@ html.light .saas-noise-overlay {
 
 .hero-spatial-grid {
   background-image:
-    linear-gradient(to right, #101B30 1px, transparent 1px),
-    linear-gradient(to bottom, #101B30 1px, transparent 1px);
-  background-size: 4.5rem 4.5rem;
+    radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.24) 1px, transparent 0),
+    linear-gradient(to right, rgba(255, 255, 255, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.065) 1px, transparent 1px);
+  background-size: 3.75rem 3.75rem;
+}
+
+.hero-mouse-spotlight {
+  background: radial-gradient(
+    520px circle at var(--hero-mx, 50%) var(--hero-my, 38%),
+    rgba(255, 255, 255, 0.13) 0%,
+    rgba(56, 189, 248, 0.09) 34%,
+    transparent 72%
+  );
+  transition: opacity 0.35s ease;
 }
 
 html.light .hero-spatial-grid {
   background-image:
-    linear-gradient(to right, rgba(15, 23, 42, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.07) 1px, transparent 1px);
+    radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.22) 1px, transparent 0),
+    linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
 }
 
 /* Apple iOS 27.3 Light Liquid Glass Materials */
@@ -944,13 +1442,63 @@ html.light .liquid-glass-pill:hover {
   pointer-events: none;
 }
 
-/* Respect prefers-reduced-motion */
+/* Keep Hero Media Stage foreground inks crisp white over bg-black/25 scrim in both themes */
+[data-hero-media-stage="true"] .media-ink-white,
+html.light [data-hero-media-stage="true"] .media-ink-white {
+  color: #ffffff;
+}
+
+[data-hero-media-stage="true"] .media-ink-muted,
+html.light [data-hero-media-stage="true"] .media-ink-muted {
+  color: rgba(241, 245, 249, 0.90);
+}
+
+/* Cryptographic Vault Laser Scanlines (Hero Stage & Evervault Enclave Card) */
+@keyframes scanline {
+  0% {
+    transform: translateY(-120%);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.95;
+  }
+  88% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(480%);
+    opacity: 0;
+  }
+}
+
+@keyframes hero-vault-scanline {
+  0% {
+    transform: translateY(-15%);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.85;
+  }
+  90% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(740%);
+    opacity: 0;
+  }
+}
+
+/* Built-In OS & Live Preview Accessibility: Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .saas-cta-shimmer::after,
+  [data-liquid-tactile]::before {
+    display: none !important;
   }
   .text-glow-cyan,
   .text-glow-teal,
@@ -967,12 +1515,171 @@ html.light .liquid-glass-pill:hover {
   }
 }
 
-
-/* Keep anchor jumps clear of the sticky navbar */
-section[id],
-div[id] {
-  scroll-margin-top: 96px;
+html[data-reduced-motion="true"] *,
+html[data-reduced-motion="true"] ::before,
+html[data-reduced-motion="true"] ::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }
+
+html[data-reduced-motion="true"] .saas-cta-shimmer::after,
+html[data-reduced-motion="true"] [data-liquid-tactile]::before {
+  display: none !important;
+}
+
+/* Built-In OS & Live Preview Accessibility: Reduced Transparency */
+@media (prefers-reduced-transparency: reduce) {
+  .apple-glass-nav,
+  .apple-glass-nav-scrolled,
+  .liquid-glass,
+  .liquid-glass-panel,
+  .liquid-glass-elevated,
+  .liquid-glass-regular,
+  .liquid-glass-clear,
+  .liquid-glass-pill,
+  .saas-surface,
+  .apple-scroll-edge-top,
+  .apple-scroll-edge-bottom {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+html[data-reduced-transparency="true"] :is(
+  .apple-glass-nav,
+  .apple-glass-nav-scrolled,
+  .liquid-glass,
+  .liquid-glass-panel,
+  .liquid-glass-elevated,
+  .liquid-glass-regular,
+  .liquid-glass-clear,
+  .liquid-glass-pill,
+  .saas-surface,
+  .apple-scroll-edge-top,
+  .apple-scroll-edge-bottom
+) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-reduced-transparency="true"]:not(.light) :is(
+  .apple-glass-nav,
+  .apple-glass-nav-scrolled,
+  .liquid-glass-regular,
+  .liquid-glass-elevated,
+  .liquid-glass-clear,
+  .liquid-glass-pill
+) {
+  background: #101724 !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+}
+
+html[data-reduced-transparency="true"].light :is(
+  .apple-glass-nav,
+  .apple-glass-nav-scrolled,
+  .liquid-glass-regular,
+  .liquid-glass-elevated,
+  .liquid-glass-pill
+) {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.16) !important;
+}
+
+html[data-reduced-transparency="true"].light .liquid-glass-clear {
+  background: #111827 !important;
+  color: #f8fafc !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+
+/* Built-In OS & Live Preview Accessibility: Increased Contrast */
+@media (prefers-contrast: more) {
+  .apple-glass-nav,
+  .apple-glass-nav-scrolled,
+  .liquid-glass-regular,
+  .liquid-glass-clear,
+  .liquid-glass-elevated,
+  .liquid-glass-pill,
+  .apple-content-card {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-width: 1.5px !important;
+  }
+}
+
+html[data-increased-contrast="true"] :is(
+  .apple-glass-nav,
+  .apple-glass-nav-scrolled,
+  .liquid-glass-regular,
+  .liquid-glass-clear,
+  .liquid-glass-elevated,
+  .liquid-glass-pill,
+  .apple-content-card
+) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-width: 1.5px !important;
+  box-shadow: none !important;
+}
+
+html[data-increased-contrast="true"]:not(.light) :is(
+  .apple-glass-nav,
+  .apple-glass-nav-scrolled,
+  .liquid-glass-regular,
+  .liquid-glass-clear,
+  .liquid-glass-elevated,
+  .liquid-glass-pill,
+  .apple-content-card
+) {
+  background: #000000 !important;
+  border-color: #ffffff !important;
+  color: #ffffff !important;
+}
+
+html[data-increased-contrast="true"].light :is(
+  .apple-glass-nav,
+  .apple-glass-nav-scrolled,
+  .liquid-glass-regular,
+  .liquid-glass-elevated,
+  .liquid-glass-pill,
+  .apple-content-card
+) {
+  background: #ffffff !important;
+  border-color: #000000 !important;
+  color: #000000 !important;
+}
+
+html[data-increased-contrast="true"].light .liquid-glass-clear {
+  background: #000000 !important;
+  border-color: #ffffff !important;
+  color: #ffffff !important;
+}
+
+html[data-increased-contrast="true"]:not(.light) :is(p, span, div, td, th, li) {
+  --tw-text-opacity: 1;
+}
+
+/* Footer Accessibility Mode Active Switch Pill (Guaranteed AAA Contrast in Light & Dark) */
+.a11y-switch-active {
+  background-color: #34e8b8 !important;
+  color: #05070b !important;
+  border-color: #34e8b8 !important;
+  font-weight: 700 !important;
+}
+
+html.light .a11y-switch-active {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+  border-color: #0f172a !important;
+}
+
+html.light .a11y-switch-active * {
+  color: #ffffff !important;
+}
+
+
+/* Scroll margins handled cleanly via html { scroll-padding-top: 76px; } in @layer base */
 
 /* ============================================================================
    SITE-WIDE DEEP-NAVY CLINICAL-FINTECH FONT COLOR CALIBRATION (Hover-Safe)
@@ -1025,6 +1732,7 @@ div[id] {
     [class~="bg-[#05070B]"],
     [class~="bg-[#05080E]"],
     [class~="bg-[#050811]"],
+    [class~="bg-[#050816]"],
     [class~="bg-[#050911]"],
     [class~="bg-[#050914]"],
     [class~="bg-[#060913]"],
@@ -1231,14 +1939,65 @@ div[id] {
     [class~="border-white/10"],
     [class~="border-white/15"],
     [class~="border-white/20"],
-    [class~="border-white/25"]
+    [class~="border-white/25"],
+    [class~="border-white/30"],
+    [class~="border-white/35"],
+    [class~="border-white/40"],
+    [class~="border-white/45"],
+    [class~="border-white/50"],
+    [class~="border-white/55"],
+    [class~="border-white/60"],
+    [class~="border-white/65"],
+    [class~="border-white/70"],
+    [class~="border-white/75"],
+    [class~="border-white/80"]
   ) {
-    border-color: rgba(15, 23, 42, 0.11);
+    border-color: rgba(15, 23, 42, 0.14);
   }
 
-    /* Translucent cyan/emerald dark chips -> frosted light sky/mint */
-  html.light :is([class~="bg-cyan-950"], [class~="bg-cyan-950/60"], [class~="bg-cyan-950/70"], [class~="bg-emerald-950"], [class~="bg-emerald-950/70"]) {
-    background-color: rgba(224, 247, 250, 0.86);
+  /* Translucent cyan/emerald dark chips -> frosted light sky/mint */
+  html.light :is([class~="bg-cyan-950"], [class~="bg-cyan-950/60"], [class~="bg-cyan-950/70"], [class~="bg-emerald-950"], [class~="bg-emerald-950/70"], [class~="bg-emerald-950/80"]) {
+    background-color: rgba(224, 247, 250, 0.90);
+  }
+
+  /* Compare Queue BEFORE panel (dark rose/maroon) -> crisp light rose porcelain in Light Mode */
+  html.light [class~="bg-[#14080B]"] {
+    background-color: #fff1f2;
+    border-color: rgba(190, 18, 60, 0.22);
+  }
+  html.light [class~="bg-[#200A10]"] {
+    background-color: #ffffff;
+    border-color: rgba(190, 18, 60, 0.18);
+  }
+  html.light [class~="bg-[#2A0E16]"] {
+    background-color: #ffe4e6;
+    border-color: rgba(190, 18, 60, 0.2);
+  }
+  html.light :is([class~="bg-rose-950"], [class~="bg-rose-950/80"], [class~="bg-rose-900/30"]) {
+    background-color: #ffe4e6;
+    border-color: rgba(190, 18, 60, 0.30);
+  }
+  html.light :is([class~="text-rose-200"], [class~="text-rose-300"], [class~="text-rose-400"], [class~="text-rose-400/90"], [class~="text-rose-400/80"], [class~="text-rose-400/70"]) {
+    color: #9f1239;
+  }
+  html.light [class~="bg-[#051412]"] {
+    background-color: #ecfdf5;
+    border-color: rgba(5, 150, 105, 0.25);
+  }
+  html.light [class~="bg-[#081F1A]"] {
+    background-color: #ffffff;
+    border-color: rgba(5, 150, 105, 0.22);
+  }
+  html.light [class~="bg-[#0C2922]"] {
+    background-color: #d1fae5;
+    border-color: rgba(5, 150, 105, 0.26);
+  }
+  html.light [class~="bg-[#0E352C]"] {
+    background-color: #e0f2fe;
+    border-color: rgba(2, 132, 199, 0.28);
+  }
+  html.light :is([class~="text-emerald-200"], [class~="text-emerald-300"], [class~="text-[#20D9B7]"], [class~="text-[#20D9B7]/80"]) {
+    color: #065f46;
   }
 
   /* Primary Obsidian Ink in Light Mode */

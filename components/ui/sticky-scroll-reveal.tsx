@@ -58,7 +58,7 @@ export const StickyScroll = ({
             )}
           >
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-xs font-mono font-bold text-[#2DE1C2] bg-[#2DE1C2]/10 px-2.5 py-0.5 rounded border border-[#2DE1C2]/20">
+              <span className="text-xs font-mono font-bold text-[#2DE1C2] bg-[#2DE1C2]/10 px-2.5 py-0.5 rounded border border-white/30">
                 {item.category}
               </span>
               <span className="text-xs font-mono text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">

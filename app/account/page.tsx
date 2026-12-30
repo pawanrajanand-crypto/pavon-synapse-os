@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { SaasSubpageShell } from "@/components/ui/saas-subpage-shell";
 import { useAuth } from "@/components/context/auth-context";
+import { getSupabaseBrowserClient } from "@/lib/supabase";
 import { buildEra835Csv, openExecutivePdfBrief } from "@/lib/era-835-audit-engine";
 import {
   CreditCard,
@@ -48,19 +49,26 @@ function AccountContent() {
     setPortalLoading(true);
     setPortalError(null);
     try {
+      const sb = getSupabaseBrowserClient();
+      const sessionData = sb ? await sb.auth.getSession() : null;
+      const accessToken = sessionData?.data.session?.access_token;
+      if (!accessToken) {
+        throw new Error("Please sign in to access the Stripe billing portal.");
+      }
+
       const res = await fetch("/api/stripe/portal", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          customerId: profile?.stripe_customer_id,
-          email: user?.email,
-        }),
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({}),
       });
       const json = (await res.json()) as { url?: string; error?: string };
       if (!res.ok || !json.url) {
         throw new Error(json.error || "Could not open Stripe billing portal.");
       }
-      window.location.href = json.url;
+      window.location.assign(json.url);
     } catch (err) {
       setPortalError(err instanceof Error ? err.message : "Billing portal unavailable.");
     } finally {
@@ -82,7 +90,7 @@ function AccountContent() {
     <main className="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 pb-28 space-y-8">
       {/* Stripe Checkout Return Banner */}
       {checkoutState === "success" && (
-        <div className="p-5 rounded-2xl bg-[#34E8B8]/12 border border-[#34E8B8]/40 flex flex-wrap items-center justify-between gap-4">
+        <div className="p-5 rounded-2xl bg-[#34E8B8]/12 border border-white/40 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <CheckCircle2 className="w-5 h-5 text-[#34E8B8] shrink-0 mt-0.5" />
             <div>
@@ -188,14 +196,14 @@ function AccountContent() {
         </div>
 
         {/* Subscription & Billing Card */}
-        <div className="lg:col-span-5 rounded-3xl border border-[#34E8B8]/30 saas-surface p-6 flex flex-col justify-between gap-4">
+        <div className="lg:col-span-5 rounded-3xl border border-white/30 saas-surface p-6 flex flex-col justify-between gap-4">
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-mono font-bold text-[#67E3F9] uppercase tracking-widest flex items-center gap-1.5">
                 <CreditCard className="w-3.5 h-3.5" />
                 Active Subscription
               </span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#34E8B8]/12 border border-[#34E8B8]/35 text-[#34E8B8] uppercase">
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#34E8B8]/12 border border-white/35 text-[#34E8B8] uppercase">
                 {profile?.subscription_status || "Sandbox"}
               </span>
             </div>
@@ -257,7 +265,7 @@ function AccountContent() {
           </div>
           <Link
             href="/#edi-developer"
-            className="px-3.5 py-2 rounded-xl bg-[#34E8B8]/12 hover:bg-[#34E8B8]/20 border border-[#34E8B8]/35 text-[#34E8B8] font-mono text-xs font-semibold"
+            className="px-3.5 py-2 rounded-xl bg-[#34E8B8]/12 hover:bg-[#34E8B8]/20 border border-white/35 text-[#34E8B8] font-mono text-xs font-semibold"
           >
             + New 835 Batch Audit
           </Link>
@@ -284,7 +292,7 @@ function AccountContent() {
                     <span className="font-heading font-medium text-sm text-[#F2F6FA] truncate">
                       {row.file_label}
                     </span>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#34E8B8]/12 border border-[#34E8B8]/30 text-[#34E8B8]">
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#34E8B8]/12 border border-white/30 text-[#34E8B8]">
                       {row.phi_redactions_applied} PHI Redacted · Safe Harbor
                     </span>
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#0E1729] border border-[#1E293B] text-slate-400 uppercase">

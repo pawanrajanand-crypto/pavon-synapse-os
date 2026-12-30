@@ -346,7 +346,7 @@ export function FuturePreventionLab({ embedded = false }: { embedded?: boolean }
       className={
         embedded
           ? "rounded-2xl border border-[#1E293B] bg-[#070B13] overflow-hidden"
-          : "mt-10 rounded-3xl border border-[#34E8B8]/30 bg-[#070B13] shadow-[0_20px_70px_rgba(0,0,0,0.65)] overflow-hidden"
+          : "mt-10 rounded-3xl border border-white/30 bg-[#070B13] shadow-[0_20px_70px_rgba(0,0,0,0.65)] overflow-hidden"
       }
     >
       {/* Top 2px Accent */}
@@ -361,7 +361,7 @@ export function FuturePreventionLab({ embedded = false }: { embedded?: boolean }
               2026–2027 Future Denial Prevention Lab · Regulatory &amp; AI Frontier
             </div>
             <h3 className="text-xl sm:text-2xl font-heading font-medium text-[#F2F6FA] tracking-[-0.01em] leading-[1.24] text-balance">
-              Next-Generation Prevention: <span className="text-clinical-gradient">CMS-0057-F, Closed-Loop EHR &amp; Silent Leak Defense</span>
+              Prevention &amp; Compliance: <span className="text-clinical-gradient">CMS-0057-F, EHR Checks &amp; Underpayment Audits</span>
             </h3>
             <p className="text-xs sm:text-sm text-[#94A3B8] mt-2 font-body max-w-[68ch] leading-[1.68] text-pretty">
               Go beyond reactive appeals — test federal 2027 FHIR Prior Auth APIs, generate upstream EHR hard-stop tickets, catch silent E&amp;M downcoding, and cure CO-50 at the physician note.
@@ -369,7 +369,7 @@ export function FuturePreventionLab({ embedded = false }: { embedded?: boolean }
           </div>
 
           <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] shrink-0">
-            <span className="px-2.5 py-1 rounded-lg bg-[#0B1220] border border-[#34E8B8]/30 text-[#34E8B8] whitespace-nowrap shrink-0">
+            <span className="px-2.5 py-1 rounded-lg bg-[#0B1220] border border-white/30 text-[#34E8B8] whitespace-nowrap shrink-0">
               Jan 2027 FHIR Ready
             </span>
             <span className="px-2.5 py-1 rounded-lg bg-[#0B1220] border border-[#1E293B] text-[#94A3B8] whitespace-nowrap shrink-0">
@@ -423,7 +423,7 @@ export function FuturePreventionLab({ embedded = false }: { embedded?: boolean }
                 onClick={() => setActiveTab(t.id)}
                 className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                   active
-                    ? "bg-[#101C33] border-[#34E8B8]/60 shadow-[0_0_20px_rgba(52,232,184,0.12)]"
+                    ? "bg-[#101C33] border-white/60 shadow-[0_0_20px_rgba(255,255,255,0.12)]"
                     : "bg-[#070B13]/80 border-[#1E293B] hover:border-[#67E3F9]/40 hover:bg-[#0B1220]"
                 }`}
               >
@@ -461,7 +461,7 @@ export function FuturePreventionLab({ embedded = false }: { embedded?: boolean }
                     className={`px-3 py-1.5 rounded-lg text-xs font-mono border transition-all cursor-pointer ${
                       idx === fhirScenarioIdx
                         ? sc.cmsCovered
-                          ? "bg-[#34E8B8]/15 border-[#34E8B8]/55 text-[#34E8B8] font-bold"
+                          ? "bg-[#34E8B8]/15 border-white/55 text-[#34E8B8] font-bold"
                           : "bg-[#F2C97D]/15 border-[#F2C97D]/55 text-[#F2C97D] font-bold"
                         : "bg-[#0B1220] border-[#1E293B] text-[#94A3B8] hover:text-[#F2F6FA]"
                     }`}
@@ -482,7 +482,7 @@ export function FuturePreventionLab({ embedded = false }: { embedded?: boolean }
                       <span
                         className={`px-2 py-0.5 rounded border text-[10px] font-bold ${
                           fhirScenario.cmsCovered
-                            ? "bg-[#34E8B8]/15 border-[#34E8B8]/40 text-[#34E8B8]"
+                            ? "bg-[#34E8B8]/15 border-white/40 text-[#34E8B8]"
                             : "bg-[#F2C97D]/15 border-[#F2C97D]/40 text-[#F2C97D]"
                         }`}
                       >
@@ -595,7 +595,7 @@ export function FuturePreventionLab({ embedded = false }: { embedded?: boolean }
                             className={`p-3.5 rounded-xl border space-y-1.5 ${
                               isCmsViolation
                                 ? "bg-[#FB7D95]/10 border-[#FB7D95]/40"
-                                : "bg-[#34E8B8]/10 border-[#34E8B8]/40"
+                                : "bg-[#34E8B8]/10 border-white/40"
                             }`}
                           >
                             <div
@@ -672,7 +672,7 @@ export function FuturePreventionLab({ embedded = false }: { embedded?: boolean }
                       onClick={() => setVaccineIdx(idx)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-mono border cursor-pointer transition-all ${
                         idx === vaccineIdx
-                          ? "bg-[#34E8B8]/15 border-[#34E8B8]/55 text-[#34E8B8] font-bold"
+                          ? "bg-[#34E8B8]/15 border-white/55 text-[#34E8B8] font-bold"
                           : "bg-[#0B1220] border-[#1E293B] text-[#94A3B8] hover:text-[#F2F6FA]"
                       }`}
                     >
@@ -724,7 +724,7 @@ export function FuturePreventionLab({ embedded = false }: { embedded?: boolean }
                       {vaccine.triggerLogic}
                     </p>
                   </div>
-                  <div className="p-3.5 rounded-xl bg-[#070B13] border border-[#34E8B8]/30 space-y-1.5">
+                  <div className="p-3.5 rounded-xl bg-[#070B13] border border-white/30 space-y-1.5">
                     <span className="text-[11px] font-mono uppercase text-[#34E8B8] font-bold">
                       Preventive Hard-Stop Action
                     </span>
@@ -806,7 +806,7 @@ export function FuturePreventionLab({ embedded = false }: { embedded?: boolean }
                       <span className="text-[10px] text-[#94A3B8] uppercase block">Payer 835 Remit</span>
                       <span className="text-lg font-bold text-[#FB7D95]">${downcode.paidAmount}</span>
                     </div>
-                    <div className="p-3 rounded-xl bg-[#070B13] border border-[#34E8B8]/35">
+                    <div className="p-3 rounded-xl bg-[#070B13] border border-white/35">
                       <span className="text-[10px] text-[#94A3B8] uppercase block">Recoverable Variance</span>
                       <span className="text-lg font-bold text-[#34E8B8]">+${downcode.leakPerClaim}</span>
                     </div>
@@ -933,7 +933,7 @@ export function FuturePreventionLab({ embedded = false }: { embedded?: boolean }
                       className={`px-2.5 py-0.5 rounded font-bold border ${
                         cdiMode === "raw"
                           ? "bg-[#FB7D95]/15 border-[#FB7D95]/40 text-[#FB7D95]"
-                          : "bg-[#34E8B8]/15 border-[#34E8B8]/40 text-[#34E8B8]"
+                          : "bg-[#34E8B8]/15 border-white/40 text-[#34E8B8]"
                       }`}
                     >
                       {cdiMode === "raw"
@@ -946,7 +946,7 @@ export function FuturePreventionLab({ embedded = false }: { embedded?: boolean }
                     className={`p-4 rounded-xl border text-sm leading-relaxed font-body ${
                       cdiMode === "raw"
                         ? "bg-[#070B13] border-[#FB7D95]/30 text-[#CBD5E1]"
-                        : "bg-[#070B13] border-[#34E8B8]/35 text-[#F2F6FA]"
+                        : "bg-[#070B13] border-white/35 text-[#F2F6FA]"
                     }`}
                   >
                     &ldquo;{cdiMode === "raw" ? cdi.rawNote : cdi.enrichedNote}&rdquo;

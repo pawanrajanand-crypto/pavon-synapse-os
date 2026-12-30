@@ -42,11 +42,11 @@ export function StatefulButton({
       className={cn(
         "relative inline-flex items-center justify-center px-4 py-2.5 rounded-xl font-semibold text-xs font-mono transition-all duration-300 min-w-[170px]",
         status === "idle" &&
-          "bg-[#2DE1C2] hover:bg-[#25CBAE] text-[#04120F] shadow-[0_0_15px_rgba(45,225,194,0.3)]",
+          "bg-[#2DE1C2] hover:bg-[#25CBAE] text-[#04120F] shadow-[0_0_15px_rgba(255,255,255,0.3)]",
         status === "loading" &&
           "bg-[#101A2F] text-slate-300 border border-[#223356] cursor-wait",
         status === "success" &&
-          "bg-emerald-500 text-[#04120F] shadow-[0_0_15px_rgba(16,185,129,0.3)]",
+          "bg-emerald-500 text-[#04120F] shadow-[0_0_15px_rgba(255,255,255,0.3)]",
         className
       )}
     >

@@ -94,10 +94,10 @@ export const InfiniteMovingCards = ({
         {items.map((item, idx) => (
           <li
             key={item.name + idx}
-            className="w-[280px] sm:w-[320px] max-w-full relative rounded-xl border border-[#223356] bg-[#0B1220]/90 px-5 py-4 shrink-0 transition-colors hover:border-[#2DE1C2]/40"
+            className="w-[280px] sm:w-[320px] max-w-full relative rounded-xl border border-[#223356] bg-[#0B1220]/90 px-5 py-4 shrink-0 transition-colors hover:border-white/45"
           >
             <div className="flex items-center justify-between mb-2">
-              <span className="text-[11px] font-mono text-[#2DE1C2] bg-[#2DE1C2]/10 px-2 py-0.5 rounded border border-[#2DE1C2]/20">
+              <span className="text-[11px] font-mono text-[#2DE1C2] bg-[#2DE1C2]/10 px-2 py-0.5 rounded border border-white/30">
                 {item.category || "EHR / PM"}
               </span>
               <span className="text-[10px] text-slate-400 uppercase tracking-wider font-mono">

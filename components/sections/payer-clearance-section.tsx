@@ -237,7 +237,7 @@ export function PayerClearanceSection() {
   const verdictUi =
     activeScenario.verdict === "CLEARED"
       ? {
-          badge: "bg-[#34E8B8]/15 border-[#34E8B8]/40 text-[#34E8B8]",
+          badge: "bg-white/10 border-white/45 text-[#34E8B8]",
           label: "CLEARED FOR CHECK-IN",
           icon: CheckCircle2,
         }
@@ -258,9 +258,9 @@ export function PayerClearanceSection() {
   return (
     <section
       id="payer-intelligence"
-      className="py-16 sm:py-22 bg-[#070B13] border-b border-[#1E293B] relative overflow-hidden"
+      className="py-12 sm:py-16 bg-[#070B13] border-b border-[#1E293B] relative overflow-hidden"
     >
-      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-8">
+      <div className="w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-8">
         {/* Crisp SaaS Header */}
         <SaasReveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
           <div className="max-w-2xl">
@@ -311,10 +311,10 @@ export function PayerClearanceSection() {
                       key={opt.id}
                       type="button"
                       onClick={() => setSortBy(opt.id)}
-                      className={`px-2 py-1 rounded-lg border transition-colors cursor-pointer ${
+                      className={`tab-bubble-outpush px-2.5 py-1 rounded-full border transition-all cursor-pointer ${
                         sortBy === opt.id
-                          ? "bg-[#34E8B8]/15 border-[#34E8B8]/40 text-[#34E8B8] font-bold"
-                          : "bg-[#0B1220] border-[#1E293B] text-slate-400 hover:text-white"
+                          ? "tab-bubble-active bg-gradient-to-b from-white/25 to-white/15 border-white/70 text-white font-bold"
+                          : "bg-[#0B1220] border-white/15 text-slate-400 hover:text-white hover:border-white/40"
                       }`}
                     >
                       {opt.label}
@@ -344,8 +344,8 @@ export function PayerClearanceSection() {
                       }}
                       className={`w-full text-left p-3.5 rounded-xl border transition-all cursor-pointer ${
                         isPicked
-                          ? "bg-[#111D35] border-[#34E8B8]/45 shadow-[0_0_24px_rgba(52,232,184,0.10)]"
-                          : "bg-[#080E1B] border-[#1E293B] hover:border-slate-600"
+                          ? "bg-[#111D35] border-white/55 shadow-[0_0_24px_rgba(255,255,255,0.14)]"
+                          : "bg-[#080E1B] border-white/12 hover:border-white/35"
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
@@ -364,7 +364,7 @@ export function PayerClearanceSection() {
                                 ? "bg-[#FB7D95]/12 border-[#FB7D95]/35 text-[#FB7D95]"
                                 : row.cmsClockCompliance === "Monitored"
                                 ? "bg-[#F2C97D]/12 border-[#F2C97D]/35 text-[#F2C97D]"
-                                : "bg-[#34E8B8]/12 border-[#34E8B8]/35 text-[#34E8B8]"
+                                : "bg-white/10 border-white/35 text-[#34E8B8]"
                             }`}
                           >
                             CMS-0057-F: {row.cmsClockCompliance}
@@ -430,7 +430,7 @@ export function PayerClearanceSection() {
                     Real-time front-desk clearance check before patient check-in
                   </p>
                 </div>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#34E8B8]/12 border border-[#34E8B8]/30 text-[#34E8B8]">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#34E8B8]/12 border border-white/30 text-[#34E8B8]">
                   84ms Wire
                 </span>
               </div>
@@ -446,7 +446,7 @@ export function PayerClearanceSection() {
                       onClick={() => setScenarioId(sc.id)}
                       className={`px-3 py-2 rounded-xl text-left border text-xs transition-all cursor-pointer ${
                         active
-                          ? "bg-[#12203A] border-[#34E8B8]/45 text-[#F2F6FA]"
+                          ? "bg-[#12203A] border-white/45 text-[#F2F6FA]"
                           : "bg-[#080E1B] border-[#1E293B] text-slate-400 hover:text-slate-200"
                       }`}
                     >
@@ -525,7 +525,7 @@ export function PayerClearanceSection() {
                   </div>
 
                   {/* Automated Front-Desk Action */}
-                  <div className="p-3.5 rounded-xl bg-[#0B1426] border border-[#34E8B8]/25 space-y-2">
+                  <div className="p-3.5 rounded-xl bg-[#0B1426] border border-white/30 space-y-2">
                     <div className="flex items-center justify-between text-[10px] font-mono text-[#34E8B8] font-bold uppercase">
                       <span className="flex items-center gap-1">
                         <Sparkles className="w-3 h-3" />

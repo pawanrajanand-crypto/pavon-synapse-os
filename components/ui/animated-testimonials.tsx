@@ -59,8 +59,8 @@ export const AnimatedTestimonials = ({
               onClick={() => setActive(idx)}
               className={`px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition-all border ${
                 idx === active
-                  ? "bg-[#34E8B8]/15 border-[#34E8B8]/50 text-[#34E8B8]"
-                  : "bg-[#070B13] border-[#1E293B] text-[#94A3B8] hover:text-[#F2F6FA] hover:border-[#34E8B8]/30"
+                  ? "bg-[#34E8B8]/15 border-white/50 text-[#34E8B8]"
+                  : "bg-[#070B13] border-[#1E293B] text-[#94A3B8] hover:text-[#F2F6FA] hover:border-white/45"
               }`}
             >
               {sc.codeBadge}
@@ -98,7 +98,7 @@ export const AnimatedTestimonials = ({
                 </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#070B13] border border-[#34E8B8]/30 space-y-2">
+              <div className="p-4 rounded-2xl bg-[#070B13] border border-white/30 space-y-2">
                 <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#34E8B8]">
                   <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                   <span>DCR Autonomous Cure</span>
@@ -126,7 +126,7 @@ export const AnimatedTestimonials = ({
                 <button
                   type="button"
                   onClick={handlePrev}
-                  className="w-9 h-9 rounded-xl bg-[#101A2F] border border-[#223356] flex items-center justify-center text-slate-300 hover:text-white hover:border-[#34E8B8]/60 transition-colors"
+                  className="w-9 h-9 rounded-xl bg-[#101A2F] border border-[#223356] flex items-center justify-center text-slate-300 hover:text-white hover:border-white/60 transition-colors"
                   aria-label="Previous Playbook"
                 >
                   <ArrowLeft className="w-4 h-4" />
@@ -134,7 +134,7 @@ export const AnimatedTestimonials = ({
                 <button
                   type="button"
                   onClick={handleNext}
-                  className="w-9 h-9 rounded-xl bg-[#101A2F] border border-[#223356] flex items-center justify-center text-slate-300 hover:text-white hover:border-[#34E8B8]/60 transition-colors"
+                  className="w-9 h-9 rounded-xl bg-[#101A2F] border border-[#223356] flex items-center justify-center text-slate-300 hover:text-white hover:border-white/60 transition-colors"
                   aria-label="Next Playbook"
                 >
                   <ArrowRight className="w-4 h-4" />

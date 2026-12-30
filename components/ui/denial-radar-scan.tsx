@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { ShieldAlert, Crosshair, Sparkles, CheckCircle2 } from "lucide-react";
+import { Crosshair } from "lucide-react";
 import { useAiMode } from "@/components/context/ai-mode-context";
 
 interface DenialTarget {
@@ -31,7 +31,7 @@ const TARGETS: DenialTarget[] = [
 ];
 
 export function DenialRadarScan({ className = "" }: { className?: string }) {
-  const { isAiMode, mode } = useAiMode();
+  useAiMode();
   const [selectedTarget, setSelectedTarget] = useState<DenialTarget>(TARGETS[0]);
 
   // Rotate selected target every 3.5s automatically if not interacting
@@ -58,7 +58,7 @@ export function DenialRadarScan({ className = "" }: { className?: string }) {
         <div className="absolute inset-0 rounded-full border border-[#1E293B]" />
         <div className="absolute inset-8 rounded-full border border-[#1E293B]/70" />
         <div className="absolute inset-16 rounded-full border border-[#1E293B]/50" />
-        <div className="absolute inset-24 rounded-full border border-[#20D9B7]/20" />
+        <div className="absolute inset-24 rounded-full border border-white/30" />
 
         {/* Crosshair Lines */}
         <div className="absolute inset-x-0 top-1/2 h-[1px] bg-[#1E293B]" />
@@ -136,7 +136,7 @@ export function DenialRadarScan({ className = "" }: { className?: string }) {
                 {selectedTarget.name}
               </span>
             </div>
-            <div className="text-xs px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-bold">
+            <div className="text-xs px-2 py-0.5 rounded bg-emerald-500/10 border border-white/30 text-emerald-400 font-bold">
               {selectedTarget.winRate} Overturn Likelihood
             </div>
           </div>

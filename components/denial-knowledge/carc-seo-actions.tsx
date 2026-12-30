@@ -24,7 +24,7 @@ export function CarcSeoActions({ code, name, category }: CarcSeoActionsProps) {
             })
           )
         }
-        className="saas-cta-shimmer px-5 py-3 rounded-xl bg-gradient-to-r from-[#34E8B8] to-[#67E3F9] text-[#060B14] font-mono font-bold text-xs inline-flex items-center gap-2 shadow-[0_6px_24px_rgba(52,232,184,0.28)] cursor-pointer transition-all"
+        className="saas-cta-shimmer px-5 py-3 rounded-xl bg-gradient-to-r from-[#34E8B8] to-[#67E3F9] text-[#060B14] font-mono font-bold text-xs inline-flex items-center gap-2 shadow-[0_6px_24px_rgba(255,255,255,0.28)] cursor-pointer transition-all"
       >
         <Bot className="w-4 h-4" />
         <span>Draft {code} Appeal With PavON AI</span>
@@ -42,7 +42,7 @@ export function CarcSeoActions({ code, name, category }: CarcSeoActionsProps) {
             })
           )
         }
-        className="px-4 py-3 rounded-xl liquid-glass-pill border border-[#34E8B8]/35 hover:border-[#34E8B8]/70 text-[#34E8B8] hover:text-white font-mono font-semibold text-xs inline-flex items-center gap-2 cursor-pointer transition-colors"
+        className="px-4 py-3 rounded-xl liquid-glass-pill border border-white/35 hover:border-white/70 text-[#34E8B8] hover:text-white font-mono font-semibold text-xs inline-flex items-center gap-2 cursor-pointer transition-colors"
       >
         <FileSpreadsheet className="w-4 h-4" />
         <span>Request Free 835 Audit for {code}</span>

@@ -82,26 +82,26 @@ const PAINS = [
   {
     id: "bots",
     label: "CO-50 Medical Necessity & Payer Bots",
-    agents: "STRIKER Counter-AI + PavON LCD/NCD Appeal Engine",
-    kpiTarget: "Lift overturn win rate to 84%+ at 140ms drafting latency",
+    agents: "Payer Defense + LCD/NCD Appeal Drafting",
+    kpiTarget: "Target faster policy-backed appeal drafting and consistent citations",
   },
   {
     id: "downcoding",
     label: "Silent CO-45 Downcoding & PLB Offsets",
-    agents: "STRIKER Fee Sentinel + Multi-Claim 835 Batch Auditor",
-    kpiTarget: "Recover 1.4–2.8% hidden underpayment variance on E&M & surgical lines",
+    agents: "Fee-Schedule Audit + Multi-Claim 835 Batch Review",
+    kpiTarget: "Flag underpayment variance against uploaded fee schedules and PLB adjustments",
   },
   {
     id: "scrub",
     label: "CO-16 / CO-97 Front-End Coding & Modifiers",
-    agents: "AEGIS 6-Gate 837P Firewall (NPI + NCCI Mod 25/59/XS)",
-    kpiTarget: "Push First-Pass Clean Claim Rate above 98.0%",
+    agents: "6-Gate 837P Scrubber (NPI, FY2026 ICD-10, NCCI Modifiers)",
+    kpiTarget: "Catch preventable formatting, auth, and coding errors before submission",
   },
   {
     id: "ar",
     label: "60+ Day Aged A/R & Staff Burnout",
-    agents: "PavON Yield-Ranked Queue + Executive PDF/CSV Worklists",
-    kpiTarget: "Deliver 3.8× cash collected per analyst hour & cut touch time 89%",
+    agents: "Prioritized Denial Queue + Executive PDF/CSV Worklists",
+    kpiTarget: "Focus analyst time on higher-dollar, recoverable denials first",
   },
 ] as const;
 
@@ -117,7 +117,7 @@ export function ClientPilotSection() {
 
   const charterText = useMemo(() => {
     return [
-      "DENIAL CONTROL ROOM OS 4.2 — 14-DAY READ-ONLY PILOT CHARTER",
+      "DENIAL CONTROL ROOM — 14-DAY READ-ONLY PILOT CHARTER",
       `Target EHR / PM Stack: ${ehrInfo.id} (${ehrInfo.connector})`,
       `Monthly Claim Volume: ${volInfo.label}`,
       `Primary Bottleneck: ${painInfo.label}`,
@@ -139,13 +139,13 @@ export function ClientPilotSection() {
   return (
     <section
       id="pilot"
-      className="py-16 sm:py-20 lg:py-24 bg-[#060A13] border-b border-[#1E293B] relative overflow-hidden"
+      className="scroll-mt-24 py-12 sm:py-14 lg:py-16 bg-[#060A13] border-b border-[#1E293B] relative overflow-hidden"
     >
-      <div className="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-10">
+      <div className="w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-10">
         {/* Section Header */}
         <SaasReveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#34E8B8]/12 border border-[#34E8B8]/30 text-[#34E8B8] text-[11px] font-mono font-semibold uppercase tracking-widest mb-3.5">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.08] border border-white/35 text-[#34E8B8] text-[11px] font-mono font-semibold uppercase tracking-widest mb-3.5">
               <Rocket className="w-3.5 h-3.5" />
               30-Day Non-Invasive Rollout · Zero IT Backlog
             </div>
@@ -228,10 +228,10 @@ export function ClientPilotSection() {
                         key={e.id}
                         type="button"
                         onClick={() => setSelectedEhr(e.id)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-mono font-semibold border transition-all cursor-pointer ${
+                        className={`tab-bubble-outpush px-3 py-1.5 rounded-full text-xs font-mono font-semibold border transition-all cursor-pointer ${
                           selectedEhr === e.id
-                            ? "bg-[#34E8B8] text-[#070B13] border-[#34E8B8]"
-                            : "bg-[#0B1426] text-slate-300 border-[#1E293B] hover:border-slate-500"
+                            ? "tab-bubble-active bg-gradient-to-b from-[#5FF5CE] to-[#34E8B8] text-[#070B13] border-white/75"
+                            : "bg-[#0B1426] text-slate-300 border-white/15 hover:border-white/45"
                         }`}
                       >
                         {e.id}
@@ -251,10 +251,10 @@ export function ClientPilotSection() {
                         key={v.id}
                         type="button"
                         onClick={() => setSelectedVol(v.id)}
-                        className={`px-3 py-2 rounded-xl text-xs font-mono font-semibold border transition-all cursor-pointer ${
+                        className={`tab-bubble-outpush px-3 py-2 rounded-2xl text-xs font-mono font-semibold border transition-all cursor-pointer ${
                           selectedVol === v.id
-                            ? "bg-[#67E3F9]/15 text-[#67E3F9] border-[#67E3F9]/50"
-                            : "bg-[#0B1426] text-slate-300 border-[#1E293B] hover:border-slate-500"
+                            ? "tab-bubble-active bg-gradient-to-b from-[#67E3F9]/25 to-[#34E8B8]/15 text-[#67E3F9] border-[#67E3F9]/65"
+                            : "bg-[#0B1426] text-slate-300 border-[#1E293B] hover:border-cyan-400/50"
                         }`}
                       >
                         {v.label}
@@ -276,8 +276,8 @@ export function ClientPilotSection() {
                         onClick={() => setSelectedPain(p.id)}
                         className={`px-3.5 py-2.5 rounded-xl text-left text-xs border transition-all cursor-pointer ${
                           selectedPain === p.id
-                            ? "bg-[#111E36] text-[#F2F6FA] border-[#34E8B8]/50 font-semibold"
-                            : "bg-[#0B1426] text-slate-400 border-[#1E293B] hover:text-slate-200"
+                            ? "bg-[#111E36] text-[#F2F6FA] border-white/60 font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]"
+                            : "bg-[#0B1426] text-slate-400 border-white/15 hover:text-slate-200 hover:border-white/40"
                         }`}
                       >
                         {p.label}
@@ -294,12 +294,12 @@ export function ClientPilotSection() {
                     <Sparkles className="w-3.5 h-3.5 text-[#34E8B8]" />
                     Tailored Pilot Charter
                   </span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#34E8B8]/12 border border-[#34E8B8]/30 text-[#34E8B8]">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#34E8B8]/12 border border-white/30 text-[#34E8B8]">
                     14-Day Proof
                   </span>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-[#0B1426] border border-[#34E8B8]/30">
+                <div className="p-3.5 rounded-xl bg-[#0B1426] border border-white/30">
                   <div className="text-[10px] font-mono text-slate-400 uppercase">
                     Modeled 90-Day Cash Unlock ({volInfo.label})
                   </div>

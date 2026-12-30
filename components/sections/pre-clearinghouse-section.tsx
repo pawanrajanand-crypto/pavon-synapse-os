@@ -6,11 +6,14 @@ import { MotionHeader } from "@/components/ui/motion-header";
 import {
   SAMPLE_837P_PRESETS,
   scrubEdi837pBatch,
+  DEMO_EVALUATION_DATE,
   type AlertSeverity,
   type GateStatusValue,
   type GateVerdict,
   type ScrubBatchResponse,
 } from "@/lib/pre-clearinghouse-engine";
+import { scrubX12PhiInBrowser } from "@/lib/phi-safe-harbor-scrubber";
+import { EdiAutoFixPanel } from "@/components/edi/edi-autofix-panel";
 import {
   AlertTriangle,
   Bot,
@@ -32,7 +35,7 @@ function verdictBadgeClasses(verdict: GateVerdict): string {
   if (verdict === "HOLD_FOR_AI_POLICY_REVIEW") {
     return "bg-amber-500/15 text-amber-300 border-amber-500/35";
   }
-  return "bg-emerald-500/15 text-emerald-400 border-emerald-500/35";
+  return "bg-emerald-500/15 text-emerald-400 border-white/35";
 }
 
 function gateStatusClasses(status: GateStatusValue): string {
@@ -42,7 +45,7 @@ function gateStatusClasses(status: GateStatusValue): string {
   if (status === "HOLD_FOR_AI" || status === "WARN") {
     return "bg-amber-500/15 border-amber-500/40 text-amber-300";
   }
-  return "bg-emerald-500/12 border-emerald-500/35 text-emerald-400";
+  return "bg-emerald-500/12 border-white/35 text-emerald-400";
 }
 
 function severityClasses(severity: AlertSeverity): string {
@@ -58,7 +61,7 @@ function severityClasses(severity: AlertSeverity): string {
 export function PreClearinghouseSection({ embedded = false }: { embedded?: boolean } = {}) {
   const [activePresetIdx, setActivePresetIdx] = useState(0);
   const [rawEdi, setRawEdi] = useState(SAMPLE_837P_PRESETS[0].rawEdi);
-  const [evaluationDate, setEvaluationDate] = useState("2026-12-05");
+  const [evaluationDate, setEvaluationDate] = useState(DEMO_EVALUATION_DATE);
   const [selectedClaimIdx, setSelectedClaimIdx] = useState(0);
   const [viewMode, setViewMode] = useState<"structured" | "json">("structured");
   const [copied, setCopied] = useState(false);
@@ -74,6 +77,134 @@ export function PreClearinghouseSection({ embedded = false }: { embedded?: boole
     error: null,
     response: null,
   });
+
+  const [npiLookup, setNpiLookup] = useState<{
+    loading: boolean;
+    npi: string;
+    message: string | null;
+    tone: "ok" | "warn" | "error";
+  }>({ loading: false, npi: "", message: null, tone: "ok" });
+
+  const [lcdLookup, setLcdLookup] = useState<{
+    loading: boolean;
+    cpt: string;
+    message: string | null;
+    lcds: Array<{ lcdId: string; docType?: string; title: string; contractor: string; url: string | null }>;
+    error: string | null;
+  }>({ loading: false, cpt: "", message: null, lcds: [], error: null });
+
+  const [persistCrossBatch, setPersistCrossBatch] = useState(false);
+  const [fpStoreCount, setFpStoreCount] = useState<number | null>(null);
+
+  const handleLookupLcdLive = async (cpt: string) => {
+    setLcdLookup({ loading: true, cpt, message: null, lcds: [], error: null });
+    try {
+      const res = await fetch(`/api/lcd-lookup?cpt=${encodeURIComponent(cpt)}&state=TX`);
+      const json = (await res.json()) as {
+        ok?: boolean;
+        matchMode?: string;
+        matchCount?: number;
+        totalStateFinalLcds?: number;
+        totalStateArticles?: number;
+        lcds?: Array<{ lcdId: string; docType?: string; title: string; contractor: string; url: string | null }>;
+        error?: string;
+      };
+      if (!res.ok || !json.ok) {
+        setLcdLookup({
+          loading: false,
+          cpt,
+          message: null,
+          lcds: [],
+          error: json.error || `CMS Coverage API returned HTTP ${res.status}`,
+        });
+        return;
+      }
+      const modeLabel =
+        json.matchMode === "keyword-lcd-and-article"
+          ? `${json.matchCount ?? 0} TX LCD/Article matches for CPT ${cpt} (${json.totalStateFinalLcds ?? 0} LCDs + ${json.totalStateArticles ?? 0} Articles)`
+          : `CMS TX Final LCDs (${json.totalStateFinalLcds ?? 0} active)`;
+      setLcdLookup({
+        loading: false,
+        cpt,
+        message: modeLabel,
+        lcds: (json.lcds ?? []).slice(0, 3),
+        error: null,
+      });
+    } catch {
+      setLcdLookup({
+        loading: false,
+        cpt,
+        message: null,
+        lcds: [],
+        error: "Network error contacting /api/lcd-lookup.",
+      });
+    }
+  };
+
+  const handleClearFingerprints = async () => {
+    await fetch("/api/scrub-837p/fingerprints", { method: "DELETE" });
+    setFpStoreCount(0);
+  };
+
+  const handleVerifyNpiLive = async (npi: string) => {
+    setNpiLookup({ loading: true, npi, message: null, tone: "ok" });
+    try {
+      const res = await fetch(`/api/npi-verify?npi=${encodeURIComponent(npi)}`);
+      const json = (await res.json()) as {
+        ok?: boolean;
+        luhnValid?: boolean;
+        found?: boolean;
+        name?: string;
+        entityType?: string;
+        status?: string;
+        taxonomy?: { code: string; description: string } | null;
+        location?: { city: string; state: string } | null;
+        error?: string;
+      };
+      if (!res.ok || !json.ok) {
+        setNpiLookup({
+          loading: false,
+          npi,
+          message: json.error || `CMS NPPES returned HTTP ${res.status}`,
+          tone: "error",
+        });
+        return;
+      }
+      if (!json.luhnValid) {
+        setNpiLookup({
+          loading: false,
+          npi,
+          message: "Failed CMS Luhn checksum (invalid 10-digit NPI).",
+          tone: "error",
+        });
+        return;
+      }
+      if (!json.found) {
+        setNpiLookup({
+          loading: false,
+          npi,
+          message: "Luhn-valid checksum, but not found in live CMS NPPES v2.1 registry.",
+          tone: "warn",
+        });
+        return;
+      }
+      const loc = json.location ? ` · ${json.location.city}, ${json.location.state}` : "";
+      const tax = json.taxonomy?.description ? ` · ${json.taxonomy.description}` : "";
+      setNpiLookup({
+        loading: false,
+        npi,
+        message: `CMS Active (${json.status}): ${json.name} · ${json.entityType}${tax}${loc}`,
+        tone: "ok",
+      });
+    } catch {
+      setNpiLookup({
+        loading: false,
+        npi,
+        message: "Network error contacting /api/npi-verify.",
+        tone: "error",
+      });
+    }
+  };
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -116,7 +247,9 @@ export function PreClearinghouseSection({ embedded = false }: { embedded?: boole
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === "string") {
-        setRawEdi(reader.result);
+        // Zero-PHI Safe Harbor: scrub NM1*QC/IL names, DMG DOBs, N3/N4 addresses & SSNs locally in browser
+        const safe = scrubX12PhiInBrowser(reader.result);
+        setRawEdi(safe.scrubbedEdi);
         setSelectedClaimIdx(0);
         setApiState((prev) => ({ ...prev, response: null, error: null }));
       }
@@ -128,15 +261,25 @@ export function PreClearinghouseSection({ embedded = false }: { embedded?: boole
     setApiState((prev) => ({ ...prev, loading: true, error: null }));
     const started = performance.now();
     try {
+      // Zero-PHI Safe Harbor: always de-identify X12 patient segments locally before network transit
+      const safePayload = scrubX12PhiInBrowser(rawEdi).scrubbedEdi;
       const res = await fetch("/api/scrub-837p", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ rawEdi, evaluationDate }),
+        body: JSON.stringify({
+          rawEdi: safePayload,
+          evaluationDate,
+          persistFingerprints: persistCrossBatch,
+        }),
       });
       const json = (await res.json()) as ScrubBatchResponse & {
         error?: string;
         latency_ms?: number;
+        fingerprint_store?: { added: number; total: number };
       };
+      if (json.fingerprint_store) {
+        setFpStoreCount(json.fingerprint_store.total);
+      }
       if (!res.ok) {
         throw new Error(json.error || `HTTP ${res.status}`);
       }
@@ -190,7 +333,7 @@ export function PreClearinghouseSection({ embedded = false }: { embedded?: boole
         {!embedded && (
           <MotionHeader
             badge={
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#20D9B7]/10 border border-[#20D9B7]/25 text-[#20D9B7] text-xs font-mono font-semibold uppercase tracking-wider mb-2">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#20D9B7]/10 border border-white/30 text-[#20D9B7] text-xs font-mono font-semibold uppercase tracking-wider mb-2">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 6-Gate Pre-Flight Firewall · X12 837P
               </div>
@@ -212,7 +355,7 @@ export function PreClearinghouseSection({ embedded = false }: { embedded?: boole
           className={
             embedded
               ? "rounded-2xl border border-[#1E293B] bg-[#0B1220] p-4 sm:p-6 shadow-xl"
-              : "mt-10 rounded-2xl border border-[#1E293B] hover:border-[#20D9B7]/40 bg-[#0B1220] p-5 md:p-8 shadow-2xl transition-all"
+              : "mt-10 rounded-2xl border border-[#1E293B] hover:border-white/45 bg-[#0B1220] p-5 md:p-8 shadow-2xl transition-all"
           }
         >
           {/* Top Controls */}
@@ -225,7 +368,7 @@ export function PreClearinghouseSection({ embedded = false }: { embedded?: boole
                   onClick={() => handleSelectPreset(idx)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all cursor-pointer ${
                     activePresetIdx === idx
-                      ? "bg-[#2DE1C2] text-[#04120F] shadow-[0_0_14px_rgba(45,225,194,0.3)]"
+                      ? "bg-[#2DE1C2] text-[#04120F] shadow-[0_0_14px_rgba(255,255,255,0.3)]"
                       : "bg-[#101A2F] text-slate-300 border border-[#223356] hover:bg-[#15223D]"
                   }`}
                 >
@@ -274,6 +417,26 @@ export function PreClearinghouseSection({ embedded = false }: { embedded?: boole
                 <Play className="w-3.5 h-3.5" />
                 {apiState.loading ? "Scrubbing..." : "Run /api/scrub-837p"}
               </button>
+
+              <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#101A2F] border border-[#223356] text-slate-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={persistCrossBatch}
+                  onChange={(e) => setPersistCrossBatch(e.target.checked)}
+                  className="accent-[#20D9B7] cursor-pointer"
+                />
+                <span>Cross-Batch Dup{fpStoreCount !== null ? ` (${fpStoreCount})` : ""}</span>
+              </label>
+
+              {fpStoreCount !== null && fpStoreCount > 0 && (
+                <button
+                  type="button"
+                  onClick={handleClearFingerprints}
+                  className="px-2 py-1.5 rounded-lg bg-[#101A2F] border border-rose-500/35 text-rose-300 hover:bg-rose-500/15 cursor-pointer"
+                >
+                  Clear Store
+                </button>
+              )}
             </div>
           </div>
 
@@ -356,7 +519,7 @@ export function PreClearinghouseSection({ embedded = false }: { embedded?: boole
                         {activeBatch.summary.held_for_ai} (${activeBatch.summary.held_dollars.toLocaleString()})
                       </span>
                     </div>
-                    <div className="p-2.5 rounded-lg bg-[#0B1220] border border-emerald-500/30">
+                    <div className="p-2.5 rounded-lg bg-[#0B1220] border border-white/30">
                       <span className="text-[11px] text-slate-400 block">Passed Clean</span>
                       <span className="text-base font-bold text-emerald-400 tabular-nums">
                         {activeBatch.summary.passed} (${activeBatch.summary.clean_dollars.toLocaleString()})
@@ -441,14 +604,80 @@ export function PreClearinghouseSection({ embedded = false }: { embedded?: boole
                               {activeClaim.payer_id}) · Freq{" "}
                               <span className="text-[#35E8FF]">{activeClaim.freq_code}</span>
                             </div>
-                            <div className="text-[11px] text-slate-400">
-                              NPI: <span className="text-white">{activeClaim.active_npi}</span> · Auth:{" "}
-                              <span className="text-white">
-                                {activeClaim.prior_auth || "NONE"}
-                              </span>{" "}
-                              · SHA-256:{" "}
-                              <span className="text-[#35E8FF]">{activeClaim.fingerprint}</span>
+                            <div className="text-[11px] text-slate-400 flex flex-wrap items-center gap-1.5">
+                              <span>
+                                NPI: <span className="text-white">{activeClaim.active_npi}</span>
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => handleVerifyNpiLive(activeClaim.active_npi)}
+                                disabled={npiLookup.loading}
+                                className="px-1.5 py-0.5 rounded bg-[#102447] hover:bg-[#183466] border border-[#35E8FF]/40 text-[10px] text-[#67E3F9] font-semibold cursor-pointer disabled:opacity-50"
+                              >
+                                {npiLookup.loading && npiLookup.npi === activeClaim.active_npi
+                                  ? "Checking CMS…"
+                                  : "Verify NPI (Live CMS)"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const cptMatch = rawEdi.match(/SV1\*HC:([A-Z0-9]{5})/i)?.[1] || "72148";
+                                  void handleLookupLcdLive(cptMatch.toUpperCase());
+                                }}
+                                disabled={lcdLookup.loading}
+                                className="px-1.5 py-0.5 rounded bg-[#0D242B] hover:bg-[#143742] border border-emerald-500/40 text-[10px] text-[#34E8B8] font-semibold cursor-pointer disabled:opacity-50"
+                              >
+                                {lcdLookup.loading ? "Querying LCD…" : "Lookup LCD (Live CMS)"}
+                              </button>
+                              <span>
+                                · Auth:{" "}
+                                <span className="text-white">
+                                  {activeClaim.prior_auth || "NONE"}
+                                </span>{" "}
+                                · SHA-256:{" "}
+                                <span className="text-[#35E8FF]">{activeClaim.fingerprint}</span>
+                              </span>
                             </div>
+                            {lcdLookup.error && (
+                              <div className="text-[10.5px] font-mono px-2 py-1 rounded border bg-rose-500/10 border-rose-500/35 text-rose-300">
+                                {lcdLookup.error}
+                              </div>
+                            )}
+                            {lcdLookup.message && lcdLookup.lcds.length > 0 && (
+                              <div className="text-[10px] font-mono px-2.5 py-1.5 rounded border bg-emerald-500/10 border-emerald-500/35 text-emerald-200 space-y-1">
+                                <div className="font-bold text-[#34E8B8]">{lcdLookup.message}</div>
+                                {lcdLookup.lcds.map((l) => (
+                                  <div key={l.lcdId} className="flex flex-wrap items-center gap-1.5">
+                                    <span className="text-[#67E3F9] font-bold">{l.lcdId}</span>
+                                    {l.url ? (
+                                      <a
+                                        href={l.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="underline hover:text-white"
+                                      >
+                                        {l.title}
+                                      </a>
+                                    ) : (
+                                      <span>{l.title}</span>
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                            {npiLookup.npi === activeClaim.active_npi && npiLookup.message && (
+                              <div
+                                className={`text-[10.5px] font-mono px-2 py-1 rounded border ${
+                                  npiLookup.tone === "ok"
+                                    ? "bg-emerald-500/10 border-emerald-500/35 text-emerald-300"
+                                    : npiLookup.tone === "warn"
+                                    ? "bg-amber-500/10 border-amber-500/35 text-amber-300"
+                                    : "bg-rose-500/10 border-rose-500/35 text-rose-300"
+                                }`}
+                              >
+                                {npiLookup.message}
+                              </div>
+                            )}
                           </div>
                           <span
                             className={`px-2.5 py-1 rounded-md text-[11px] font-bold border ${verdictBadgeClasses(
@@ -477,7 +706,7 @@ export function PreClearinghouseSection({ embedded = false }: { embedded?: boole
                         </div>
 
                         {activeClaim.alerts.length === 0 ? (
-                          <div className="p-4 rounded-xl border border-emerald-500/35 bg-emerald-500/10 flex items-start gap-3">
+                          <div className="p-4 rounded-xl border border-white/35 bg-emerald-500/10 flex items-start gap-3">
                             <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
                             <div className="space-y-1 text-xs">
                               <div className="font-bold text-emerald-400">
@@ -533,6 +762,14 @@ export function PreClearinghouseSection({ embedded = false }: { embedded?: boole
                             ))}
                           </div>
                         )}
+                        <EdiAutoFixPanel
+                          rawEdi={rawEdi}
+                          evaluationDate={evaluationDate}
+                          onApplyToEditor={(fixedEdi) => {
+                            setRawEdi(fixedEdi);
+                            setApiState((prev) => ({ ...prev, response: null, error: null }));
+                          }}
+                        />
                       </div>
                     )
                   )}

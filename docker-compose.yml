@@ -1,0 +1,58 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: dcr-pgvector
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dcr_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dcr_password}
+      POSTGRES_DB: ${POSTGRES_DB:-denial_control_room}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - dcr_pgdata:/var/lib/postgresql/data
+      - ./backend/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dcr_user} -d ${POSTGRES_DB:-denial_control_room}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: dcr-appeals-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # Keep temporary 835 / PDF files strictly in volatile RAM (never physical disk)
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m,mode=1700
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-dcr_user}:${POSTGRES_PASSWORD:-dcr_password}@postgres:5432/${POSTGRES_DB:-denial_control_room}
+      PGSSLMODE: ${PGSSLMODE:-prefer}
+      DCR_MASTER_ENCRYPTION_KEY: ${DCR_MASTER_ENCRYPTION_KEY:-}
+      DCR_ENCRYPTION_KEY_VERSION: ${DCR_ENCRYPTION_KEY_VERSION:-v1}
+      DCR_AUTH_REQUIRED: ${DCR_AUTH_REQUIRED:-false}
+      DCR_API_BEARER_TOKEN: ${DCR_API_BEARER_TOKEN:-}
+      DCR_RBAC_SIGNING_SECRET: ${DCR_RBAC_SIGNING_SECRET:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+      OPENAI_EMBEDDING_MODEL: ${OPENAI_EMBEDDING_MODEL:-text-embedding-3-small}
+      OPENAI_APPEAL_MODEL: ${OPENAI_APPEAL_MODEL:-gpt-4o-2024-08-06}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost:3001,http://localhost:5173}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8000/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+volumes:
+  dcr_pgdata:

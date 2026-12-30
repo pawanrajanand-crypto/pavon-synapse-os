@@ -451,7 +451,7 @@ export function BrandLogo({
     <div className={cn("inline-flex items-center gap-2.5 select-none", className)}>
       {/* Icon Capsule */}
       <div
-        className="relative flex items-center justify-center rounded-xl bg-[#050A14] border border-[#35E8FF]/30 shadow-[0_0_15px_rgba(53,232,255,0.2)] group-hover:border-[#20D9B7] group-hover:shadow-[0_0_20px_rgba(32,217,183,0.35)] transition-all overflow-hidden p-1 shrink-0"
+        className="relative flex items-center justify-center rounded-xl bg-[#050A14] border border-[#35E8FF]/30 shadow-[0_0_15px_rgba(53,232,255,0.2)] group-hover:border-white/70 group-hover:shadow-[0_0_20px_rgba(255,255,255,0.35)] transition-all overflow-hidden p-1 shrink-0"
         style={{ width: size, height: size }}
       >
         {/* Ambient radial glow */}

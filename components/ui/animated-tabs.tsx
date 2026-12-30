@@ -40,10 +40,10 @@ export const Tabs = ({
               setActive(tab);
             }}
             className={cn(
-              "relative px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors duration-200 shrink-0",
+              "tab-bubble-outpush relative px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold transition-all duration-200 shrink-0 cursor-pointer",
               tabClassName,
               active.value === tab.value
-                ? "text-slate-900 font-bold"
+                ? "tab-bubble-active text-slate-900 font-bold"
                 : "text-slate-300 hover:text-white"
             )}
             style={{
@@ -53,9 +53,9 @@ export const Tabs = ({
             {active.value === tab.value && (
               <motion.div
                 layoutId="clickedbutton"
-                transition={{ type: "spring", bounce: 0.2, duration: 0.5 }}
+                transition={{ type: "spring", bounce: 0.42, duration: 0.52 }}
                 className={cn(
-                  "absolute inset-0 bg-[#2DE1C2] rounded-xl shadow-[0_0_15px_rgba(45,225,194,0.35)]",
+                  "absolute inset-0 bg-gradient-to-b from-white via-slate-100 to-slate-200 rounded-2xl border border-white/80 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.95),0_0_20px_rgba(255,255,255,0.32)]",
                   activeTabClassName
                 )}
               />

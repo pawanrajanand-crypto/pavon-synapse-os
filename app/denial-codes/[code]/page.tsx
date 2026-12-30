@@ -146,7 +146,9 @@ export default async function CarcCodeSeoPage({
     >
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(faqSchema).replace(/</g, "\\u003c"),
+        }}
       />
 
       <main className="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 pb-28 space-y-8">
@@ -158,7 +160,7 @@ export default async function CarcCodeSeoPage({
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>All {ALL_CARCS.length} CARC Codes</span>
           </Link>
-          <span className="text-[11px] font-mono px-2.5 py-1 rounded-full bg-[#34E8B8]/12 border border-[#34E8B8]/30 text-[#34E8B8]">
+          <span className="text-[11px] font-mono px-2.5 py-1 rounded-full bg-[#34E8B8]/12 border border-white/30 text-[#34E8B8]">
             Group {item.groupCode || item.code.split("-")[0]} · {item.category}
           </span>
         </div>
@@ -222,7 +224,7 @@ export default async function CarcCodeSeoPage({
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#34E8B8]/30 bg-[#09121F] p-6 space-y-2.5">
+          <div className="rounded-2xl border border-white/30 bg-[#09121F] p-6 space-y-2.5">
             <div className="text-xs font-mono font-bold text-[#34E8B8] uppercase tracking-wider flex items-center gap-2">
               <Wrench className="w-4 h-4" />
               Pre-Submission EHR Prevention Rule
@@ -282,7 +284,7 @@ export default async function CarcCodeSeoPage({
               <Link
                 key={rel.code}
                 href={`/denial-codes/${toSlug(rel.code)}`}
-                className="group p-4 rounded-2xl bg-[#090F1D] border border-[#1E293B] hover:border-[#34E8B8]/45 transition-all flex flex-col justify-between gap-2"
+                className="group p-4 rounded-2xl bg-[#090F1D] border border-[#1E293B] hover:border-white/45 transition-all flex flex-col justify-between gap-2"
               >
                 <div className="flex items-center justify-between font-mono text-xs">
                   <span className="font-bold text-[#67E3F9] group-hover:text-[#34E8B8] transition-colors">

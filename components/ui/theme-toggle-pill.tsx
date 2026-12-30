@@ -9,12 +9,17 @@ import { cn } from "@/lib/utils";
 interface ThemeTogglePillProps {
   variant?: "compact" | "full";
   className?: string;
+  thumbLayoutId?: string;
 }
 
 /**
  * Apple iOS 27.3 Liquid Glass Segmented Light / Dark Switcher
  */
-export function ThemeTogglePill({ variant = "compact", className }: ThemeTogglePillProps) {
+export function ThemeTogglePill({
+  variant = "compact",
+  className,
+  thumbLayoutId = "iosThemeThumbCompact",
+}: ThemeTogglePillProps) {
   const { theme, setTheme, toggleTheme, mounted } = useTheme();
   const isLight = mounted ? theme === "light" : false;
 
@@ -23,8 +28,9 @@ export function ThemeTogglePill({ variant = "compact", className }: ThemeToggleP
       <div
         role="group"
         aria-label="Appearance Theme"
+        data-no-nested-blur="true"
         className={cn(
-          "liquid-glass-pill inline-flex items-center p-1 rounded-2xl w-full gap-1 font-mono text-xs",
+          "apple-glass-segmented inline-flex items-center p-1 rounded-2xl w-full gap-1 font-mono text-xs",
           className
         )}
       >
@@ -61,7 +67,7 @@ export function ThemeTogglePill({ variant = "compact", className }: ThemeToggleP
             <motion.span
               layoutId="iosThemeThumbFull"
               transition={{ type: "spring", stiffness: 460, damping: 32 }}
-              className="absolute inset-0 rounded-xl bg-gradient-to-r from-cyan-400/25 to-emerald-400/20 border border-cyan-300/45 shadow-[0_0_14px_rgba(34,211,238,0.22),inset_0_1px_0_rgba(255,255,255,0.24)]"
+              className="absolute inset-0 rounded-xl bg-white/[0.13] border border-white/30 shadow-[0_2px_6px_rgba(2,6,23,0.35),inset_0_1px_0_rgba(255,255,255,0.28)]"
             />
           )}
           <Moon className={cn("relative z-10 w-3.5 h-3.5", !isLight ? "text-cyan-300" : "text-slate-500")} />
@@ -79,8 +85,9 @@ export function ThemeTogglePill({ variant = "compact", className }: ThemeToggleP
       aria-checked={isLight}
       aria-label={isLight ? "Switch to Obsidian Dark mode" : "Switch to iOS Light Glass mode"}
       title={isLight ? "Light Glass Active · Click for Dark Mode" : "Obsidian Dark Active · Click for Light Glass"}
+      data-no-nested-blur="true"
       className={cn(
-        "liquid-glass-pill relative inline-flex items-center p-0.5 rounded-full h-[34px] gap-0.5 cursor-pointer select-none shrink-0",
+        "apple-glass-segmented relative inline-flex items-center p-0.5 rounded-full h-[34px] gap-0.5 cursor-pointer select-none shrink-0",
         className
       )}
     >
@@ -93,7 +100,7 @@ export function ThemeTogglePill({ variant = "compact", className }: ThemeToggleP
       >
         {isLight && (
           <motion.span
-            layoutId="iosThemeThumbCompact"
+            layoutId={thumbLayoutId}
             transition={{ type: "spring", stiffness: 480, damping: 30 }}
             className="keep-light-surface absolute inset-0 rounded-full bg-white shadow-[0_2px_8px_rgba(15,23,42,0.14),inset_0_1px_0_rgba(255,255,255,1)] border border-slate-900/10"
           />
@@ -110,9 +117,9 @@ export function ThemeTogglePill({ variant = "compact", className }: ThemeToggleP
       >
         {!isLight && (
           <motion.span
-            layoutId="iosThemeThumbCompact"
+            layoutId={thumbLayoutId}
             transition={{ type: "spring", stiffness: 480, damping: 30 }}
-            className="absolute inset-0 rounded-full bg-white/[0.14] border border-cyan-300/45 shadow-[0_0_12px_rgba(34,211,238,0.28),inset_0_1px_0_rgba(255,255,255,0.28)]"
+            className="absolute inset-0 rounded-full bg-white/[0.14] border border-white/30 shadow-[0_2px_6px_rgba(2,6,23,0.35),inset_0_1px_0_rgba(255,255,255,0.28)]"
           />
         )}
         <Moon className="relative z-10 w-3.5 h-3.5" />

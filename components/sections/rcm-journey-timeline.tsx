@@ -156,7 +156,7 @@ export function RcmJourneyTimeline() {
         {/* Section Header with Motion */}
         <MotionHeader
           badge={
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#20D9B7]/10 border border-[#20D9B7]/20 text-[#20D9B7] text-xs font-mono font-semibold uppercase tracking-wider mb-2">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#20D9B7]/10 border border-white/30 text-[#20D9B7] text-xs font-mono font-semibold uppercase tracking-wider mb-2">
               <GitCommit className="w-3.5 h-3.5" />
               02 · End-to-End 11-Stage Revenue Cycle Journey
             </div>
@@ -182,11 +182,11 @@ export function RcmJourneyTimeline() {
                   viewport={{ once: true, amount: "some" }}
                   transition={{ duration: 0.4, delay: Math.min(idx * 0.03, 0.2), ease: [0.16, 1, 0.3, 1] }}
                   whileHover={{ y: -4, scale: 1.008, transition: { duration: 0.2 } }}
-                  className="rounded-2xl border border-[#1E293B] hover:border-[#20D9B7]/50 bg-[#070B13] p-5 md:p-6 shadow-xl transition-all hover:shadow-[0_12px_36px_-10px_rgba(32,217,183,0.15)] relative group"
+                  className="rounded-2xl border border-[#1E293B] hover:border-white/50 bg-[#070B13] p-5 md:p-6 shadow-xl transition-all hover:shadow-[0_12px_36px_-10px_rgba(255,255,255,0.15)] relative group"
                 >
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-[#101827] border border-[#1E293B] flex items-center justify-center text-[#20D9B7] group-hover:border-[#20D9B7]/60 transition-colors">
+                      <div className="w-10 h-10 rounded-xl bg-[#101827] border border-[#1E293B] flex items-center justify-center text-[#20D9B7] group-hover:border-white/60 transition-colors">
                         <Icon className="w-5 h-5" />
                       </div>
                       <div>

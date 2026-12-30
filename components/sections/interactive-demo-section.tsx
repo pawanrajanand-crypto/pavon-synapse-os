@@ -13,6 +13,7 @@ import {
   type CopilotMemory,
   type SmartCopilotResponse,
 } from "@/lib/smart-copilot-engine";
+import { scrubFreeTextPhiInBrowser } from "@/lib/phi-safe-harbor-scrubber";
 import {
   Sparkles,
   Bot,
@@ -250,13 +251,14 @@ export function InteractiveDemoSection({ embedded = false }: { embedded?: boolea
         setShowAppeal(false);
       };
 
-      // Instant local preview + async /api/copilot round-trip so live backend API telemetry updates cleanly
-      const localSmart = runSmartCopilotTurn(query, copilotMemory);
+      // Zero-PHI Safe Harbor: scrub free-text & pasted X12 PHI locally before /api/copilot round-trip
+      const safeQuery = scrubFreeTextPhiInBrowser(query).scrubbedText;
+      const localSmart = runSmartCopilotTurn(safeQuery, copilotMemory);
       applySmart(localSmart);
       fetch("/api/copilot", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query, memory: copilotMemory }),
+        body: JSON.stringify({ query: safeQuery, memory: copilotMemory }),
       })
         .then((res) => (res.ok ? res.json() : null))
         .then((data: (SmartCopilotResponse & { ok?: boolean }) | null) => {
@@ -309,7 +311,7 @@ export function InteractiveDemoSection({ embedded = false }: { embedded?: boolea
         {!embedded && (
           <MotionHeader
             badge={
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#20D9B7]/10 border border-[#20D9B7]/20 text-[#20D9B7] text-xs font-mono font-semibold uppercase tracking-wider mb-2">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#20D9B7]/10 border border-white/30 text-[#20D9B7] text-xs font-mono font-semibold uppercase tracking-wider mb-2">
                 <Sparkles className="w-3.5 h-3.5" />
                 PavON Clinical Intelligence Studio
               </div>
@@ -345,7 +347,7 @@ export function InteractiveDemoSection({ embedded = false }: { embedded?: boolea
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: "some" }}
             transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-8 rounded-2xl border border-[#1E293B] hover:border-[#20D9B7]/40 bg-[#070B13] p-6 shadow-2xl space-y-5 transition-all hover:shadow-[0_15px_35px_-10px_rgba(32,217,183,0.15)]"
+            className="lg:col-span-8 rounded-2xl border border-[#1E293B] hover:border-white/45 bg-[#070B13] p-6 shadow-2xl space-y-5 transition-all hover:shadow-[0_15px_35px_-10px_rgba(255,255,255,0.15)]"
           >
             {/* Header Strip */}
             <div className="flex flex-wrap items-center justify-between pb-3 border-b border-[#1E293B] gap-2 text-xs font-mono">
@@ -357,7 +359,7 @@ export function InteractiveDemoSection({ embedded = false }: { embedded?: boolea
                 <span className="text-white font-bold bg-[#101827] px-2.5 py-0.5 rounded border border-[#1E293B] whitespace-nowrap">
                   {activeQuery.carc}
                 </span>
-                <span className="text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20 text-[10px] whitespace-nowrap">
+                <span className="text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded border border-white/30 text-[10px] whitespace-nowrap">
                   Demo Mode
                 </span>
               </div>
@@ -419,7 +421,7 @@ export function InteractiveDemoSection({ embedded = false }: { embedded?: boolea
                 <span className="w-4 h-4 rounded-full bg-emerald-500/20 flex items-center justify-center text-[10px] text-emerald-400">4</span>
                 Recommended Action
               </span>
-              <div className="p-3.5 rounded-xl bg-[#0B1220] border border-emerald-500/30 ml-5 text-xs text-slate-200 leading-relaxed">
+              <div className="p-3.5 rounded-xl bg-[#0B1220] border border-white/30 ml-5 text-xs text-slate-200 leading-relaxed">
                 {activeQuery.recommendedAction}
               </div>
             </div>
@@ -471,7 +473,7 @@ export function InteractiveDemoSection({ embedded = false }: { embedded?: boolea
                   </button>
                 </div>
 
-                <div className="bg-[#101827] p-4 rounded-xl border border-[#1E293B] text-xs font-mono text-slate-300 whitespace-pre-wrap max-h-72 overflow-y-auto leading-relaxed border-l-4 border-l-[#20D9B7]">
+                <div className="bg-[#101827] p-4 rounded-xl border border-[#1E293B] text-xs font-mono text-slate-300 whitespace-pre-wrap max-h-72 overflow-y-auto leading-relaxed border-l-4 border-l-white/70">
                   {activeQuery.appealSample}
                 </div>
               </div>
@@ -514,7 +516,7 @@ export function InteractiveDemoSection({ embedded = false }: { embedded?: boolea
                 All AI-generated appeal packages and workflow recommendations require explicit review and authorization by an authorized RCM supervisor before submission or EHR commit.
               </p>
               <div className="pt-2 border-t border-[#1E293B] text-[11px] font-mono text-[#718096]">
-                Zero Autonomous Malpractice Guarantee
+                Human Sign-Off Required Before Submission
               </div>
             </div>
           </motion.div>

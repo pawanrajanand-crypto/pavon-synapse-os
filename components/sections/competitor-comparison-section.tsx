@@ -30,10 +30,10 @@ const BUYER_LENSES: BuyerLens[] = [
   {
     id: "bpo",
     label: "Billing Co. (BPO)",
-    headline: "Scale 3.8× More Client Clinics Without Scaling Biller Headcount",
+    headline: "Scale 3.8× (Modeled) More Client Clinics Without Scaling Biller Headcount",
     keyMetric: "Multi-Client EHR Frankenstack Normalized · Protect Gross Margin",
     whySwitch:
-      "Independent medical billing companies lose margin every time they onboard a new clinic running a different EHR. PavON plugs across Epic, athenahealth, eCW & NextGen simultaneously so 1 senior specialist manages 3.8× more denied dollars.",
+      "Independent medical billing companies lose margin every time they onboard a new clinic running a different EHR. PavON plugs across Epic, athenahealth, eCW & NextGen simultaneously — modeled at up to 3.8× more denied dollars managed per senior specialist.",
     icon: Layers,
   },
   {
@@ -42,7 +42,7 @@ const BUYER_LENSES: BuyerLens[] = [
     headline: "Flat SaaS Economics — Zero % of Collections Tax",
     keyMetric: "Payback in < 60 Days · Zero Contingency Fee Drag",
     whySwitch:
-      "Traditional billing outsourcers & clearinghouse add-ons skim 4–8% of recovered cash forever. Denial Control Room OS operates on predictable flat software pricing with auditable cash-yield attribution.",
+      "Traditional billing outsourcers & clearinghouse add-ons skim 4–8% of recovered cash forever. Denial Control Room runs on predictable flat software pricing with clear recovery tracking.",
     icon: Briefcase,
   },
   {
@@ -51,7 +51,7 @@ const BUYER_LENSES: BuyerLens[] = [
     headline: "Stop Fighting 1.2s Payer Bots Across Disconnected Silos",
     keyMetric: "Front-End 270/278 + Pre-Flight 837P + Back-End 835 in One OS",
     whySwitch:
-      "Instead of bolting together 4 separate vendors (clearinghouse + coding AI + RPA bots + appeal drafter), unify root-cause telemetry and yield-ranked queues into one control plane.",
+      "Instead of bolting together 4 separate vendors (clearinghouse + coding tools + RPA scripts + appeal drafter), keep root-cause tracking and prioritized worklists in one workspace.",
     icon: Building2,
   },
   {
@@ -86,36 +86,36 @@ interface MatrixRow {
 
 const COMPARISON_ROWS: MatrixRow[] = [
   {
-    capability: "Deterministic 6-Gate Pre-Flight 837P Scrubbing",
-    dcr: { state: "full", note: "12ms · NPI/Auth/NCCI/LCD/Dup" },
+    capability: "6-Gate Pre-Submission 837P Scrubbing",
+    dcr: { state: "full", note: "NPI, Auth, NCCI, ICD-10, Timely, Dup" },
     legacyClearinghouse: { state: "partial", note: "Static syntax edits only" },
     codingOnlyAi: { state: "partial", note: "Coding only, no 837 gates" },
     rpaPointBots: { state: "none", note: "Post-denial scraping" },
   },
   {
-    capability: "Front-End 270/271 Eligibility + 278 Auth Trap Blocking",
-    dcr: { state: "full", note: "VERA Agent · 84ms Wire" },
+    capability: "Front-End 270/271 Eligibility & 278 Auth Checks",
+    dcr: { state: "full", note: "Pre-submission 270/278 workflow" },
     legacyClearinghouse: { state: "partial", note: "Raw 271 dump, no workflow hold" },
     codingOnlyAi: { state: "none", note: "Out of mid-cycle scope" },
     rpaPointBots: { state: "partial", note: "Fragile portal UI bots" },
   },
   {
-    capability: "Payer Bot Counter-AI & CMS-0057-F 72h Clock Enforcement",
-    dcr: { state: "full", note: "STRIKER · CRD/DTR/PAS Ready" },
+    capability: "Payer Denial Pattern & CMS-0057-F Deadline Tracking",
+    dcr: { state: "full", note: "CRD/DTR/PAS readiness & tracking" },
     legacyClearinghouse: { state: "none", note: "Passive claim pipe" },
     codingOnlyAi: { state: "none", note: "No payer clock enforcement" },
     rpaPointBots: { state: "partial", note: "Status check only" },
   },
   {
-    capability: "Silent E&M Downcoding (CO-45) & Stealth PLB Offset Catch",
-    dcr: { state: "full", note: "Live 835 Batch Audit + PDF/CSV" },
+    capability: "E&M Downcoding (CO-45) & PLB Offset Detection",
+    dcr: { state: "full", note: "Live 835 batch audit + PDF/CSV" },
     legacyClearinghouse: { state: "partial", note: "Delayed monthly BI reports" },
     codingOnlyAi: { state: "partial", note: "Pre-bill CDI focus only" },
     rpaPointBots: { state: "none", note: "Misses check-level PLBs" },
   },
   {
-    capability: "Upstream EHR Root-Cause Vaccine (Closes Repeat Denials)",
-    dcr: { state: "full", note: "140ms Causal Graph → EHR Rule" },
+    capability: "Root-Cause Tracking for Repeat Denials",
+    dcr: { state: "full", note: "Groups repeat denials by site & payer" },
     legacyClearinghouse: { state: "none", note: "Claim-by-claim rework" },
     codingOnlyAi: { state: "partial", note: "Physician query only" },
     rpaPointBots: { state: "none", note: "Repeats broken workflow faster" },
@@ -153,9 +153,9 @@ export function CompetitorComparisonSection() {
   return (
     <section
       id="compare-market"
-      className="py-16 sm:py-20 lg:py-24 bg-[#070B13] border-b border-[#1E293B] relative overflow-hidden"
+      className="py-12 sm:py-16 bg-[#070B13] border-b border-[#1E293B] relative overflow-hidden"
     >
-      <div className="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-10">
+      <div className="w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-10">
         {/* Header */}
         <SaasReveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-2xl">
@@ -164,13 +164,13 @@ export function CompetitorComparisonSection() {
               Market Positioning &amp; Buyer Fit
             </div>
             <h2 className="text-[1.85rem] sm:text-4xl lg:text-[2.65rem] font-display font-bold text-[#F2F6FA] tracking-[-0.022em] leading-[1.15] text-balance">
-              Why Health Systems Choose a{" "}
-              <span className="text-clinical-gradient">Unified Control Plane</span> Over Point Tools.
+              One Workspace Instead of{" "}
+              <span className="text-clinical-gradient">Four Separate Tools.</span>
             </h2>
           </div>
 
           <p className="text-sm text-slate-400 font-body leading-[1.68] max-w-[48ch] text-pretty">
-            Benchmarked against 2026 KLAS &amp; HFMA buyer criteria across legacy clearinghouses, coding-only AI platforms, and fragile RPA portal bots.
+            Side-by-side comparison across common US RCM buyer criteria: one unified workspace versus legacy clearinghouses, coding-only tools, and portal automation scripts.
           </p>
         </SaasReveal>
 
@@ -185,17 +185,17 @@ export function CompetitorComparisonSection() {
                   key={lens.id}
                   type="button"
                   onClick={() => setRole(lens.id)}
-                  className={`relative px-4 py-2.5 rounded-xl text-xs font-mono font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer border ${
+                  className={`tab-bubble-outpush relative px-4 py-2.5 rounded-2xl text-xs font-mono font-semibold inline-flex items-center gap-2 transition-all cursor-pointer border ${
                     isSelected
-                      ? "border-[#34E8B8]/45 text-[#070B13]"
-                      : "bg-[#0B1220] border-[#1E293B] text-slate-300 hover:text-white"
+                      ? "tab-bubble-active border-white/75 text-[#070B13]"
+                      : "bg-[#0B1220] border-white/15 text-slate-300 hover:text-white hover:border-white/40"
                   }`}
                 >
                   {isSelected && (
                     <motion.span
                       layoutId="buyerLensPill"
-                      transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                      className="absolute inset-0 rounded-xl bg-[#34E8B8]"
+                      transition={{ type: "spring", stiffness: 500, damping: 20 }}
+                      className="absolute inset-0 rounded-2xl bg-gradient-to-b from-[#5FF5CE] via-[#34E8B8] to-[#26C6A0] shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.6)]"
                     />
                   )}
                   <Icon className="relative z-10 w-3.5 h-3.5" />
@@ -220,7 +220,7 @@ export function CompetitorComparisonSection() {
               </div>
               <a
                 href="#pilot"
-                className="shrink-0 px-4 py-2.5 rounded-xl bg-[#101B30] hover:bg-[#172644] border border-[#34E8B8]/40 text-[#34E8B8] font-mono text-xs font-semibold text-center transition-colors"
+                className="shrink-0 px-4 py-2.5 rounded-xl bg-[#101B30] hover:bg-[#172644] border border-white/40 text-[#34E8B8] font-mono text-xs font-semibold text-center transition-colors"
               >
                 Configure 14-Day Pilot →
               </a>
@@ -230,13 +230,16 @@ export function CompetitorComparisonSection() {
 
         {/* Executive Feature Comparison Matrix */}
         <SaasReveal>
+          <div className="md:hidden mb-2 flex items-center justify-end gap-1.5 text-[10.5px] font-mono text-sky-700 dark:text-[#67E3F9]">
+            <span>← Swipe table to compare all 5 columns →</span>
+          </div>
           <div className="rounded-2xl border border-[#1E293B] bg-[#090F1D] overflow-hidden shadow-2xl">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs min-w-[760px]">
                 <thead className="bg-[#060B15] border-b border-[#1E293B] font-mono text-[10.5px] uppercase tracking-wider">
                   <tr>
                     <th className="px-5 py-4 text-slate-400 w-[26%]">Buyer Requirement</th>
-                    <th className="px-5 py-4 text-[#34E8B8] bg-[#34E8B8]/8 border-x border-[#34E8B8]/25 w-[22%]">
+                    <th className="px-5 py-4 text-[#34E8B8] bg-[#34E8B8]/8 border-x border-white/30 w-[22%]">
                       Denial Control Room OS
                     </th>
                     <th className="px-5 py-4 text-slate-400 w-[18%]">
@@ -265,7 +268,7 @@ export function CompetitorComparisonSection() {
                       <td className="px-5 py-4 font-medium text-[#F2F6FA] text-xs sm:text-[13px]">
                         {row.capability}
                       </td>
-                      <td className="px-5 py-4 bg-[#34E8B8]/5 border-x border-[#34E8B8]/20">
+                      <td className="px-5 py-4 bg-[#34E8B8]/5 border-x border-white/30">
                         <StatusCell state={row.dcr.state} note={row.dcr.note} highlight />
                       </td>
                       <td className="px-5 py-4">
@@ -284,7 +287,7 @@ export function CompetitorComparisonSection() {
             </div>
             <div className="px-5 py-3 bg-[#060B15] border-t border-[#1E293B] text-[10.5px] font-mono text-slate-500 flex flex-wrap items-center justify-between gap-2">
               <span>
-                Architectural comparison based on public 2025–2026 KLAS / HFMA category capabilities.
+                Illustrative architectural comparison based on publicly documented category capabilities (not an independent KLAS or HFMA audit).
               </span>
               <span className="text-[#34E8B8]">Zero Rip-and-Replace · Complements Existing Clearinghouses</span>
             </div>

@@ -16,13 +16,49 @@ export const PAYER_RULES: Record<string, PayerRule> = {
     name: "UnitedHealthcare",
     timely_filing_days: 90,
     enrolled_npis: ["1234567893", "1982736451"],
-    prior_auth_cpts: ["72148", "70553", "27447"],
+    prior_auth_cpts: ["72148", "72149", "72158", "70553", "27447", "27130", "22853"],
   },
   "00590": {
     name: "BlueCross BlueShield",
     timely_filing_days: 180,
-    enrolled_npis: ["1234567893"],
-    prior_auth_cpts: ["72148", "27447"],
+    enrolled_npis: ["1234567893", "1982736451"],
+    prior_auth_cpts: ["72148", "72158", "27447", "27130"],
+  },
+  "60054": {
+    name: "Aetna",
+    timely_filing_days: 90,
+    enrolled_npis: ["1234567893", "1982736451"],
+    prior_auth_cpts: ["72148", "70553", "73721", "27447", "64483"],
+  },
+  "62308": {
+    name: "Cigna",
+    timely_filing_days: 90,
+    enrolled_npis: ["1234567893", "1982736451"],
+    prior_auth_cpts: ["72148", "72158", "70553", "27447", "29881"],
+  },
+  "61101": {
+    name: "Humana",
+    timely_filing_days: 180,
+    enrolled_npis: ["1234567893", "1982736451"],
+    prior_auth_cpts: ["72148", "70553", "27447", "27130", "22853"],
+  },
+  "00882": {
+    name: "Medicare Part B",
+    timely_filing_days: 365,
+    enrolled_npis: ["1234567893", "1982736451"],
+    prior_auth_cpts: [],
+  },
+  "11329": {
+    name: "Anthem / Elevance Health",
+    timely_filing_days: 90,
+    enrolled_npis: ["1234567893", "1982736451"],
+    prior_auth_cpts: ["72148", "70553", "27447", "27130"],
+  },
+  "04567": {
+    name: "Centene / Ambetter",
+    timely_filing_days: 180,
+    enrolled_npis: ["1234567893", "1982736451"],
+    prior_auth_cpts: ["72148", "70553", "27447", "64483"],
   },
 };
 
@@ -30,6 +66,7 @@ export interface BundlingRule {
   cptA: string;
   cptB: string;
   requiredModifier: string;
+  alternateModifiers?: string[];
   rationale: string;
 }
 
@@ -38,19 +75,117 @@ export const BUNDLING_MODIFIER_RULES: BundlingRule[] = [
     cptA: "99214",
     cptB: "11102",
     requiredModifier: "25",
-    rationale: "Office visit + skin biopsy requires Modifier 25 on 99214",
+    rationale: "Office E/M + tangential skin biopsy requires Modifier 25 on 99214",
   },
   {
     cptA: "99213",
     cptB: "20610",
     requiredModifier: "25",
-    rationale: "Office visit + joint injection requires Modifier 25 on 99213",
+    rationale: "Office E/M + major joint injection requires Modifier 25 on 99213",
+  },
+  {
+    cptA: "99214",
+    cptB: "20610",
+    requiredModifier: "25",
+    rationale: "Office E/M + major joint injection requires Modifier 25 on 99214",
+  },
+  {
+    cptA: "99213",
+    cptB: "17000",
+    requiredModifier: "25",
+    rationale: "Office E/M + destruction of premalignant lesion requires Modifier 25 on 99213",
+  },
+  {
+    cptA: "99214",
+    cptB: "64483",
+    requiredModifier: "25",
+    rationale: "Office E/M + epidural injection requires distinct documented E/M with Modifier 25",
+  },
+  {
+    cptA: "11102",
+    cptB: "17000",
+    requiredModifier: "XS",
+    alternateModifiers: ["59", "XE", "XU", "XP"],
+    rationale: "Skin biopsy + lesion destruction on same DOS requires Modifier XS/59 for separate lesion",
+  },
+  {
+    cptA: "11104",
+    cptB: "17000",
+    requiredModifier: "XS",
+    alternateModifiers: ["59", "XE", "XU", "XP"],
+    rationale: "Punch biopsy + lesion destruction requires Modifier XS/59 for separate lesion",
+  },
+  {
+    cptA: "11720",
+    cptB: "11719",
+    requiredModifier: "XS",
+    alternateModifiers: ["59", "XE", "XU", "XP"],
+    rationale: "Nail debridement + nondystrophic nail trim requires Modifier XS/59 for separate digits",
+  },
+  {
+    cptA: "29881",
+    cptB: "29870",
+    requiredModifier: "XS",
+    alternateModifiers: ["59"],
+    rationale: "Diagnostic knee arthroscopy bundles into meniscectomy unless separate knee/site documented",
+  },
+  {
+    cptA: "45385",
+    cptB: "45380",
+    requiredModifier: "XS",
+    alternateModifiers: ["59"],
+    rationale: "Colonoscopy snare removal + biopsy requires Modifier XS/59 only when separate polyps/lesions",
   },
 ];
 
+/**
+ * Pinned evaluation date used ONLY by built-in sample/demo presets so the demo
+ * narrative (e.g. which sample claim trips Timely Filing) stays deterministic.
+ * Real submissions must be evaluated against the current date (see todayIsoUtc).
+ */
+export const DEMO_EVALUATION_DATE = "2026-12-05";
+
+/** Current UTC calendar date as YYYY-MM-DD. */
+export function todayIsoUtc(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+/** True only for a real calendar date in YYYY-MM-DD form (rejects 2026-13-45, 2026-02-31). */
+export function isValidIsoDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [y, m, d] = value.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return (
+    dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d
+  );
+}
+
+/**
+ * ICD-10-CM codes that were DELETED (no longer billable) and the codes that replaced them.
+ * Keys are stored without the decimal point, matching how diagnoses are parsed.
+ * This is a small curated list, NOT a full ICD-10-CM validity check; a production scrubber
+ * should validate against the current CMS/CDC code table for the date of service.
+ */
+export const DELETED_ICD10_CODES: Record<string, string> = {
+  // M54.5 deleted effective 2021-10-01 (FY2022)
+  M545: "M54.50, M54.51 or M54.59",
+  // R05 deleted/expanded effective 2021-10-01 (FY2022)
+  R05: "R05.1, R05.2, R05.3, R05.4, R05.8 or R05.9",
+  // E78.0 deleted/expanded effective 2016-10-01 (FY2017)
+  E780: "E78.00 or E78.010 / E78.011 / E78.019",
+  // E78.01 expanded into 6th-character specificity (FY2024)
+  E7801: "E78.010, E78.011 or E78.019",
+};
+
 export const MEDICAL_NECESSITY_LCD: Record<string, string[]> = {
-  "72148": ["M545", "M5450", "M5126", "M5416"], // Lumbar MRI requires lumbar dx
-  "70553": ["G43909", "R519", "G40909"], // Brain MRI requires neuro dx
+  "72148": ["M5450", "M5451", "M5459", "M5126", "M5416", "M5441", "M5442"], // Lumbar MRI w/o contrast
+  "72149": ["M5450", "M5451", "M5459", "M5126", "M5416", "Z981", "C412"], // Lumbar MRI w/ contrast
+  "72158": ["M5450", "M5451", "M5459", "M5126", "M5416", "Z981", "C412", "M4626"], // Lumbar MRI w/ & w/o contrast
+  "70553": ["G43909", "R519", "G40909", "R42", "I639"], // Brain MRI w/ & w/o contrast
+  "73721": ["M25561", "M25562", "M23200", "M23201", "M23202", "S83209A", "M1711", "M1712"], // Knee/Lower ext MRI
+  "93306": ["I509", "I4891", "I110", "R0602", "R079", "I340"], // Complete Echo w/ Doppler
+  "64483": ["M5416", "M5417", "M5126", "M5441", "M5442", "M48061"], // Transforaminal ESI lumbar/sacral
+  "45385": ["K635", "Z1211", "K921", "D126", "K5090", "R195"], // Colonoscopy w/ snare removal
 };
 
 export interface ServiceLine {
@@ -71,6 +206,7 @@ export interface Claim837 {
   billing_npi: string;
   rendering_npi: string;
   prior_auth: string;
+  original_icn: string;
   claim_dos: string | null;
   diagnoses: string[];
   lines: ServiceLine[];
@@ -137,7 +273,7 @@ export interface ScrubBatchResponse {
   results: ScrubResult[];
 }
 
-const GATE_NAMES = [
+export const GATE_NAMES = [
   "1. NPI & Enrollment",
   "2. Prior Auth",
   "3. NCCI & Modifiers",
@@ -317,6 +453,7 @@ export function parse837p(rawEdi: string): {
         billing_npi: currentBillingNpi,
         rendering_npi: "",
         prior_auth: "",
+        original_icn: "",
         claim_dos: null,
         diagnoses: [],
         lines: [],
@@ -324,6 +461,8 @@ export function parse837p(rawEdi: string): {
     } else if (currentClaim) {
       if (tag === "REF" && els.length > 2 && els[1] === "G1") {
         currentClaim.prior_auth = els[2];
+      } else if (tag === "REF" && els.length > 2 && els[1] === "F8") {
+        currentClaim.original_icn = els[2];
       } else if (tag === "HI") {
         for (const item of els.slice(1)) {
           const parts = item.split(subSep);
@@ -383,9 +522,10 @@ export class PreClearinghouseEngine {
     return sha256HexSync(rawKey).slice(0, 16);
   }
 
-  scrubClaim(claim: Claim837, todayIso = "2026-12-05"): ScrubResult {
+  scrubClaim(claim: Claim837, todayIso: string = todayIsoUtc()): ScrubResult {
     const todayMs =
-      parseIsoOrYyyymmddToUtcMs(todayIso) ?? Date.UTC(2026, 11, 5);
+      parseIsoOrYyyymmddToUtcMs(todayIso) ??
+      (parseIsoOrYyyymmddToUtcMs(todayIsoUtc()) as number);
     const alerts: DenialAlert[] = [];
     const payerCfg = PAYER_RULES[claim.payer_id];
     const payerName = payerCfg?.name ?? `Payer ${claim.payer_id || "Unknown"}`;
@@ -435,17 +575,60 @@ export class PreClearinghouseEngine {
     for (const line of claim.lines) {
       if (!cptMap.has(line.cpt)) cptMap.set(line.cpt, line);
     }
+    // Gate 3b: Same-CPT duplicate service line check without laterality/repeat modifier
+    const cptCounts = new Map<string, ServiceLine[]>();
+    for (const line of claim.lines) {
+      const bucket = cptCounts.get(line.cpt) ?? [];
+      bucket.push(line);
+      cptCounts.set(line.cpt, bucket);
+    }
+    const repeatSafeMods = new Set(["50", "RT", "LT", "XS", "XE", "XP", "XU", "59", "76", "77", "91"]);
+    for (const [cpt, grp] of cptCounts) {
+      if (grp.length > 1) {
+        const hasRepeatMod = grp.some((l) => l.modifiers.some((m) => repeatSafeMods.has(m)));
+        if (!hasRepeatMod) {
+          alerts.push({
+            gate: "3. NCCI & Modifiers",
+            severity: "WARN",
+            predicted_carc: "CO-18 / CO-4",
+            segment: `SV1*HC:${cpt} (Lines ${grp.map((l) => l.line_num).join(",")})`,
+            reason: `CPT ${cpt} appears ${grp.length} times on the same claim without a repeat/laterality modifier (50/RT/LT/XS/59/76/77).`,
+            fix_action:
+              "Append distinct anatomical/repeat modifier if clinically separate, or consolidate units on one line.",
+          });
+        }
+      }
+    }
     for (const rule of BUNDLING_MODIFIER_RULES) {
       const lineA = cptMap.get(rule.cptA);
       const lineB = cptMap.get(rule.cptB);
-      if (lineA && lineB && !lineA.modifiers.includes(rule.requiredModifier)) {
+      const accepted = [rule.requiredModifier, ...(rule.alternateModifiers ?? [])];
+      const hasValidMod = lineA
+        ? lineA.modifiers.some((m) => accepted.includes(m))
+        : false;
+      if (lineA && lineB && !hasValidMod) {
         alerts.push({
           gate: "3. NCCI & Modifiers",
           severity: "BLOCK",
           predicted_carc: "CO-97 / CO-4",
           segment: `SV1*HC:${rule.cptA} (Line ${lineA.line_num})`,
-          reason: `CPT ${rule.cptA} billed alongside ${rule.cptB} without required Modifier ${rule.requiredModifier}.`,
-          fix_action: `Verify separate documentation and append Modifier ${rule.requiredModifier} to ${rule.cptA}.`,
+          reason: `CPT ${rule.cptA} billed alongside ${rule.cptB} without required Modifier ${accepted.join("/")}.`,
+          fix_action: `Verify separate documentation and append Modifier ${accepted.join(" or ")} to ${rule.cptA}.`,
+        });
+      }
+    }
+
+    // --- GATE 4a: DELETED / NON-BILLABLE ICD-10 CODES ---
+    for (const dx of claim.diagnoses) {
+      const replacement = DELETED_ICD10_CODES[dx];
+      if (replacement) {
+        alerts.push({
+          gate: "4. Medical Necessity",
+          severity: "BLOCK",
+          predicted_carc: "CO-16",
+          segment: `HI (ABK:${dx})`,
+          reason: `ICD-10-CM code ${dx} is no longer valid (deleted/non-billable) and will be rejected by payers.`,
+          fix_action: `Replace ${dx} with a current, more specific code: ${replacement}.`,
         });
       }
     }
@@ -476,6 +659,22 @@ export class PreClearinghouseEngine {
               "Route clinical note to AI RAG policy checker or query provider for specificity.",
           });
         }
+      }
+    }
+
+    // --- GATE 4b: CLM02 TOTAL CHARGE == SUM(SV102) BALANCING CHECK ---
+    if (claim.lines.length > 0) {
+      const lineSum = Math.round(claim.lines.reduce((s, l) => s + l.charge, 0) * 100) / 100;
+      const clmTotal = Math.round(claim.total_charge * 100) / 100;
+      if (Math.abs(lineSum - clmTotal) >= 0.01) {
+        alerts.push({
+          gate: "4. Medical Necessity",
+          severity: "BLOCK",
+          predicted_carc: "CO-16",
+          segment: "CLM02 / SV102",
+          reason: `Claim total charge ($${clmTotal.toFixed(2)}) does not equal sum of service-line charges ($${lineSum.toFixed(2)}). Clearinghouses reject unbalanced claims with 277CA.`,
+          fix_action: `Adjust CLM02 to $${lineSum.toFixed(2)} or correct the mismatched SV102 line charge.`,
+        });
       }
     }
 
@@ -511,7 +710,18 @@ export class PreClearinghouseEngine {
       }
     }
 
-    // --- GATE 6: DUPLICATE CLAIM SHIELD ---
+    // --- GATE 6: DUPLICATE CLAIM SHIELD + REPLACEMENT REF*F8 CHECK ---
+    if ((claim.freq_code === "7" || claim.freq_code === "8") && !claim.original_icn) {
+      alerts.push({
+        gate: "6. Duplicate Shield",
+        severity: "BLOCK",
+        predicted_carc: "CO-16",
+        segment: "CLM05-3 / REF*F8",
+        reason: `Replacement/void claim (Freq Code ${claim.freq_code}) is missing original payer ICN in Loop 2300 REF*F8.`,
+        fix_action:
+          "Populate REF*F8 with the original payer claim control number (CLP07 from the 835).",
+      });
+    }
     const fp = this.fingerprint(claim);
     if (this.submittedCache.has(fp) && claim.freq_code !== "7") {
       alerts.push({
@@ -575,7 +785,7 @@ export class PreClearinghouseEngine {
 
 export function scrubEdi837pBatch(
   rawEdi: string,
-  todayIso = "2026-12-05",
+  todayIso: string = todayIsoUtc(),
   seedFingerprints?: Iterable<string>
 ): ScrubBatchResponse {
   const { claims, delimiters } = parse837p(rawEdi);
@@ -641,7 +851,7 @@ export const SAMPLE_837P_PRESETS = [
       "DTP*472*D8*20260801~",
       "CLM*CLM_CLEAN_002*950.00***11:B:1*Y*A*Y*Y~",
       "REF*G1*AUTH99210~",
-      "HI*ABK:M545~",
+      "HI*ABK:M5450~",
       "NM1*82*1*SMITH*JANE****XX*1234567893~",
       "SV1*HC:99214:25*200.00*UN*1***1~",
       "DTP*472*D8*20261125~",
@@ -664,7 +874,7 @@ export const SAMPLE_837P_PRESETS = [
       "NM1*PR*2*UNITEDHEALTHCARE*****PI*87726~",
       "CLM*CLM_ORIG_101*950.00***11:B:1*Y*A*Y*Y~",
       "REF*G1*AUTH99210~",
-      "HI*ABK:M545~",
+      "HI*ABK:M5450~",
       "NM1*82*1*SMITH*JANE****XX*1234567893~",
       "SV1*HC:99214:25*200.00*UN*1***1~",
       "DTP*472*D8*20261125~",
@@ -672,7 +882,7 @@ export const SAMPLE_837P_PRESETS = [
       "DTP*472*D8*20261125~",
       "CLM*CLM_DUP_102*950.00***11:B:1*Y*A*Y*Y~",
       "REF*G1*AUTH99210~",
-      "HI*ABK:M545~",
+      "HI*ABK:M5450~",
       "NM1*82*1*SMITH*JANE****XX*1234567893~",
       "SV1*HC:99214:25*200.00*UN*1***1~",
       "DTP*472*D8*20261125~",
@@ -680,7 +890,7 @@ export const SAMPLE_837P_PRESETS = [
       "DTP*472*D8*20261125~",
       "CLM*CLM_CORR_103*950.00***11:B:7*Y*A*Y*Y~",
       "REF*G1*AUTH99210~",
-      "HI*ABK:M545~",
+      "HI*ABK:M5450~",
       "NM1*82*1*SMITH*JANE****XX*1234567893~",
       "SV1*HC:99214:25*200.00*UN*1***1~",
       "DTP*472*D8*20261125~",

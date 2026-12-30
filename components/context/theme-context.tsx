@@ -30,16 +30,24 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   // Sync initial theme from pre-hydration DOM class or localStorage
   useEffect(() => {
+    let cancelled = false;
+    let resolved: ThemeMode = "dark";
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       const fromDom = document.documentElement.classList.contains("light") ? "light" : "dark";
-      const resolved: ThemeMode = saved === "light" || saved === "dark" ? saved : fromDom;
-      setThemeState(resolved);
+      resolved = saved === "light" || saved === "dark" ? saved : fromDom;
       applyThemeToDocument(resolved);
     } catch {
       applyThemeToDocument("dark");
     }
-    setMounted(true);
+    queueMicrotask(() => {
+      if (cancelled) return;
+      setThemeState(resolved);
+      setMounted(true);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const setTheme = useCallback((next: ThemeMode) => {

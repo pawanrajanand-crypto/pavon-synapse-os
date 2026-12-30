@@ -54,7 +54,7 @@ export function PayerPlaybookNsaWorkbench() {
       <div className="rounded-2xl bg-[#0B1220] border border-[#1E293B] p-6 space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#20D9B7]/10 border border-[#20D9B7]/30 text-[#20D9B7] text-[11px] font-mono mb-2">
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#20D9B7]/10 border border-white/30 text-[#20D9B7] text-[11px] font-mono mb-2">
               <Building2 className="w-3.5 h-3.5" />
               <span>US PAYER DENIAL INTELLIGENCE PLAYBOOK (8 MAJOR CARRIERS)</span>
             </div>
@@ -78,8 +78,8 @@ export function PayerPlaybookNsaWorkbench() {
                 onClick={() => setSelectedPayerId(payer.id)}
                 className={`px-3.5 py-2 rounded-xl border transition-all ${
                   active
-                    ? "bg-[#20D9B7] text-[#070B13] border-[#20D9B7] font-bold shadow-md shadow-[#20D9B7]/20"
-                    : "bg-[#101827] text-slate-300 border-[#1E293B] hover:border-[#20D9B7]/50"
+                    ? "bg-[#20D9B7] text-[#070B13] border-white/70 font-bold shadow-md shadow-white/15"
+                    : "bg-[#101827] text-slate-300 border-[#1E293B] hover:border-white/50"
                 }`}
               >
                 {payer.payerName.split(" (")[0]}
@@ -219,7 +219,7 @@ export function PayerPlaybookNsaWorkbench() {
               className="p-5 rounded-xl bg-[#070B13] border border-[#1E293B] space-y-3"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-sm font-bold px-2.5 py-1 rounded-lg bg-[#101827] border border-[#20D9B7]/40 text-[#20D9B7]">
+                <span className="font-mono text-sm font-bold px-2.5 py-1 rounded-lg bg-[#101827] border border-white/40 text-[#20D9B7]">
                   {mod.modifier}
                 </span>
                 <span className="text-[11px] font-mono text-[#35E8FF]">
@@ -264,7 +264,7 @@ export function PayerPlaybookNsaWorkbench() {
               Never write off OON emergency or hospital-based ancillary reductions (<code className="text-rose-300">PI-45</code>, <code className="text-rose-300">OA-121</code>, <code className="text-rose-300">N770</code>) — win 81%+ of eligible QPA disputes via batched Federal IDR arbitration.
             </p>
           </div>
-          <div className="px-3.5 py-2 rounded-xl bg-[#070B13] border border-[#20D9B7]/40 font-mono text-xs text-[#20D9B7] flex items-center gap-2 shrink-0">
+          <div className="px-3.5 py-2 rounded-xl bg-[#070B13] border border-white/40 font-mono text-xs text-[#20D9B7] flex items-center gap-2 shrink-0">
             <Scale className="w-4 h-4" />
             <span>30d Negotiation + 4d IDR Window</span>
           </div>

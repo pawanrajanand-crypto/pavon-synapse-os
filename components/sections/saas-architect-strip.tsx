@@ -21,13 +21,13 @@ export function SaasArchitectStrip() {
       id="about"
       className="py-14 sm:py-18 bg-[#070B13] border-b border-[#1E293B] relative overflow-hidden"
     >
-      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <SaasReveal>
           <SaasGlowCard hoverLift={false} className="p-6 sm:p-8 lg:p-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               {/* Left: Founder / Architect Identity */}
               <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col items-center sm:items-center lg:items-start gap-5 text-center sm:text-left">
-                <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border border-[#34E8B8]/40 bg-[#101827] shadow-[0_0_28px_rgba(52,232,184,0.16)] shrink-0">
+                <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border border-white/55 bg-[#101827] shadow-[0_0_28px_rgba(255,255,255,0.18)] shrink-0">
                   <Image
                     src="/images/pavan_headshot.png"
                     alt="Pavan Raj. G — Founder & RCM Systems Architect"
@@ -96,7 +96,7 @@ export function SaasArchitectStrip() {
                   </a>
                   <a
                     href="mailto:pavanraj.rcm@gmail.com"
-                    className="px-4 py-2.5 rounded-xl text-xs font-medium text-slate-200 hover:text-white bg-[#101827] border border-[#1E293B] hover:border-[#34E8B8]/40 inline-flex items-center gap-1.5 transition-all"
+                    className="px-4 py-2.5 rounded-xl text-xs font-medium text-slate-200 hover:text-white bg-[#101827] border border-[#1E293B] hover:border-white/50 inline-flex items-center gap-1.5 transition-all"
                   >
                     <Mail className="w-3.5 h-3.5 text-[#34E8B8]" />
                     <span>pavanraj.rcm@gmail.com</span>

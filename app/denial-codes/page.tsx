@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { SaasSubpageShell } from "@/components/ui/saas-subpage-shell";
 import { InlineRichText } from "@/components/ui/inline-rich-text";
 import { PlaceholdersAndVanishInput } from "@/components/ui/placeholders-and-vanish-input";
@@ -14,12 +14,23 @@ import { AppealsHierarchyNavigator } from "@/components/denial-knowledge/appeals
 import { RarcGroupDecoder } from "@/components/denial-knowledge/rarc-group-decoder";
 import { PayerPlaybookNsaWorkbench } from "@/components/denial-knowledge/payer-playbook-nsa-workbench";
 import { FieldIntelligencePanel } from "@/components/denial-knowledge/field-intelligence-panel";
+import {
+  PlbRecoupmentDecoder,
+  Rejection277caMatrix,
+  PromptPayStatuteWorkbench,
+} from "@/components/denial-knowledge/expanded-rcm-workbench";
+import { SpecialtyCmsWorkbench } from "@/components/denial-knowledge/specialty-cms-workbench";
 import { GROUP_CODE_RULES, PAYER_DENIAL_PLAYBOOKS, RARC_DICTIONARY } from "@/lib/denial-knowledge-base";
 import { FRONTLINE_PAYER_TRAPS } from "@/lib/field-intelligence-data";
+import {
+  PLB_RECOUPMENT_CODES,
+  CLEARINGHOUSE_277CA_REJECTIONS,
+  STATE_PROMPT_PAY_STATUTES,
+  SPECIALTY_DENIAL_PLAYBOOKS,
+} from "@/lib/rcm-expanded-knowledge";
 import carcData from "@/data/carc-rarc.json";
 import {
   BookOpen,
-  ArrowLeft,
   X,
   ArrowRight,
   Sparkles,
@@ -27,11 +38,9 @@ import {
   Layers,
   Scale,
   FileSignature,
-  ShieldCheck,
-  CheckCircle2,
-  Sliders,
-  DollarSign,
-  AlertTriangle,
+  ShieldAlert,
+  Landmark,
+  FileWarning,
   Terminal,
   Building2,
   Radio,
@@ -60,6 +69,10 @@ export default function DenialCodesPage() {
   const [activeTab, setActiveTab] = useState<
     | "encyclopedia"
     | "rarc_decoder"
+    | "plb_recoupments"
+    | "rejections_277ca"
+    | "prompt_pay"
+    | "cms_specialties"
     | "payer_playbooks"
     | "field_intel"
     | "appeal_synthesizer"
@@ -67,6 +80,34 @@ export default function DenialCodesPage() {
     | "ncci_bundling"
     | "appeals_hierarchy"
   >("encyclopedia");
+
+  useEffect(() => {
+    const validTabs = [
+      "encyclopedia",
+      "rarc_decoder",
+      "plb_recoupments",
+      "rejections_277ca",
+      "prompt_pay",
+      "cms_specialties",
+      "payer_playbooks",
+      "field_intel",
+      "appeal_synthesizer",
+      "timely_filing",
+      "ncci_bundling",
+      "appeals_hierarchy",
+    ] as const;
+
+    const syncTabFromUrl = () => {
+      const tabParam = new URLSearchParams(window.location.search).get("tab");
+      if (tabParam && (validTabs as readonly string[]).includes(tabParam)) {
+        setActiveTab(tabParam as (typeof validTabs)[number]);
+      }
+    };
+
+    syncTabFromUrl();
+    window.addEventListener("popstate", syncTabFromUrl);
+    return () => window.removeEventListener("popstate", syncTabFromUrl);
+  }, []);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedGroupFilter, setSelectedGroupFilter] = useState<"All" | "CO" | "OA" | "PI" | "PR">("All");
@@ -153,7 +194,7 @@ export default function DenialCodesPage() {
 
   return (
     <SaasSubpageShell
-      moduleName="79 CARC & 30 RARC Intelligence Engine"
+      moduleName={`${carcData.length} CARC · ${RARC_DICTIONARY.length} RARC · PLB & 277CA Engine`}
       moduleTag="ANSI X12 5010"
       maxWidthClass="max-w-[1360px]"
     >
@@ -164,7 +205,7 @@ export default function DenialCodesPage() {
             <MotionHeader
               as="h1"
               badge={
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#34E8B8]/10 border border-[#34E8B8]/25 text-[#34E8B8] text-xs font-mono font-semibold uppercase tracking-widest mb-2">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#34E8B8]/10 border border-white/30 text-[#34E8B8] text-xs font-mono font-semibold uppercase tracking-widest mb-2">
                   <BookOpen className="w-3.5 h-3.5" />
                   ANSI X12 Denial Knowledge &amp; Appeals Engine
                 </div>
@@ -174,7 +215,7 @@ export default function DenialCodesPage() {
                   Healthcare Denial Intelligence &amp; <strong className="keyword-teal">Statutory Appeals</strong> Studio
                 </>
               }
-              description="Complete encyclopedic authority mapping 79 CARC &amp; 30 RARC codes, statutory ERISA/Medicare appeal timelines, automated legal appeal drafting, and NCCI modifier bundling matrices."
+              description={`Complete encyclopedic authority mapping ${carcData.length} CARC & ${RARC_DICTIONARY.length} RARC codes, ${PLB_RECOUPMENT_CODES.length} X12 835 PLB recoupment offsets, ${CLEARINGHOUSE_277CA_REJECTIONS.length} clearinghouse 277CA rejections, ${STATE_PROMPT_PAY_STATUTES.length} state prompt-pay interest statutes, and automated legal appeal drafting.`}
               align="left"
             />
           </div>
@@ -185,6 +226,10 @@ export default function DenialCodesPage() {
               [
                 { id: "encyclopedia", label: `CARC (${carcData.length})`, icon: BookOpen },
                 { id: "rarc_decoder", label: `RARC & Groups (${RARC_DICTIONARY.length})`, icon: Terminal },
+                { id: "plb_recoupments", label: `PLB Offsets (${PLB_RECOUPMENT_CODES.length})`, icon: ShieldAlert },
+                { id: "rejections_277ca", label: `277CA Rejects (${CLEARINGHOUSE_277CA_REJECTIONS.length})`, icon: FileWarning },
+                { id: "prompt_pay", label: `Prompt-Pay (${STATE_PROMPT_PAY_STATUTES.length})`, icon: Landmark },
+                { id: "cms_specialties", label: `CMS-0057 & Specialties (${SPECIALTY_DENIAL_PLAYBOOKS.length})`, icon: Sparkles },
                 { id: "payer_playbooks", label: `Payers & NSA (${PAYER_DENIAL_PLAYBOOKS.length})`, icon: Building2 },
                 { id: "field_intel", label: `Field Intel (${FRONTLINE_PAYER_TRAPS.length})`, icon: Radio },
                 { id: "appeal_synthesizer", label: "Appeal Drafter", icon: FileSignature },
@@ -210,7 +255,7 @@ export default function DenialCodesPage() {
                     <motion.span
                       layoutId="denialCodesTab"
                       transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                      className="absolute inset-0 rounded-xl bg-[#34E8B8] shadow-[0_0_18px_rgba(52,232,184,0.28)]"
+                      className="absolute inset-0 rounded-xl bg-[#34E8B8] shadow-[0_0_18px_rgba(255,255,255,0.28)]"
                     />
                   )}
                   <Icon className="relative z-10 w-3.5 h-3.5 shrink-0" />
@@ -316,8 +361,8 @@ export default function DenialCodesPage() {
                       onClick={() => setSortBy(opt.id)}
                       className={`px-2.5 py-1 rounded-lg text-xs font-mono border transition-all ${
                         sortBy === opt.id
-                          ? "bg-[#34E8B8] text-[#070B13] border-[#34E8B8] font-bold"
-                          : "bg-[#0B1220] text-slate-300 border-[#1E293B] hover:border-[#34E8B8]/50"
+                          ? "bg-[#34E8B8] text-[#070B13] border-white/70 font-bold"
+                          : "bg-[#0B1220] text-slate-300 border-[#1E293B] hover:border-white/50"
                       }`}
                     >
                       {opt.label}
@@ -334,7 +379,7 @@ export default function DenialCodesPage() {
                     onClick={() => setSelectedCategory(cat)}
                     className={`px-3.5 py-1.5 rounded-full text-xs font-mono whitespace-nowrap transition-all ${
                       selectedCategory === cat
-                        ? "bg-[#20D9B7] text-[#070B13] font-bold shadow-[0_0_12px_rgba(32,217,183,0.3)]"
+                        ? "bg-[#20D9B7] text-[#070B13] font-bold shadow-[0_0_12px_rgba(255,255,255,0.3)]"
                         : "bg-[#0B1220] text-slate-300 border border-[#1E293B] hover:bg-[#101827] hover:text-white"
                     }`}
                   >
@@ -354,15 +399,15 @@ export default function DenialCodesPage() {
                     transition={{ duration: 0.35, delay: (idx % 6) * 0.03, ease: [0.16, 1, 0.3, 1] }}
                     whileHover={{ y: -5, scale: 1.01, transition: { duration: 0.2 } }}
                     onClick={() => setSelectedCode(item)}
-                    className="rounded-2xl border border-[#1E293B] hover:border-[#20D9B7]/50 bg-[#0B1220] p-6 shadow-xl flex flex-col justify-between transition-all hover:shadow-[0_12px_32px_-10px_rgba(32,217,183,0.15)] cursor-pointer group"
+                    className="rounded-2xl border border-[#1E293B] hover:border-white/50 bg-[#0B1220] p-6 shadow-xl flex flex-col justify-between transition-all hover:shadow-[0_12px_32px_-10px_rgba(255,255,255,0.15)] cursor-pointer group"
                   >
                     <div>
                       <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#1E293B]">
                         <div className="flex items-center gap-2">
-                          <span className="text-base font-mono font-extrabold text-white bg-[#101827] border border-[#1E293B] px-3 py-1 rounded-lg group-hover:border-[#20D9B7]/40 transition-colors">
+                          <span className="text-base font-mono font-extrabold text-white bg-[#101827] border border-[#1E293B] px-3 py-1 rounded-lg group-hover:border-white/45 transition-colors">
                             {item.code}
                           </span>
-                          <span className="text-xs font-mono text-[#20D9B7] bg-[#20D9B7]/10 border border-[#20D9B7]/20 px-2 py-0.5 rounded">
+                          <span className="text-xs font-mono text-[#20D9B7] bg-[#20D9B7]/10 border border-white/30 px-2 py-0.5 rounded">
                             {item.category}
                           </span>
                         </div>
@@ -373,7 +418,7 @@ export default function DenialCodesPage() {
                               Avg: {item.avgDollarImpact}
                             </span>
                           )}
-                          <span className="text-[11px] font-mono text-emerald-400 font-bold bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded">
+                          <span className="text-[11px] font-mono text-emerald-400 font-bold bg-emerald-500/10 border border-white/30 px-2 py-0.5 rounded">
                             Win Rate: {item.appealSuccessRate}
                           </span>
                         </div>
@@ -426,7 +471,7 @@ export default function DenialCodesPage() {
                             e.stopPropagation();
                             handleOpenAppealSynthesizer(item.code);
                           }}
-                          className="px-2.5 py-1 rounded bg-[#20D9B7]/10 hover:bg-[#20D9B7] hover:text-[#070B13] text-[#20D9B7] border border-[#20D9B7]/30 text-[11px] font-bold transition-all flex items-center gap-1"
+                          className="px-2.5 py-1 rounded bg-[#20D9B7]/10 hover:bg-[#20D9B7] hover:text-[#070B13] text-[#20D9B7] border border-white/30 text-[11px] font-bold transition-all flex items-center gap-1"
                         >
                           <FileSignature className="w-3 h-3" />
                           <span>Draft Appeal</span>
@@ -454,6 +499,18 @@ export default function DenialCodesPage() {
 
           {/* Tab 2: Forensic RARC & Group Code Decoder */}
           {activeTab === "rarc_decoder" && <RarcGroupDecoder />}
+
+          {/* Tab 2B: ANSI X12 835 PLB Recoupment & Offset Decoder */}
+          {activeTab === "plb_recoupments" && <PlbRecoupmentDecoder />}
+
+          {/* Tab 2C: Clearinghouse ANSI X12 277CA Front-End Rejections */}
+          {activeTab === "rejections_277ca" && <Rejection277caMatrix />}
+
+          {/* Tab 2D: US State Prompt-Pay Interest Penalty Calculator & Lookback Caps */}
+          {activeTab === "prompt_pay" && <PromptPayStatuteWorkbench />}
+
+          {/* Tab 2E: 2026-2027 CMS-0057-F Rulebook & 6 Specialty Denial Playbooks */}
+          {activeTab === "cms_specialties" && <SpecialtyCmsWorkbench />}
 
           {/* Tab 3: Payer Playbooks & NSA IDR Workbench */}
           {activeTab === "payer_playbooks" && <PayerPlaybookNsaWorkbench />}
@@ -534,7 +591,7 @@ export default function DenialCodesPage() {
               </div>
 
               {/* Prevention Card */}
-              <div className="mt-4 p-4 rounded-xl bg-[#101827] border border-[#20D9B7]/40 space-y-2">
+              <div className="mt-4 p-4 rounded-xl bg-[#101827] border border-white/40 space-y-2">
                 <span className="text-xs font-mono text-[#20D9B7] font-bold uppercase tracking-wider block">
                   Automated Prevention Strategy
                 </span>
@@ -556,7 +613,7 @@ export default function DenialCodesPage() {
               )}
 
               {selectedCode.appealStrategy && (
-                <div className="mt-4 p-4 rounded-xl bg-[#070B13] border border-emerald-500/40 space-y-2">
+                <div className="mt-4 p-4 rounded-xl bg-[#070B13] border border-white/40 space-y-2">
                   <span className="text-xs font-mono text-emerald-400 font-bold uppercase tracking-wider block">
                     Recommended Appeal Strategy
                   </span>
@@ -663,7 +720,7 @@ export default function DenialCodesPage() {
                 <button
                   type="button"
                   onClick={() => handleOpenAppealSynthesizer(selectedCode.code)}
-                  className="px-4 py-2.5 rounded-xl bg-[#34E8B8] hover:bg-[#4FF0C6] text-[#070B13] font-bold text-xs flex items-center gap-2 transition-all shadow-md shadow-[#34E8B8]/20 cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-[#34E8B8] hover:bg-[#4FF0C6] text-[#070B13] font-bold text-xs flex items-center gap-2 transition-all shadow-md shadow-white/15 cursor-pointer"
                 >
                   <FileSignature className="w-3.5 h-3.5" />
                   <span>Synthesize Legal Appeal Letter</span>
