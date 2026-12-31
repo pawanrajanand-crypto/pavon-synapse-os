@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   getCmsRulesetStats,
+  lookupCmsAsp,
   lookupCmsIcd10Code,
+  lookupCmsMue,
   lookupCmsNcciPair,
+  lookupCmsRvu,
+  type MueTableKind,
   type NcciTableKind,
 } from "@/lib/cms-ruleset-store";
 import {
@@ -24,6 +28,83 @@ export async function GET(req: NextRequest) {
   const icd10 = (sp.get("icd10") || "").trim();
   const cptA = (sp.get("cptA") || "").trim().toUpperCase();
   const cptB = (sp.get("cptB") || "").trim().toUpperCase();
+  const mueCpt = (sp.get("mue") || "").trim().toUpperCase();
+  const rvuCpt = (sp.get("rvu") || "").trim().toUpperCase();
+  const rvuMod = (sp.get("mod") || "").trim().toUpperCase();
+  const aspCpt = (sp.get("asp") || "").trim().toUpperCase();
+
+  if (aspCpt) {
+    if (!/^[A-Z0-9]{5}$/.test(aspCpt)) {
+      return NextResponse.json(
+        { ok: false, error: "asp must be a 5-character HCPCS/CPT code (e.g. J9271)." },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+    const full = lookupCmsAsp(aspCpt);
+    return NextResponse.json(
+      {
+        ok: true,
+        source: full.loaded ? "cms-full-partb-asp" : "asp-not-loaded",
+        loaded: full.loaded,
+        found: Boolean(full.hit),
+        ...(full.hit ? full.hit : { hcpcs: aspCpt }),
+      },
+      { status: 200, headers: NO_STORE_HEADERS }
+    );
+  }
+
+  if (rvuCpt) {
+    if (!/^[A-Z0-9]{5}$/.test(rvuCpt)) {
+      return NextResponse.json(
+        { ok: false, error: "rvu must be a 5-character CPT/HCPCS code." },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+    if (rvuMod && !/^[A-Z0-9]{2}$/.test(rvuMod)) {
+      return NextResponse.json(
+        { ok: false, error: "mod must be a 2-character modifier code." },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+    const full = lookupCmsRvu(rvuCpt, rvuMod);
+    return NextResponse.json(
+      {
+        ok: true,
+        source: full.loaded ? "cms-full-mpfs-rvu" : "rvu-not-loaded",
+        loaded: full.loaded,
+        found: Boolean(full.hit),
+        ...(full.hit ? full.hit : { hcpcs: rvuCpt, mod: rvuMod }),
+      },
+      { status: 200, headers: NO_STORE_HEADERS }
+    );
+  }
+
+  if (mueCpt) {
+    if (!/^[A-Z0-9]{5}$/.test(mueCpt)) {
+      return NextResponse.json(
+        { ok: false, error: "mue must be a 5-character CPT/HCPCS code." },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+    const rawTable = (sp.get("table") || "pra").trim().toLowerCase();
+    const table: MueTableKind = rawTable === "oph" ? "oph" : rawTable === "dme" ? "dme" : "pra";
+    const full = lookupCmsMue(mueCpt, table);
+    return NextResponse.json(
+      {
+        ok: true,
+        source: full.loaded ? `cms-full-mue-${table}` : "mue-not-loaded",
+        table,
+        cpt: mueCpt,
+        loaded: full.loaded,
+        found: Boolean(full.hit),
+        maxUnits: full.hit?.maxUnits ?? null,
+        mai: full.hit?.mai ?? null,
+        maiLabel: full.hit?.maiLabel ?? null,
+        rationale: full.hit?.rationale ?? null,
+      },
+      { status: 200, headers: NO_STORE_HEADERS }
+    );
+  }
 
   if (icd10) {
     if (!/^(?=.*[0-9])[A-Z][0-9A-Z]{2}(?:\.?[0-9A-Z]{1,4})?$/i.test(icd10)) {

@@ -21,8 +21,81 @@ const NCCI_PRA_META = path.join(CMS_DIR, "ncci-ptp.meta.json");
 const NCCI_PRA_JSON = path.join(CMS_DIR, "ncci-ptp.json");
 const NCCI_OPH_TSV = path.join(CMS_DIR, "ncci-oph.tsv");
 const NCCI_OPH_META = path.join(CMS_DIR, "ncci-oph.meta.json");
+const MUE_FILES = {
+  pra: path.join(CMS_DIR, "mue-pra.json"),
+  oph: path.join(CMS_DIR, "mue-oph.json"),
+  dme: path.join(CMS_DIR, "mue-dme.json"),
+} as const;
+const RVU_FILE = path.join(CMS_DIR, "mpfs-rvu.json");
+const ASP_FILE = path.join(CMS_DIR, "partb-asp.json");
+
+export interface CmsAspEntry {
+  hcpcs: string;
+  description: string;
+  dosage: string;
+  paymentLimit: number;
+  coinsurancePct: number;
+  notPayableUnderPartB?: boolean;
+  notPayableReason?: string;
+  notes?: string;
+}
+
+export interface CmsAspFile {
+  version: string;
+  importedAt: string;
+  sourceFile: string;
+  count: number;
+  notPayableCount: number;
+  codes: Record<string, CmsAspEntry>;
+}
+
+export interface CmsRvuEntry {
+  hcpcs: string;
+  mod: string;
+  description: string;
+  statusCode: string;
+  workRvu: number;
+  nonFacTotalRvu: number;
+  facTotalRvu: number;
+  globalDays: string;
+  multProc: string;
+  bilatSurg: string;
+  asstSurg: string;
+  convFactor: number;
+  qppConvFactor: number;
+  nonFacAllowed: number;
+  facAllowed: number;
+  qppNonFacAllowed: number;
+  qppFacAllowed: number;
+  isAddOn: boolean;
+}
+
+export interface CmsRvuFile {
+  version: string;
+  importedAt: string;
+  sourceFile: string;
+  count: number;
+  codes: Record<string, CmsRvuEntry>; // key = `${hcpcs}` or `${hcpcs}|${mod}`
+}
 
 export type NcciTableKind = "pra" | "oph";
+export type MueTableKind = "pra" | "oph" | "dme";
+
+export interface CmsMueEntry {
+  maxUnits: number;
+  mai: "1" | "2" | "3";
+  maiLabel: string;
+  rationale: string;
+}
+
+export interface CmsMueFile {
+  table: MueTableKind;
+  version: string;
+  importedAt: string;
+  sourceFile: string;
+  count: number;
+  codes: Record<string, CmsMueEntry>;
+}
 
 export interface CmsNcciEntry {
   col1: string;
@@ -61,6 +134,13 @@ interface CachedNcciMap {
 let cachedIcd10: { mtimeMs: number; size: number; data: CmsIcd10File } | null = null;
 let cachedPra: CachedNcciMap | null = null;
 let cachedOph: CachedNcciMap | null = null;
+const cachedMue: Record<MueTableKind, { mtimeMs: number; size: number; data: CmsMueFile } | null> = {
+  pra: null,
+  oph: null,
+  dme: null,
+};
+let cachedRvu: { mtimeMs: number; size: number; data: CmsRvuFile } | null = null;
+let cachedAsp: { mtimeMs: number; size: number; data: CmsAspFile } | null = null;
 
 function readJsonCached<T>(
   filePath: string,
@@ -233,10 +313,61 @@ export function lookupCmsNcciPair(
   };
 }
 
+export function loadCmsMueStore(table: MueTableKind = "pra"): CmsMueFile | null {
+  cachedMue[table] = readJsonCached(MUE_FILES[table], cachedMue[table]);
+  return cachedMue[table]?.data ?? null;
+}
+
+export function lookupCmsMue(
+  rawCpt: string,
+  table: MueTableKind = "pra"
+): { loaded: boolean; table: MueTableKind; hit: CmsMueEntry | null } {
+  const store = loadCmsMueStore(table);
+  if (!store) return { loaded: false, table, hit: null };
+  const cpt = rawCpt.trim().toUpperCase();
+  return { loaded: true, table, hit: store.codes[cpt] ?? null };
+}
+
+export function loadCmsRvuStore(): CmsRvuFile | null {
+  cachedRvu = readJsonCached(RVU_FILE, cachedRvu);
+  return cachedRvu?.data ?? null;
+}
+
+export function lookupCmsRvu(
+  rawCpt: string,
+  rawMod?: string
+): { loaded: boolean; hit: CmsRvuEntry | null } {
+  const store = loadCmsRvuStore();
+  if (!store) return { loaded: false, hit: null };
+  const cpt = rawCpt.trim().toUpperCase();
+  const mod = (rawMod || "").trim().toUpperCase();
+  const hit = (mod ? store.codes[`${cpt}|${mod}`] : undefined) ?? store.codes[cpt] ?? null;
+  return { loaded: true, hit };
+}
+
+export function loadCmsAspStore(): CmsAspFile | null {
+  cachedAsp = readJsonCached(ASP_FILE, cachedAsp);
+  return cachedAsp?.data ?? null;
+}
+
+export function lookupCmsAsp(
+  rawHcpcs: string
+): { loaded: boolean; hit: CmsAspEntry | null } {
+  const store = loadCmsAspStore();
+  if (!store) return { loaded: false, hit: null };
+  const hcpcs = rawHcpcs.trim().toUpperCase();
+  return { loaded: true, hit: store.codes[hcpcs] ?? null };
+}
+
 export function getCmsRulesetStats() {
   const icd = loadCmsIcd10Store();
   const pra = getNcciStore("pra");
   const oph = getNcciStore("oph");
+  const muePra = loadCmsMueStore("pra");
+  const mueOph = loadCmsMueStore("oph");
+  const mueDme = loadCmsMueStore("dme");
+  const rvu = loadCmsRvuStore();
+  const asp = loadCmsAspStore();
   return {
     icd10: icd
       ? {
@@ -267,5 +398,54 @@ export function getCmsRulesetStats() {
           sourceFile: oph.meta.sourceFile,
         }
       : { loaded: false, table: "oph" as const, count: 0 },
+    muePra: muePra
+      ? {
+          loaded: true,
+          table: "pra" as const,
+          count: muePra.count,
+          version: muePra.version,
+          importedAt: muePra.importedAt,
+          sourceFile: muePra.sourceFile,
+        }
+      : { loaded: false, table: "pra" as const, count: 0 },
+    mueOph: mueOph
+      ? {
+          loaded: true,
+          table: "oph" as const,
+          count: mueOph.count,
+          version: mueOph.version,
+          importedAt: mueOph.importedAt,
+          sourceFile: mueOph.sourceFile,
+        }
+      : { loaded: false, table: "oph" as const, count: 0 },
+    mueDme: mueDme
+      ? {
+          loaded: true,
+          table: "dme" as const,
+          count: mueDme.count,
+          version: mueDme.version,
+          importedAt: mueDme.importedAt,
+          sourceFile: mueDme.sourceFile,
+        }
+      : { loaded: false, table: "dme" as const, count: 0 },
+    mpfsRvu: rvu
+      ? {
+          loaded: true,
+          count: rvu.count,
+          version: rvu.version,
+          importedAt: rvu.importedAt,
+          sourceFile: rvu.sourceFile,
+        }
+      : { loaded: false, count: 0 },
+    partBAsp: asp
+      ? {
+          loaded: true,
+          count: asp.count,
+          notPayableCount: asp.notPayableCount,
+          version: asp.version,
+          importedAt: asp.importedAt,
+          sourceFile: asp.sourceFile,
+        }
+      : { loaded: false, count: 0, notPayableCount: 0 },
   };
 }

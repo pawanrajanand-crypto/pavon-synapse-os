@@ -7,7 +7,41 @@ interface RulesetStatus {
   icd10?: { loaded: boolean; count: number; version?: string };
   ncciPtp?: { loaded: boolean; count: number; version?: string };
   ncciOph?: { loaded: boolean; count: number; version?: string };
+  muePra?: { loaded: boolean; count: number; version?: string };
+  mueOph?: { loaded: boolean; count: number; version?: string };
+  mueDme?: { loaded: boolean; count: number; version?: string };
+  mpfsRvu?: { loaded: boolean; count: number; version?: string };
   curatedFallbackCounts?: { deletedIcd10Codes: number; ncciModifierRules: number };
+}
+
+interface RvuResult {
+  ok: boolean;
+  loaded?: boolean;
+  found?: boolean;
+  hcpcs?: string;
+  mod?: string;
+  description?: string;
+  statusCode?: string;
+  workRvu?: number;
+  nonFacAllowed?: number;
+  facAllowed?: number;
+  globalDays?: string;
+  bilatSurg?: string;
+  isAddOn?: boolean;
+  error?: string;
+}
+
+interface MueResult {
+  ok: boolean;
+  table?: string;
+  cpt?: string;
+  loaded?: boolean;
+  found?: boolean;
+  maxUnits?: number | null;
+  mai?: string | null;
+  maiLabel?: string | null;
+  rationale?: string | null;
+  error?: string;
 }
 
 interface IcdResult {
@@ -46,6 +80,16 @@ export function CmsRulesLookupBar() {
   const [ncciTable, setNcciTable] = useState<"pra" | "oph">("pra");
   const [ncciResult, setNcciResult] = useState<NcciResult | null>(null);
   const [ncciLoading, setNcciLoading] = useState(false);
+
+  const [mueCpt, setMueCpt] = useState("99214");
+  const [mueTable, setMueTable] = useState<"pra" | "oph" | "dme">("pra");
+  const [mueResult, setMueResult] = useState<MueResult | null>(null);
+  const [mueLoading, setMueLoading] = useState(false);
+
+  const [rvuCpt, setRvuCpt] = useState("27447");
+  const [rvuMod, setRvuMod] = useState("");
+  const [rvuResult, setRvuResult] = useState<RvuResult | null>(null);
+  const [rvuLoading, setRvuLoading] = useState(false);
 
   useEffect(() => {
     fetch("/api/cms-rules")
@@ -89,6 +133,41 @@ export function CmsRulesLookupBar() {
     }
   };
 
+  const checkMue = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    const c = mueCpt.trim().toUpperCase();
+    if (!c) return;
+    setMueLoading(true);
+    try {
+      const res = await fetch(`/api/cms-rules?mue=${encodeURIComponent(c)}&table=${mueTable}`);
+      const data = (await res.json()) as MueResult;
+      setMueResult(data);
+    } catch {
+      setMueResult({ ok: false, error: "Could not reach /api/cms-rules." });
+    } finally {
+      setMueLoading(false);
+    }
+  };
+
+  const checkRvu = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    const c = rvuCpt.trim().toUpperCase();
+    if (!c) return;
+    setRvuLoading(true);
+    try {
+      const m = rvuMod.trim().toUpperCase();
+      const res = await fetch(
+        `/api/cms-rules?rvu=${encodeURIComponent(c)}${m ? `&mod=${encodeURIComponent(m)}` : ""}`
+      );
+      const data = (await res.json()) as RvuResult;
+      setRvuResult(data);
+    } catch {
+      setRvuResult({ ok: false, error: "Could not reach /api/cms-rules." });
+    } finally {
+      setRvuLoading(false);
+    }
+  };
+
   return (
     <div className="mb-4 p-3.5 sm:p-4 rounded-2xl bg-[#070B13] border border-[#1E293B] space-y-3 font-sans">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -112,6 +191,16 @@ export function CmsRulesLookupBar() {
           {status?.ncciOph?.loaded && (
             <span className="px-2 py-0.5 rounded bg-white/[0.05] border border-[#1E293B] text-slate-300">
               OPH 837I: {status.ncciOph.count.toLocaleString()}
+            </span>
+          )}
+          {status?.muePra?.loaded && (
+            <span className="px-2 py-0.5 rounded bg-white/[0.05] border border-[#1E293B] text-slate-300">
+              MUE PRA: {status.muePra.count.toLocaleString()}
+            </span>
+          )}
+          {status?.mpfsRvu?.loaded && (
+            <span className="px-2 py-0.5 rounded bg-white/[0.05] border border-[#1E293B] text-slate-300">
+              MPFS RVU: {status.mpfsRvu.count.toLocaleString()}
             </span>
           )}
         </div>
@@ -231,6 +320,127 @@ export function CmsRulesLookupBar() {
                         : `Modifier required${ncciResult.requiredModifier ? ` (${ncciResult.requiredModifier})` : " (verify distinct service)"}`
                     }${ncciResult.effectiveDate ? ` · eff ${ncciResult.effectiveDate}` : ""}`
                   : `${ncciResult.cptA}/${ncciResult.cptB}: no active ${ncciResult.table?.toUpperCase() || ""} PTP edit found`}
+              </span>
+            </div>
+          )}
+        </form>
+
+        {/* MUE Max-Units Check */}
+        <form onSubmit={checkMue} className="space-y-1.5">
+          <div className="flex items-center gap-1.5">
+            <input
+              type="text"
+              value={mueCpt}
+              onChange={(e) => setMueCpt(e.target.value.toUpperCase())}
+              placeholder="CPT/HCPCS"
+              maxLength={5}
+              aria-label="MUE CPT or HCPCS code"
+              className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#0D1628] border border-[#1E293B] focus:border-amber-400/60 outline-none text-xs font-mono text-white"
+            />
+            <select
+              value={mueTable}
+              onChange={(e) =>
+                setMueTable(
+                  e.target.value === "oph" ? "oph" : e.target.value === "dme" ? "dme" : "pra"
+                )
+              }
+              aria-label="MUE table type"
+              className="px-2 py-1.5 rounded-lg bg-[#0D1628] border border-[#1E293B] text-[11px] font-mono text-slate-200 outline-none cursor-pointer"
+            >
+              <option value="pra">PRA</option>
+              <option value="oph">OPH</option>
+              <option value="dme">DME</option>
+            </select>
+            <button
+              type="submit"
+              disabled={mueLoading}
+              className="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-mono font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0 disabled:opacity-60"
+            >
+              {mueLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
+              <span>Check MUE</span>
+            </button>
+          </div>
+          {mueResult && (
+            <div
+              className={`text-[11px] font-mono px-2.5 py-1.5 rounded-lg border flex items-start gap-1.5 ${
+                !mueResult.ok || mueResult.maxUnits === 0
+                  ? "bg-rose-500/10 border-rose-500/35 text-rose-300"
+                  : mueResult.found
+                  ? "bg-emerald-500/10 border-emerald-500/35 text-emerald-300"
+                  : "bg-slate-800/70 border-[#1E293B] text-slate-300"
+              }`}
+            >
+              {mueResult.found && mueResult.maxUnits !== 0 ? (
+                <ShieldCheck className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+              ) : (
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+              )}
+              <span>
+                {!mueResult.ok
+                  ? mueResult.error
+                  : !mueResult.loaded
+                  ? `MUE ${mueResult.table?.toUpperCase()} table not loaded locally`
+                  : mueResult.found
+                  ? `${mueResult.cpt} (${mueResult.table?.toUpperCase()}): max ${mueResult.maxUnits} unit(s) · MAI ${mueResult.mai}${mueResult.rationale ? ` (${mueResult.rationale})` : ""}`
+                  : `${mueResult.cpt}: no MUE limit published in ${mueResult.table?.toUpperCase()} table`}
+              </span>
+            </div>
+          )}
+        </form>
+
+        {/* MPFS CY2027 RVU / Allowed / Global Days Check */}
+        <form onSubmit={checkRvu} className="space-y-1.5">
+          <div className="flex items-center gap-1.5">
+            <input
+              type="text"
+              value={rvuCpt}
+              onChange={(e) => setRvuCpt(e.target.value.toUpperCase())}
+              placeholder="CPT (e.g. 27447)"
+              maxLength={5}
+              aria-label="MPFS CPT or HCPCS code"
+              className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#0D1628] border border-[#1E293B] focus:border-violet-400/60 outline-none text-xs font-mono text-white"
+            />
+            <input
+              type="text"
+              value={rvuMod}
+              onChange={(e) => setRvuMod(e.target.value.toUpperCase())}
+              placeholder="Mod"
+              maxLength={2}
+              aria-label="Optional MPFS modifier (e.g. 26 or TC)"
+              className="w-16 px-2 py-1.5 rounded-lg bg-[#0D1628] border border-[#1E293B] focus:border-violet-400/60 outline-none text-xs font-mono text-white text-center"
+            />
+            <button
+              type="submit"
+              disabled={rvuLoading}
+              className="px-3 py-1.5 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/40 text-violet-300 text-xs font-mono font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0 disabled:opacity-60"
+            >
+              {rvuLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
+              <span>Check RVU</span>
+            </button>
+          </div>
+          {rvuResult && (
+            <div
+              className={`text-[11px] font-mono px-2.5 py-1.5 rounded-lg border flex items-start gap-1.5 ${
+                !rvuResult.ok || rvuResult.statusCode === "I"
+                  ? "bg-rose-500/10 border-rose-500/35 text-rose-300"
+                  : rvuResult.found
+                  ? "bg-emerald-500/10 border-emerald-500/35 text-emerald-300"
+                  : "bg-slate-800/70 border-[#1E293B] text-slate-300"
+              }`}
+            >
+              {rvuResult.found && rvuResult.statusCode !== "I" ? (
+                <ShieldCheck className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+              ) : (
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+              )}
+              <span>
+                {!rvuResult.ok
+                  ? rvuResult.error
+                  : !rvuResult.loaded
+                  ? "MPFS RVU table not loaded locally"
+                  : rvuResult.found
+                  ? `${rvuResult.hcpcs}${rvuResult.mod ? `:${rvuResult.mod}` : ""} · Status ${rvuResult.statusCode}${rvuResult.isAddOn ? " (ADD-ON)" : ""} · Non-Fac $${rvuResult.nonFacAllowed?.toFixed(2)} / Fac $${rvuResult.facAllowed?.toFixed(2)} · Glob ${rvuResult.globalDays} · Bilat ${rvuResult.bilatSurg}`
+                  : `${rvuResult.hcpcs}: not found in MPFS RVU table`}
               </span>
             </div>
           )}

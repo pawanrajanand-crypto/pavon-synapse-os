@@ -17,8 +17,11 @@ import {
 } from "@/lib/fingerprint-store";
 import {
   getCmsRulesetStats,
+  lookupCmsAsp,
   lookupCmsIcd10Code,
+  lookupCmsMue,
   lookupCmsNcciPair,
+  lookupCmsRvu,
 } from "@/lib/cms-ruleset-store";
 
 const NO_STORE_HEADERS = {
@@ -105,7 +108,7 @@ export async function POST(req: NextRequest) {
 
     // Optional full official CMS dataset enrichment (when imported into .data/cms/)
     const cmsStats = getCmsRulesetStats();
-    if (cmsStats.icd10.loaded || cmsStats.ncciPtp.loaded) {
+    if (cmsStats.icd10.loaded || cmsStats.ncciPtp.loaded || cmsStats.muePra.loaded || cmsStats.mpfsRvu.loaded || cmsStats.partBAsp.loaded) {
       const { claims } = parse837p(safeEdi);
       for (let i = 0; i < claims.length; i++) {
         const claim = claims[i];
@@ -194,6 +197,140 @@ export async function POST(req: NextRequest) {
           }
         }
 
+        // Full CMS MUE (Medically Unlikely Edits) max-units enforcement (MAI 1/2/3)
+        if (cmsStats.muePra.loaded && claim.lines.length > 0) {
+          const unitsByCptDos = new Map<string, { cpt: string; dos: string; totalUnits: number; lines: number[] }>();
+          for (const line of claim.lines) {
+            if (!line.cpt || !/^[A-Z0-9]{5}$/.test(line.cpt)) continue;
+            const mue = lookupCmsMue(line.cpt, "pra");
+            if (!mue.hit) continue;
+            const lineUnits = line.units ?? 1;
+            const lineDos = line.dos || claim.claim_dos || evaluationDate.replace(/-/g, "");
+
+            if (mue.hit.maxUnits === 0) {
+              resRow.alerts.push({
+                gate: "3. NCCI & Modifiers",
+                severity: "BLOCK",
+                predicted_carc: "CO-96 / CO-151",
+                segment: `SV104 (Line ${line.line_num})`,
+                reason: `CMS Practitioner MUE for CPT ${line.cpt} is 0 units (${mue.hit.rationale || "not payable in practitioner setting"}).`,
+                fix_action: `Do not bill ${line.cpt} on an 837P practitioner claim (verify correct code or setting).`,
+              });
+              continue;
+            }
+
+            if (mue.hit.mai === "1") {
+              if (lineUnits > mue.hit.maxUnits) {
+                resRow.alerts.push({
+                  gate: "3. NCCI & Modifiers",
+                  severity: "HOLD_FOR_AI",
+                  predicted_carc: "CO-151",
+                  segment: `SV104 (Line ${line.line_num})`,
+                  reason: `CPT ${line.cpt} billed ${lineUnits} units on one line, exceeding CMS MUE of ${mue.hit.maxUnits} (MAI 1 — Line Edit; ${mue.hit.rationale}).`,
+                  fix_action: `Verify unit count or split distinct anatomical/session units onto separate lines with appropriate modifiers.`,
+                });
+              }
+            } else {
+              const key = `${line.cpt}|${lineDos}`;
+              const cur = unitsByCptDos.get(key) ?? { cpt: line.cpt, dos: lineDos, totalUnits: 0, lines: [] };
+              cur.totalUnits += lineUnits;
+              cur.lines.push(line.line_num);
+              unitsByCptDos.set(key, cur);
+            }
+          }
+
+          for (const grp of unitsByCptDos.values()) {
+            const mue = lookupCmsMue(grp.cpt, "pra").hit;
+            if (!mue || grp.totalUnits <= mue.maxUnits) continue;
+            const isPolicyHardBlock = mue.mai === "2";
+            resRow.alerts.push({
+              gate: "3. NCCI & Modifiers",
+              severity: isPolicyHardBlock ? "BLOCK" : "HOLD_FOR_AI",
+              predicted_carc: "CO-151",
+              segment: `SV104 (Lines ${grp.lines.join(",")})`,
+              reason: `CPT ${grp.cpt} totals ${grp.totalUnits} units on DOS ${grp.dos}, exceeding CMS MUE of ${mue.maxUnits} (MAI ${mue.mai} — ${isPolicyHardBlock ? "Policy" : "Clinical"} DOS Edit; ${mue.rationale}).`,
+              fix_action: isPolicyHardBlock
+                ? `Reduce units to <=${mue.maxUnits} for DOS ${grp.dos} (MAI 2 policy limit cannot be bypassed on appeal).`
+                : `Verify unit count and attach medical necessity documentation if >${mue.maxUnits} units are clinically justified (MAI 3).`,
+            });
+          }
+        }
+
+        // Full CMS MPFS RVU checks: standalone ZZZ add-on, Medicare Status I, Bilateral Mod 50
+        if (cmsStats.mpfsRvu.loaded && claim.lines.length > 0) {
+          const lineRvus = claim.lines.map((line) => {
+            const techMod = line.modifiers.find((m) => m === "26" || m === "TC" || m === "53");
+            return { line, rvu: lookupCmsRvu(line.cpt, techMod).hit };
+          });
+
+          for (const { line, rvu } of lineRvus) {
+            if (!rvu) continue;
+            const lineDos = line.dos || claim.claim_dos || "";
+
+            // 1. Standalone add-on code (Global Days = ZZZ) without a non-ZZZ primary code on same DOS
+            if (rvu.isAddOn) {
+              const hasPrimary = lineRvus.some((other) => {
+                if (other.line.line_num === line.line_num) return false;
+                const otherDos = other.line.dos || claim.claim_dos || "";
+                const sameDos = !lineDos || !otherDos || lineDos === otherDos;
+                return sameDos && (!other.rvu || !other.rvu.isAddOn);
+              });
+              if (!hasPrimary) {
+                resRow.alerts.push({
+                  gate: "3. NCCI & Modifiers",
+                  severity: "BLOCK",
+                  predicted_carc: "CO-4 / CO-97",
+                  segment: `SV1*HC:${line.cpt} (Line ${line.line_num})`,
+                  reason: `CPT ${line.cpt} is a CMS Add-on Code (Global Days = ZZZ) billed without a primary base code on the same DOS.`,
+                  fix_action: `Add the required primary procedure code on the same DOS before submitting ${line.cpt}.`,
+                });
+              }
+            }
+
+            // 2. Medicare Status Code I (not valid for Medicare purposes — e.g. 99417 -> G2212)
+            if (claim.payer_id === "00882" && rvu.statusCode === "I") {
+              resRow.alerts.push({
+                gate: "3. NCCI & Modifiers",
+                severity: "BLOCK",
+                predicted_carc: "CO-96 / CO-16",
+                segment: `SV1*HC:${line.cpt} (Line ${line.line_num})`,
+                reason: `CPT ${line.cpt} has CMS Status Code 'I' (not valid for Medicare payment).`,
+                fix_action: `Replace with the Medicare-payable HCPCS equivalent (for example, use G2212 instead of 99417 for Medicare).`,
+              });
+            }
+
+            // 3. Modifier 50 (bilateral) billed on code where CMS Bilateral Surgery indicator disallows 150%
+            if (line.modifiers.includes("50") && (rvu.bilatSurg === "0" || rvu.bilatSurg === "2")) {
+              resRow.alerts.push({
+                gate: "3. NCCI & Modifiers",
+                severity: "HOLD_FOR_AI",
+                predicted_carc: "CO-4",
+                segment: `SV1*HC:${line.cpt}:50 (Line ${line.line_num})`,
+                reason: `Modifier 50 billed on CPT ${line.cpt}, which has CMS Bilateral Indicator ${rvu.bilatSurg} (150% bilateral adjustment does not apply).`,
+                fix_action: `Verify whether unilateral/inherently bilateral rules apply; remove Modifier 50 or use RT/LT if payer requires.`,
+              });
+            }
+          }
+        }
+
+        // Full CMS Part B ASP drug check: block NDRA-excluded drugs on Medicare
+        if (cmsStats.partBAsp.loaded && claim.payer_id === "00882") {
+          for (const line of claim.lines) {
+            if (!line.cpt) continue;
+            const asp = lookupCmsAsp(line.cpt);
+            if (asp.hit?.notPayableUnderPartB) {
+              resRow.alerts.push({
+                gate: "4. Medical Necessity",
+                severity: "BLOCK",
+                predicted_carc: "CO-96",
+                segment: `SV1*HC:${line.cpt} (Line ${line.line_num})`,
+                reason: `HCPCS ${line.cpt} is NOT payable under Medicare Part B: ${asp.hit.notPayableReason || "manufacturer lacks active Medicaid NDRA"}.`,
+                fix_action: "Verify manufacturer NDRA status or substitute a covered therapeutic alternative.",
+              });
+            }
+          }
+        }
+
         resRow.alert_count = resRow.alerts.length;
         if (resRow.alerts.some((a) => a.severity === "BLOCK")) {
           resRow.verdict = "BLOCK_BEFORE_CLEARINGHOUSE";
@@ -254,6 +391,17 @@ export async function POST(req: NextRequest) {
           ncci_count: cmsStats.ncciPtp.count,
           ncci_version: cmsStats.ncciPtp.loaded ? cmsStats.ncciPtp.version : null,
           ncci_oph_count: cmsStats.ncciOph.count,
+          mue_loaded: cmsStats.muePra.loaded,
+          mue_count: cmsStats.muePra.count,
+          mue_version: cmsStats.muePra.loaded ? cmsStats.muePra.version : null,
+          mue_oph_count: cmsStats.mueOph.count,
+          mue_dme_count: cmsStats.mueDme.count,
+          rvu_loaded: cmsStats.mpfsRvu.loaded,
+          rvu_count: cmsStats.mpfsRvu.count,
+          rvu_version: cmsStats.mpfsRvu.loaded ? cmsStats.mpfsRvu.version : null,
+          asp_loaded: cmsStats.partBAsp.loaded,
+          asp_count: cmsStats.partBAsp.count,
+          asp_version: cmsStats.partBAsp.loaded ? cmsStats.partBAsp.version : null,
         },
         ...(fingerprintStore ? { fingerprint_store: fingerprintStore } : {}),
       },

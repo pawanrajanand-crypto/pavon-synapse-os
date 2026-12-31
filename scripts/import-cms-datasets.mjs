@@ -4,8 +4,11 @@
  * All imported files stay strictly local (`.data/` is gitignored).
  *
  * Usage:
- *   node scripts/import-cms-datasets.mjs --icd10 <icd10cm-codes-2026.txt|csv> [--version FY2026]
+ *   node scripts/import-cms-datasets.mjs --icd10 <icd10cm-codes-2027.txt|csv> [--version FY2027]
  *   node scripts/import-cms-datasets.mjs --ncci <f1.txt> [--ncci <f2.txt> ...] [--table pra|oph] [--merge] [--version v33.0r0]
+ *   node scripts/import-cms-datasets.mjs --mue <MCR_MUE_PractitionerServices.csv> [--table pra|oph|dme] [--version Eff-2027-01-01]
+ *   node scripts/import-cms-datasets.mjs --rvu <PPRRVU2027_Jan.csv> [--version RVU27A]
+ *   node scripts/import-cms-datasets.mjs --asp <payment-limit.csv> [--asp-not-payable <drugs-not-payable.csv>] [--version ASP-Jan2027]
  *   node scripts/import-cms-datasets.mjs --status
  */
 
@@ -108,6 +111,168 @@ function parseNcciLine(rawLine) {
     return null;
   }
   return { col1, col2, ccmi, effectiveDate };
+}
+
+const RVU_OUT = path.join(CMS_DIR, "mpfs-rvu.json");
+const ASP_OUT = path.join(CMS_DIR, "partb-asp.json");
+
+/** Parse CMS Medicare Part B Drug Payment Limit (ASP) CSV + optional NDRA not-payable CSV. */
+export function parseAspPaymentLimitCsvText(rawText, notPayableText = "") {
+  const codes = {};
+  for (const rawLine of rawText.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    const cols = splitCsvLine(line);
+    const hcpcs = (cols[0] || "").trim().toUpperCase();
+    if (!/^[A-Z0-9]{5}$/.test(hcpcs)) continue;
+    const limit = Number(cols[3]);
+    if (!Number.isFinite(limit)) continue;
+    const coins = Number(cols[4]);
+    codes[hcpcs] = {
+      hcpcs,
+      description: (cols[1] || "").trim().slice(0, 80),
+      dosage: (cols[2] || "").trim(),
+      paymentLimit: Math.round(limit * 1000) / 1000,
+      coinsurancePct: Number.isFinite(coins) ? coins : 20,
+      ...(cols[10] ? { notes: cols[10].trim().slice(0, 120) } : {}),
+    };
+  }
+
+  let notPayableCount = 0;
+  if (notPayableText) {
+    for (const rawLine of notPayableText.split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line) continue;
+      const cols = splitCsvLine(line);
+      const hcpcs = (cols[0] || "").trim().toUpperCase();
+      if (!/^[A-Z0-9]{5}$/.test(hcpcs)) continue;
+      const mfr = (cols[2] || "").trim();
+      const desc = (cols[1] || "").trim().slice(0, 80);
+      const existing = codes[hcpcs];
+      codes[hcpcs] = {
+        hcpcs,
+        description: existing?.description || desc,
+        dosage: existing?.dosage || "",
+        paymentLimit: existing?.paymentLimit ?? 0,
+        coinsurancePct: existing?.coinsurancePct ?? 0,
+        notPayableUnderPartB: true,
+        notPayableReason: `Manufacturer lacks active Medicaid NDRA${mfr ? ` (${mfr})` : ""}`,
+      };
+      notPayableCount++;
+    }
+  }
+  return { codes, notPayableCount };
+}
+
+function num2(v) {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0;
+}
+
+/** Parse official CMS MPFS Relative Value CSV (`PPRRVU2027_Jan.csv`). */
+export function parseMpfsRvuCsvText(rawText) {
+  const codes = {};
+  for (const rawLine of rawText.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    const cols = splitCsvLine(line);
+    const hcpcs = (cols[0] || "").trim().toUpperCase();
+    if (!/^[A-Z0-9]{5}$/.test(hcpcs)) continue;
+    const mod = (cols[1] || "").trim().toUpperCase();
+    const statusCode = (cols[3] || "").trim().toUpperCase();
+    if (!/^[A-Z]$/.test(statusCode)) continue;
+    const workRvu = Number(cols[5]) || 0;
+    const nonFacTotalRvu = Number(cols[11]) || 0;
+    const facTotalRvu = Number(cols[12]) || 0;
+    const globalDays = (cols[14] || "").trim().toUpperCase();
+    const multProc = (cols[18] || "").trim();
+    const bilatSurg = (cols[19] || "").trim();
+    const asstSurg = (cols[20] || "").trim();
+    const convFactor = Number(cols[27]) || 0;
+    const qppConvFactor = Number(cols[31]) || convFactor;
+    const key = mod ? `${hcpcs}|${mod}` : hcpcs;
+
+    codes[key] = {
+      hcpcs,
+      mod,
+      description: (cols[2] || "").trim().slice(0, 80),
+      statusCode,
+      workRvu,
+      nonFacTotalRvu,
+      facTotalRvu,
+      globalDays,
+      multProc,
+      bilatSurg,
+      asstSurg,
+      convFactor,
+      qppConvFactor,
+      nonFacAllowed: num2(nonFacTotalRvu * convFactor),
+      facAllowed: num2(facTotalRvu * convFactor),
+      qppNonFacAllowed: num2(nonFacTotalRvu * qppConvFactor),
+      qppFacAllowed: num2(facTotalRvu * qppConvFactor),
+      isAddOn: globalDays === "ZZZ",
+    };
+  }
+  return codes;
+}
+
+function mueTarget(table) {
+  if (table === "oph") return path.join(CMS_DIR, "mue-oph.json");
+  if (table === "dme") return path.join(CMS_DIR, "mue-dme.json");
+  return path.join(CMS_DIR, "mue-pra.json");
+}
+
+function splitCsvLine(line) {
+  const out = [];
+  let cur = "";
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQuotes && line[i + 1] === '"') {
+        cur += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (ch === "," && !inQuotes) {
+      out.push(cur.trim());
+      cur = "";
+    } else {
+      cur += ch;
+    }
+  }
+  out.push(cur.trim());
+  return out;
+}
+
+/** Parse official CMS MUE CSV (`HCPCS/CPT Code, MUE Value, MAI, Rationale`). */
+export function parseMueCsvText(rawText) {
+  const codes = {};
+  for (const rawLine of rawText.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    const cols = splitCsvLine(line);
+    const cpt = (cols[0] || "").replace(/["'\s]/g, "").toUpperCase();
+    if (!/^[A-Z0-9]{5}$/.test(cpt)) continue;
+    const maxUnitsRaw = (cols[1] || "").trim();
+    if (!/^\d+$/.test(maxUnitsRaw)) continue;
+    const maiField = (cols[2] || "").trim();
+    const maiMatch = maiField.match(/^([123])\b(.*)$/);
+    if (!maiMatch) continue;
+    const mai = maiMatch[1];
+    const maiLabel = (maiMatch[2] || "").trim() || (
+      mai === "1" ? "Line Edit" : mai === "2" ? "Date of Service Edit: Policy" : "Date of Service Edit: Clinical"
+    );
+    const rationale = (cols[3] || "").trim();
+    codes[cpt] = {
+      maxUnits: Number(maxUnitsRaw),
+      mai,
+      maiLabel,
+      rationale,
+    };
+  }
+  return codes;
 }
 
 /** Parse official CMS NCCI PTP CSV/TSV (`Column1, Column2, *, Effective, Deletion, CCMI`). */
@@ -250,6 +415,33 @@ function showStatus() {
       console.log(`${label}: not loaded (${t.tsv})`);
     }
   }
+  for (const [label, table] of [
+    ["MUE PRA (837P)", "pra"],
+    ["MUE OPH (837I)", "oph"],
+    ["MUE DME", "dme"],
+  ]) {
+    const p = mueTarget(table);
+    if (!fs.existsSync(p)) {
+      console.log(`${label}: not loaded (${p})`);
+    } else {
+      const m = JSON.parse(fs.readFileSync(p, "utf8"));
+      console.log(`${label}: LOADED | count=${m.count} | version=${m.version} | source=${m.sourceFile}`);
+    }
+  }
+  if (!fs.existsSync(RVU_OUT)) {
+    console.log(`MPFS RVU: not loaded (${RVU_OUT})`);
+  } else {
+    const r = JSON.parse(fs.readFileSync(RVU_OUT, "utf8"));
+    console.log(`MPFS RVU: LOADED | count=${r.count} | version=${r.version} | source=${r.sourceFile}`);
+  }
+  if (!fs.existsSync(ASP_OUT)) {
+    console.log(`Part B ASP: not loaded (${ASP_OUT})`);
+  } else {
+    const a = JSON.parse(fs.readFileSync(ASP_OUT, "utf8"));
+    console.log(
+      `Part B ASP: LOADED | count=${a.count} (notPayable=${a.notPayableCount ?? 0}) | version=${a.version} | source=${a.sourceFile}`
+    );
+  }
 }
 
 const isCli =
@@ -258,12 +450,17 @@ const isCli =
 if (isCli) {
   const icdPath = getArgs("--icd10")[0] || null;
   const ncciPaths = getArgs("--ncci");
+  const muePath = getArgs("--mue")[0] || null;
+  const rvuPath = getArgs("--rvu")[0] || null;
+  const aspPath = getArgs("--asp")[0] || null;
+  const aspNotPayablePath = getArgs("--asp-not-payable")[0] || null;
   const version = getArgs("--version")[0] || "CMS-IMPORT";
   const rawTable = (getArgs("--table")[0] || "pra").toLowerCase();
-  const table = rawTable === "oph" ? "oph" : "pra";
+  const ncciTable = rawTable === "oph" ? "oph" : "pra";
+  const mueTable = rawTable === "oph" ? "oph" : rawTable === "dme" ? "dme" : "pra";
   const mergeNcci = process.argv.includes("--merge");
 
-  if (process.argv.includes("--status") || (!icdPath && ncciPaths.length === 0)) {
+  if (process.argv.includes("--status") || (!icdPath && ncciPaths.length === 0 && !muePath && !rvuPath && !aspPath)) {
     showStatus();
     process.exit(0);
   }
@@ -288,6 +485,70 @@ if (isCli) {
   }
 
   if (ncciPaths.length > 0) {
-    await importNcciStreaming(ncciPaths, table, version, mergeNcci);
+    await importNcciStreaming(ncciPaths, ncciTable, version, mergeNcci);
+  }
+
+  if (muePath) {
+    const abs = path.resolve(muePath);
+    const raw = fs.readFileSync(abs, "utf8");
+    const codes = parseMueCsvText(raw);
+    const count = Object.keys(codes).length;
+    if (count === 0) throw new Error(`No valid CMS MUE rows parsed from ${abs}`);
+    const target = mueTarget(mueTable);
+    writeAtomic(
+      target,
+      JSON.stringify({
+        table: mueTable,
+        version,
+        importedAt: new Date().toISOString(),
+        sourceFile: path.basename(abs),
+        count,
+        codes,
+      })
+    );
+    const mb = (fs.statSync(target).size / (1024 * 1024)).toFixed(2);
+    console.log(`Imported ${count} ${mueTable.toUpperCase()} MUE codes -> ${target} (${mb} MB)`);
+  }
+
+  if (rvuPath) {
+    const abs = path.resolve(rvuPath);
+    const raw = fs.readFileSync(abs, "utf8");
+    const codes = parseMpfsRvuCsvText(raw);
+    const count = Object.keys(codes).length;
+    if (count === 0) throw new Error(`No valid MPFS RVU rows parsed from ${abs}`);
+    writeAtomic(
+      RVU_OUT,
+      JSON.stringify({
+        version,
+        importedAt: new Date().toISOString(),
+        sourceFile: path.basename(abs),
+        count,
+        codes,
+      })
+    );
+    const mb = (fs.statSync(RVU_OUT).size / (1024 * 1024)).toFixed(2);
+    console.log(`Imported ${count} MPFS RVU entries -> ${RVU_OUT} (${mb} MB)`);
+  }
+
+  if (aspPath) {
+    const abs = path.resolve(aspPath);
+    const raw = fs.readFileSync(abs, "utf8");
+    const npRaw = aspNotPayablePath ? fs.readFileSync(path.resolve(aspNotPayablePath), "utf8") : "";
+    const { codes, notPayableCount } = parseAspPaymentLimitCsvText(raw, npRaw);
+    const count = Object.keys(codes).length;
+    if (count === 0) throw new Error(`No valid Part B ASP rows parsed from ${abs}`);
+    writeAtomic(
+      ASP_OUT,
+      JSON.stringify({
+        version,
+        importedAt: new Date().toISOString(),
+        sourceFile: path.basename(abs) + (aspNotPayablePath ? `, ${path.basename(aspNotPayablePath)}` : ""),
+        count,
+        notPayableCount,
+        codes,
+      })
+    );
+    const kb = (fs.statSync(ASP_OUT).size / 1024).toFixed(1);
+    console.log(`Imported ${count} Part B ASP drug codes (${notPayableCount} not-payable) -> ${ASP_OUT} (${kb} KB)`);
   }
 }

@@ -274,7 +274,7 @@ try {
   assert.equal(aRep.co45Spikes[0].flagged, true, "Should flag 70.7% CO-45 spike");
 
   // 14. Official CMS ICD-10-CM & NCCI PTP dataset importer parsers
-  const { parseIcd10Text, parseNcciPtpText } = await import("./import-cms-datasets.mjs");
+  const { parseIcd10Text, parseNcciPtpText, parseMueCsvText, parseMpfsRvuCsvText, parseAspPaymentLimitCsvText } = await import("./import-cms-datasets.mjs");
   const sampleIcdText = [
     "M5450    Low back pain, unspecified",
     "M5451    Vertebrogenic low back pain",
@@ -340,7 +340,59 @@ try {
   assert.equal(Object.keys(qaParsed).length, 2, "Must accept QA00101/QA08 and reject non-digit BAD");
   assert.ok(pre.NCCI_BYPASS_MODIFIERS.has("25") && pre.NCCI_BYPASS_MODIFIERS.has("XS") && pre.NCCI_BYPASS_MODIFIERS.has("59"));
 
-  console.log("ALL_ENGINE_TESTS_PASSED (16/16 suites)");
+  // 17. CMS MUE CSV parser (MAI 1/2/3 & maxUnits=0 & quoted AMA header skipping)
+  const sampleMueCsv = [
+    '"Current Procedural Terminology (CPT) codes,\n\nAll rights reserved.",,,',
+    'HCPCS/CPT Code,Practitioner Services MUE Values,MUE Adjudication Indicator,MUE Rationale',
+    '0001U,1,2 Date of Service Edit: Policy,"Code Descriptor / CPT Instruction"',
+    'A4206,0,3 Date of Service Edit: Clinical,CMS Policy',
+    '99214,1,1 Line Edit,"Code Descriptor / CPT Instruction"',
+  ].join("\n");
+  const parsedMue = parseMueCsvText(sampleMueCsv);
+  assert.equal(Object.keys(parsedMue).length, 3);
+  assert.equal(parsedMue["0001U"].maxUnits, 1);
+  assert.equal(parsedMue["0001U"].mai, "2");
+  assert.equal(parsedMue["A4206"].maxUnits, 0);
+  assert.equal(parsedMue["99214"].mai, "1");
+
+  // 18. CMS MPFS CY2027 RVU CSV parser (allowed amounts, Global Days ZZZ add-on, Status I, Bilat)
+  const sampleRvuCsv = [
+    "HCPCS,MOD,DESCRIPTION,CODE,PAYMENT,RVU,NON-FAC,NA,FACILITY,NA,MP,NON-FACILITY,FACILITY,PCTC,GLOB,PRE,INTRA,POST,MULT,BILAT,ASST,CO-,TEAM,ENDO,DIAGNOSTIC,CALCULATION,FAMILY,CONV,PAYMENT,PAYMENT,PAYMENT,QPP,PE,PE,MP",
+    "99214,,Office o/p est mod 30 min,A,,1.92,2.00,,0.50,,0.10,4.02,2.52,0,XXX,0,0,0,0,0,0,0,0,,99,0,99,33.4002,0,0,0,33.5691,0,0,0",
+    "27447,,Total knee arthroplasty,A,,16.70,10.00,,10.00,,2.51,29.21,29.21,0,090,0,0,0,2,1,2,0,0,,99,0,99,33.4002,0,0,0,33.5691,0,0,0",
+    "11103,,Tangntl bx skin ea sep/addl,A,,0.37,0.95,,0.10,,0.07,1.39,0.50,0,ZZZ,0,0,0,0,0,1,0,0,,99,0,99,33.4002,0,0,0,33.5691,0,0,0",
+    "99417,,Prolng op e/m each 15 min,I,,0.61,0.30,,0.13,,0.03,0.94,0.77,0,ZZZ,0,0,0,9,9,9,0,0,,99,0,99,33.4002,0,0,0,33.5691,0,0,0",
+    "72148,26,Mri lumbar spine w/o dye,A,,1.44,0.55,,0.55,,0.10,2.09,2.09,1,XXX,0,0,0,4,0,0,0,0,,01,0,99,33.4002,0,0,0,33.5691,0,0,0",
+  ].join("\n");
+  const parsedRvu = parseMpfsRvuCsvText(sampleRvuCsv);
+  assert.equal(Object.keys(parsedRvu).length, 5);
+  assert.equal(parsedRvu["99214"].nonFacAllowed, 134.27);
+  assert.equal(parsedRvu["27447"].globalDays, "090");
+  assert.equal(parsedRvu["27447"].bilatSurg, "1");
+  assert.equal(parsedRvu["11103"].isAddOn, true);
+  assert.equal(parsedRvu["99417"].statusCode, "I");
+  assert.equal(parsedRvu["72148|26"].nonFacAllowed, 69.81);
+
+  // 19. CMS Part B Drug ASP Payment Limit & NDRA not-payable CSV parser
+  const sampleAsp = [
+    "HCPCS Code,Short Description,HCPCS Code Dosage,Payment Limit,Co-insurance Percentage",
+    'J0585,"Injection,onabotulinumtoxina",1 UNIT,6.522,20.000',
+    "J9271,Inj pembrolizumab,1 MG,61.536,20.000",
+    "90616,Flu vacc trivalent mRNA IM,,171.211,0.000",
+  ].join("\n");
+  const sampleNp = [
+    "HCPCS Code,Long Description,Manufacturer",
+    'J0209,"Injection, sodium thiosulfate",Hope Pharmaceuticals',
+  ].join("\n");
+  const parsedAsp = parseAspPaymentLimitCsvText(sampleAsp, sampleNp);
+  assert.equal(Object.keys(parsedAsp.codes).length, 4);
+  assert.equal(parsedAsp.codes["J9271"].paymentLimit, 61.536);
+  assert.equal(parsedAsp.codes["J0585"].paymentLimit, 6.522);
+  assert.equal(parsedAsp.codes["90616"].coinsurancePct, 0);
+  assert.equal(parsedAsp.codes["J0209"].notPayableUnderPartB, true);
+  assert.equal(parsedAsp.notPayableCount, 1);
+
+  console.log("ALL_ENGINE_TESTS_PASSED (19/19 suites)");
 } finally {
   fs.rmSync(outDir, { recursive: true, force: true });
 }
