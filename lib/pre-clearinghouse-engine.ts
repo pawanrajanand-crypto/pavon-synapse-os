@@ -526,13 +526,12 @@ export class PreClearinghouseEngine {
   }
 
   fingerprint(claim: Claim837): string {
-    const cpts = [...claim.lines.map((l) => l.cpt)].sort().join(",");
-    const dos =
-      claim.lines.length > 0 && claim.lines[0].dos
-        ? claim.lines[0].dos
-        : claim.claim_dos || "";
+    // Include each service line's exact DOS so multi-day claims with identical CPTs never collide as CO-18
+    const lineKeys = [...claim.lines.map((l) => `${l.cpt}@${l.dos || claim.claim_dos || ""}`)]
+      .sort()
+      .join(",");
     const npi = claim.rendering_npi || claim.billing_npi;
-    const rawKey = `${claim.member_id}|${claim.payer_id}|${npi}|${dos}|${cpts}`;
+    const rawKey = `${claim.member_id}|${claim.payer_id}|${npi}|${lineKeys}`;
     return sha256HexSync(rawKey).slice(0, 16);
   }
 

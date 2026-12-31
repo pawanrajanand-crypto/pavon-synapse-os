@@ -392,7 +392,28 @@ try {
   assert.equal(parsedAsp.codes["J0209"].notPayableUnderPartB, true);
   assert.equal(parsedAsp.notPayableCount, 1);
 
-  console.log("ALL_ENGINE_TESTS_PASSED (19/19 suites)");
+  // 20. Per-line CPT@DOS fingerprint prevents false-positive CO-18 on multi-day claims
+  const fpEng = new pre.PreClearinghouseEngine();
+  const cSameDay = {
+    claim_id: "FP1", total_charge: 300, freq_code: "1", payer_id: "00882", member_id: "M1",
+    billing_npi: "1234567893", rendering_npi: "1234567893", prior_auth: "", original_icn: "",
+    claim_dos: null, diagnoses: ["M5450"],
+    lines: [
+      { line_num: 1, cpt: "0001U", modifiers: [], charge: 150, dx_pointers: ["1"], dos: "20270102" },
+      { line_num: 2, cpt: "0030U", modifiers: [], charge: 150, dx_pointers: ["1"], dos: "20270102" },
+    ],
+  };
+  const cDiffDay = {
+    ...cSameDay,
+    claim_id: "FP2",
+    lines: [
+      { line_num: 1, cpt: "0001U", modifiers: [], charge: 150, dx_pointers: ["1"], dos: "20270102" },
+      { line_num: 2, cpt: "0030U", modifiers: [], charge: 150, dx_pointers: ["1"], dos: "20270103" },
+    ],
+  };
+  assert.notEqual(fpEng.fingerprint(cSameDay), fpEng.fingerprint(cDiffDay), "Multi-day claim must have distinct fingerprint");
+
+  console.log("ALL_ENGINE_TESTS_PASSED (20/20 suites)");
 } finally {
   fs.rmSync(outDir, { recursive: true, force: true });
 }

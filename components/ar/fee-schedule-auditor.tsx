@@ -14,8 +14,10 @@ import { scrubX12PhiInBrowser } from "@/lib/phi-safe-harbor-scrubber";
 import {
   AlertTriangle,
   CheckCircle2,
+  Database,
   Download,
   FileSpreadsheet,
+  Loader2,
   Upload,
 } from "lucide-react";
 
@@ -42,6 +44,8 @@ export function FeeScheduleAuditor() {
   const [remitCsv, setRemitCsv] = useState<string>(SAMPLE_REMIT_LINES_CSV);
   const [contractLabel, setContractLabel] = useState("Sample Commercial Fee Schedule");
   const [remitLabel, setRemitLabel] = useState("Sample Paid Remit Lines");
+  const [mpfsLoading, setMpfsLoading] = useState(false);
+  const [mpfsNote, setMpfsNote] = useState<string | null>(null);
   const contractInputRef = useRef<HTMLInputElement>(null);
   const remitInputRef = useRef<HTMLInputElement>(null);
   const edi835InputRef = useRef<HTMLInputElement>(null);
@@ -139,6 +143,62 @@ export function FeeScheduleAuditor() {
     reader.readAsText(file);
   };
 
+  const handleUseMpfsBenchmark = async () => {
+    setMpfsLoading(true);
+    setMpfsNote(null);
+    try {
+      const lines = parseRemitLinesCsv(remitCsv);
+      const uniqueKeys = new Map<string, { cpt: string; mod: string; payerId: string }>();
+      for (const l of lines) {
+        const mod = (l.modifier || "").trim().toUpperCase();
+        const cpt = (l.cptCode || "").trim().toUpperCase();
+        const payerId = (l.payerId || "").trim() || "00882";
+        if (!/^[A-Z0-9]{5}$/.test(cpt)) continue;
+        uniqueKeys.set(`${payerId}|${cpt}|${mod}`, { cpt, mod, payerId });
+      }
+      if (uniqueKeys.size === 0) {
+        setMpfsNote("No valid CPT codes found in current paid lines.");
+        return;
+      }
+
+      const rows: string[] = ["payer_id,cpt_code,modifier,allowed_amount,effective_date"];
+      let matched = 0;
+      let loadedAny = false;
+      for (const item of uniqueKeys.values()) {
+        const res = await fetch(
+          `/api/cms-rules?rvu=${encodeURIComponent(item.cpt)}${item.mod ? `&mod=${encodeURIComponent(item.mod)}` : ""}`
+        );
+        if (!res.ok) continue;
+        const data = (await res.json()) as {
+          loaded?: boolean;
+          found?: boolean;
+          nonFacAllowed?: number;
+        };
+        if (data.loaded) loadedAny = true;
+        if (data.found && typeof data.nonFacAllowed === "number" && data.nonFacAllowed > 0) {
+          rows.push(`${item.payerId},${item.cpt},${item.mod},${data.nonFacAllowed.toFixed(2)},2027-01-01`);
+          matched++;
+        }
+      }
+
+      if (!loadedAny) {
+        setMpfsNote("CY2027 MPFS RVU table is not loaded on this host — upload a contract CSV instead.");
+        return;
+      }
+      if (matched === 0) {
+        setMpfsNote("No matching MPFS RVU rates found for these CPT codes.");
+        return;
+      }
+      setContractCsv(rows.join("\n"));
+      setContractLabel(`CY2027 Medicare MPFS Benchmark (${matched} CPTs)`);
+      setMpfsNote(`Loaded ${matched} CY2027 Medicare non-facility allowed rate(s) from PPRRVU2027_Jan.`);
+    } catch {
+      setMpfsNote("Could not reach /api/cms-rules for MPFS benchmark.");
+    } finally {
+      setMpfsLoading(false);
+    }
+  };
+
   const handleExportCsv = () => {
     if (!parsed.summary) return;
     const csv = buildVarianceDisputeCsv(parsed.summary);
@@ -175,6 +235,20 @@ export function FeeScheduleAuditor() {
             onChange={handleContractUpload}
             className="hidden"
           />
+          <button
+            type="button"
+            disabled={mpfsLoading}
+            onClick={handleUseMpfsBenchmark}
+            className="px-3 py-1.5 rounded-lg bg-violet-500/15 border border-violet-500/40 text-violet-700 dark:text-violet-300 hover:bg-violet-500/25 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+          >
+            {mpfsLoading ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Database className="w-3.5 h-3.5" />
+            )}
+            <span>Use CY2027 MPFS Benchmark</span>
+          </button>
+
           <button
             type="button"
             onClick={() => contractInputRef.current?.click()}
@@ -234,6 +308,12 @@ export function FeeScheduleAuditor() {
         <span>Remit: <strong className="text-slate-800 dark:text-slate-200">{remitLabel}</strong></span>
         <span>Columns: <code>payer_id,cpt_code,modifier,allowed_amount,effective_date</code></span>
       </div>
+
+      {mpfsNote && (
+        <div className="px-3 py-2 rounded-lg bg-violet-500/10 border border-violet-500/30 text-[11px] font-mono text-violet-700 dark:text-violet-300">
+          {mpfsNote}
+        </div>
+      )}
 
       {parsed.error && (
         <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/35 text-xs font-mono text-rose-700 dark:text-rose-300 flex items-center gap-2">

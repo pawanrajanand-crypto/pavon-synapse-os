@@ -11,7 +11,22 @@ interface RulesetStatus {
   mueOph?: { loaded: boolean; count: number; version?: string };
   mueDme?: { loaded: boolean; count: number; version?: string };
   mpfsRvu?: { loaded: boolean; count: number; version?: string };
+  partBAsp?: { loaded: boolean; count: number; notPayableCount?: number; version?: string };
   curatedFallbackCounts?: { deletedIcd10Codes: number; ncciModifierRules: number };
+}
+
+interface AspResult {
+  ok: boolean;
+  loaded?: boolean;
+  found?: boolean;
+  hcpcs?: string;
+  description?: string;
+  dosage?: string;
+  paymentLimit?: number;
+  coinsurancePct?: number;
+  notPayableUnderPartB?: boolean;
+  notPayableReason?: string;
+  error?: string;
 }
 
 interface RvuResult {
@@ -91,6 +106,10 @@ export function CmsRulesLookupBar() {
   const [rvuResult, setRvuResult] = useState<RvuResult | null>(null);
   const [rvuLoading, setRvuLoading] = useState(false);
 
+  const [aspCpt, setAspCpt] = useState("J9271");
+  const [aspResult, setAspResult] = useState<AspResult | null>(null);
+  const [aspLoading, setAspLoading] = useState(false);
+
   useEffect(() => {
     fetch("/api/cms-rules")
       .then((r) => r.json())
@@ -168,6 +187,22 @@ export function CmsRulesLookupBar() {
     }
   };
 
+  const checkAsp = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    const c = aspCpt.trim().toUpperCase();
+    if (!c) return;
+    setAspLoading(true);
+    try {
+      const res = await fetch(`/api/cms-rules?asp=${encodeURIComponent(c)}`);
+      const data = (await res.json()) as AspResult;
+      setAspResult(data);
+    } catch {
+      setAspResult({ ok: false, error: "Could not reach /api/cms-rules." });
+    } finally {
+      setAspLoading(false);
+    }
+  };
+
   return (
     <div className="mb-4 p-3.5 sm:p-4 rounded-2xl bg-[#070B13] border border-[#1E293B] space-y-3 font-sans">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -201,6 +236,11 @@ export function CmsRulesLookupBar() {
           {status?.mpfsRvu?.loaded && (
             <span className="px-2 py-0.5 rounded bg-white/[0.05] border border-[#1E293B] text-slate-300">
               MPFS RVU: {status.mpfsRvu.count.toLocaleString()}
+            </span>
+          )}
+          {status?.partBAsp?.loaded && (
+            <span className="px-2 py-0.5 rounded bg-white/[0.05] border border-[#1E293B] text-slate-300">
+              ASP Drugs: {status.partBAsp.count.toLocaleString()}
             </span>
           )}
         </div>
@@ -446,6 +486,57 @@ export function CmsRulesLookupBar() {
           )}
         </form>
       </div>
+
+      {/* Part B Drug ASP / NDRA Check */}
+      <form onSubmit={checkAsp} className="space-y-1.5 pt-1 border-t border-[#1E293B]/70">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5">
+          <input
+            type="text"
+            value={aspCpt}
+            onChange={(e) => setAspCpt(e.target.value.toUpperCase())}
+            placeholder="Part B Drug HCPCS (e.g. J9271, J0585, J0209)"
+            maxLength={5}
+            aria-label="Part B Drug HCPCS code"
+            className="flex-1 min-w-[180px] px-2.5 py-1.5 rounded-lg bg-[#0D1628] border border-[#1E293B] focus:border-cyan-400/60 outline-none text-xs font-mono text-white"
+          />
+          <button
+            type="submit"
+            disabled={aspLoading}
+            className="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-mono font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0 disabled:opacity-60"
+          >
+            {aspLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
+            <span>Check Part B Drug (ASP)</span>
+          </button>
+        </div>
+        {aspResult && (
+          <div
+            className={`text-[11px] font-mono px-2.5 py-1.5 rounded-lg border flex items-start gap-1.5 ${
+              !aspResult.ok || aspResult.notPayableUnderPartB
+                ? "bg-rose-500/10 border-rose-500/35 text-rose-300"
+                : aspResult.found
+                ? "bg-emerald-500/10 border-emerald-500/35 text-emerald-300"
+                : "bg-slate-800/70 border-[#1E293B] text-slate-300"
+            }`}
+          >
+            {aspResult.found && !aspResult.notPayableUnderPartB ? (
+              <ShieldCheck className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+            ) : (
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+            )}
+            <span>
+              {!aspResult.ok
+                ? aspResult.error
+                : !aspResult.loaded
+                ? "Part B ASP table not loaded locally"
+                : aspResult.notPayableUnderPartB
+                ? `${aspResult.hcpcs} NOT PAYABLE under Part B — ${aspResult.notPayableReason}`
+                : aspResult.found
+                ? `${aspResult.hcpcs} (${aspResult.description}) · Limit $${aspResult.paymentLimit?.toFixed(3)} per ${aspResult.dosage || "unit"} · Coins ${aspResult.coinsurancePct}%`
+                : `${aspResult.hcpcs}: not found in Jan 2027 Part B ASP table`}
+            </span>
+          </div>
+        )}
+      </form>
     </div>
   );
 }
