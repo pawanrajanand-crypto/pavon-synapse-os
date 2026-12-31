@@ -1701,6 +1701,310 @@ html[data-reduced-motion="true"] .hero-3d-cursor-glow {
   display: none;
 }
 
+/* ============================================================================
+   FANNED 3D GLASS CARD DECK — 7D SPATIAL MOTION ENGINE (Pure CSS 3D, 0 WebGL)
+   ============================================================================ */
+.fan-stage-perspective {
+  --fan-mx: 0;
+  --fan-my: 0;
+  --fan-rx: 0deg;
+  --fan-ry: 0deg;
+  perspective: 1450px;
+  perspective-origin: 50% 42%;
+}
+
+/* Whole-fan live mouse-parallax 3D gimbal (zero React re-renders via rAF) */
+.fan-gimbal {
+  transform-style: preserve-3d;
+  transform: rotateX(var(--fan-rx)) rotateY(var(--fan-ry));
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* 3D Perspective Grid Floor receding into horizon under every fan */
+.fan-3d-floor {
+  background-image:
+    linear-gradient(to right, rgba(52, 232, 184, 0.24) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(52, 232, 184, 0.20) 1px, transparent 1px);
+  background-size: 46px 46px;
+  transform: translate3d(
+      calc(var(--fan-mx) * -14px),
+      calc(var(--fan-my) * -6px),
+      -110px
+    )
+    rotateX(74deg);
+  mask-image: radial-gradient(ellipse 68% 66% at 50% 52%, black 18%, transparent 82%);
+  -webkit-mask-image: radial-gradient(ellipse 68% 66% at 50% 52%, black 18%, transparent 82%);
+  animation: floorGridDrift 16s linear infinite;
+  will-change: background-position, transform;
+}
+
+@keyframes floorGridDrift {
+  0% {
+    background-position: 0 0, 0 0;
+  }
+  100% {
+    background-position: 0 46px, 0 46px;
+  }
+}
+
+/* Volumetric drifting aurora glow pools */
+@keyframes fanAuroraDrift {
+  0%,
+  100% {
+    transform: translate3d(-4%, -2%, 0) scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(4%, 3%, 0) scale(1.1);
+    opacity: 1;
+  }
+}
+
+.fan-aurora {
+  animation: fanAuroraDrift 9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Counter-rotating orbital telemetry rings behind each deck */
+@keyframes fanOrbitSpin {
+  from {
+    transform: translate3d(0, 0, -140px) rotateX(68deg) rotateZ(0deg);
+  }
+  to {
+    transform: translate3d(0, 0, -140px) rotateX(68deg) rotateZ(360deg);
+  }
+}
+
+@keyframes fanOrbitSpinRev {
+  from {
+    transform: translate3d(0, 0, -110px) rotateX(70deg) rotateZ(360deg);
+  }
+  to {
+    transform: translate3d(0, 0, -110px) rotateX(70deg) rotateZ(0deg);
+  }
+}
+
+.fan-orbit-ring {
+  animation: fanOrbitSpin 28s linear infinite;
+  will-change: transform;
+}
+
+.fan-orbit-ring-rev {
+  animation: fanOrbitSpinRev 36s linear infinite;
+  will-change: transform;
+}
+
+/* Ambient floating telemetry motes */
+@keyframes fanMoteDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(0.85);
+    opacity: 0.3;
+  }
+  50% {
+    transform: translate3d(0, -18px, 0) scale(1.2);
+    opacity: 0.95;
+  }
+}
+
+.fan-mote {
+  animation: fanMoteDrift var(--mote-dur, 5.5s) ease-in-out var(--mote-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+/* Continuous organic 3D card breathing (pure GPU transform) */
+@keyframes fanCardBreathe {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotateZ(0deg);
+  }
+  50% {
+    transform: translate3d(0, var(--b-amp, -10px), var(--b-z, 10px))
+      rotateZ(var(--b-rot, 0.7deg));
+  }
+}
+
+.fan-breathe-inner {
+  animation: fanCardBreathe var(--b-dur, 5.4s) ease-in-out var(--b-delay, 0s) infinite;
+  will-change: transform;
+}
+
+.fan-breathe-paused {
+  animation-play-state: paused !important;
+}
+
+/* Optical translucent teal light sweep on center/hovered card */
+@keyframes fanGlassSweep {
+  0%,
+  55% {
+    transform: translateX(-160%) skewX(-22deg);
+    opacity: 0;
+  }
+  66% {
+    opacity: 0.55;
+  }
+  84% {
+    transform: translateX(220%) skewX(-22deg);
+    opacity: 0.4;
+  }
+  100% {
+    transform: translateX(240%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.fan-glass-sweep {
+  position: absolute;
+  inset: -25% -55%;
+  width: 52%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(52, 232, 184, 0.08) 30%,
+    rgba(140, 239, 213, 0.24) 50%,
+    rgba(52, 232, 184, 0.06) 72%,
+    transparent 100%
+  );
+  animation: fanGlassSweep 5.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
+}
+
+/* Subtle horizontal glass scanline texture */
+.fan-scanlines {
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.025) 0px,
+    rgba(255, 255, 255, 0.025) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+.fan-card-surface {
+  background: linear-gradient(
+    158deg,
+    rgba(14, 28, 52, 0.86) 0%,
+    rgba(6, 13, 28, 0.86) 56%,
+    rgba(4, 9, 20, 0.94) 100%
+  );
+  backdrop-filter: blur(12px) saturate(145%);
+  -webkit-backdrop-filter: blur(12px) saturate(145%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(52, 232, 184, 0.18),
+    -16px 24px 44px -12px rgba(2, 6, 20, 0.90),
+    16px 24px 44px -12px rgba(2, 6, 20, 0.90),
+    0 28px 60px -16px rgba(2, 6, 20, 0.96);
+}
+
+.fan-card-surface-hero {
+  background: linear-gradient(
+    158deg,
+    rgba(15, 34, 58, 0.92) 0%,
+    rgba(7, 17, 34, 0.90) 54%,
+    rgba(4, 10, 22, 0.96) 100%
+  );
+  backdrop-filter: blur(12px) saturate(155%);
+  -webkit-backdrop-filter: blur(12px) saturate(155%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(52, 232, 184, 0.44),
+    0 0 54px -12px rgba(52, 232, 184, 0.36),
+    0 36px 78px -14px rgba(2, 6, 20, 0.98);
+}
+
+.fan-card-surface-active {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(52, 232, 184, 0.62),
+    0 0 68px -8px rgba(52, 232, 184, 0.50),
+    0 44px 96px -12px rgba(2, 6, 20, 1) !important;
+}
+
+.fan-card-item {
+  transform-style: preserve-3d;
+  transition:
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 320ms ease,
+    filter 280ms ease,
+    border-color 240ms ease,
+    box-shadow 280ms ease;
+  will-change: transform, opacity;
+}
+
+/* Faster crisp snap when user hovers/unhovers an already-revealed card */
+.fan-card-item.fan-revealed {
+  transition:
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 240ms ease,
+    filter 240ms ease,
+    border-color 220ms ease,
+    box-shadow 260ms ease;
+}
+
+/* Top scroll-depth progress bar */
+.scroll-depth-bar {
+  transform-origin: 0% 50%;
+  box-shadow: 0 0 14px rgba(52, 232, 184, 0.85);
+}
+
+/* Hidden scrollbars for mobile swipeable stacked card deck */
+.fan-swipe-track {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+
+.fan-swipe-track::-webkit-scrollbar {
+  display: none;
+}
+
+/* Disable heavy continuous 7D motion on mobile/touch or reduced motion */
+@media (max-width: 1023px), (hover: none), (prefers-reduced-motion: reduce) {
+  .fan-gimbal,
+  .fan-breathe-inner,
+  .fan-orbit-ring,
+  .fan-orbit-ring-rev,
+  .fan-3d-floor,
+  .fan-aurora,
+  .fan-mote,
+  .fan-glass-sweep {
+    animation: none !important;
+    transition: none !important;
+    will-change: auto;
+  }
+
+  .fan-gimbal {
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fan-card-item,
+  .fan-card-item.fan-revealed {
+    transition: none !important;
+    will-change: auto;
+  }
+}
+
+html[data-reduced-motion="true"] .fan-gimbal,
+html[data-reduced-motion="true"] .fan-breathe-inner,
+html[data-reduced-motion="true"] .fan-orbit-ring,
+html[data-reduced-motion="true"] .fan-orbit-ring-rev,
+html[data-reduced-motion="true"] .fan-3d-floor,
+html[data-reduced-motion="true"] .fan-aurora,
+html[data-reduced-motion="true"] .fan-mote,
+html[data-reduced-motion="true"] .fan-glass-sweep,
+html[data-reduced-motion="true"] .fan-card-item,
+html[data-reduced-motion="true"] .fan-card-item.fan-revealed {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+  will-change: auto;
+}
+
 /* Keep Hero Media Stage foreground inks crisp white over bg-black/25 scrim in both themes */
 [data-hero-media-stage="true"] .media-ink-white,
 html.light [data-hero-media-stage="true"] .media-ink-white {

@@ -536,18 +536,14 @@ export function AiVoiceChatBot() {
       return;
     }
     const sectionMap: Record<string, { code: string; label: string }> = {
-      hero: { code: "SHIELD · ON", label: "PavON Copilot" },
-      "firewall-stage": { code: "G1–G6 · GATE", label: "Firewall Ready" },
-      "rcm-cycle": { code: "RCM · CYCLE", label: "5-Stage Map" },
-      "payer-intelligence": { code: "278 · AUTH", label: "Clearance Check" },
-      platform: { code: "CTL · PLANE", label: "Control Deck" },
-      agents: { code: "BOTS · LIVE", label: "Defense Fleet" },
-      workspace: { code: "837P · LAB", label: "Open Sandbox" },
-      "compare-market": { code: "FIT · BENCH", label: "Market View" },
-      roi: { code: "ROI · CALC", label: "Leakage Model" },
-      pilot: { code: "30D · PILOT", label: "Audit Ready" },
+      hero: { code: "SHIELD · ON", label: "Denial Deck" },
+      gates: { code: "G1–G6 · GATE", label: "6-Gate Firewall" },
+      sandbox: { code: "837P · DECK", label: "Pick an Engine" },
+      workspace: { code: "837P · LAB", label: "Live Sandbox" },
+      offers: { code: "$30 · REVIEW", label: "Offers & Audits" },
       pricing: { code: "PLN · TIERS", label: "Compare Plans" },
-      security: { code: "PHI · ZERO", label: "Safe Harbor" },
+      proof: { code: "DEV · PROOF", label: "Founder & Specs" },
+      cta: { code: "READY · GO", label: "Book Review" },
     };
 
     const elements = Object.keys(sectionMap)

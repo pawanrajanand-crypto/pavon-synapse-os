@@ -21,12 +21,12 @@ import {
 } from "lucide-react";
 
 const desktopNavLinks = [
-  { name: "Platform", href: "/#platform" },
-  { name: "Bots", href: "/#agents" },
-  { name: "Sandbox", href: "/#workspace" },
-  { name: "Codes", href: "/denial-codes" },
-  { name: "Pilot", href: "/#pilot" },
+  { name: "Denials", href: "/#hero" },
+  { name: "6 Gates", href: "/#gates" },
+  { name: "Sandbox", href: "/#sandbox" },
+  { name: "Offers", href: "/#offers" },
   { name: "Pricing", href: "/#pricing" },
+  { name: "Founder", href: "/#proof" },
 ];
 
 const NAV_GATE_INDICATORS = [
@@ -136,8 +136,8 @@ export function ResizableNavbar() {
           <div className="hidden lg:flex items-center gap-1.5 shrink-0">
             {/* Compact Live G1-G6 Gate Status Readout */}
             <Link
-              href="/#firewall-stage"
-              onClick={(e) => handleAnchorNavClick(e, "/#firewall-stage")}
+              href="/#gates"
+              onClick={(e) => handleAnchorNavClick(e, "/#gates")}
               className="hidden xl:flex items-center gap-1.5 px-2.5 h-[32px] rounded-lg bg-slate-900/[0.04] dark:bg-[#050A16]/85 border border-slate-900/[0.08] dark:border-white/[0.10] hover:border-[#34E8B8]/40 transition-colors shrink-0"
               title="6-Gate Pre-Submission Firewall: G1–G6 Active"
               aria-label="6-Gate Pre-Submission Firewall status"
