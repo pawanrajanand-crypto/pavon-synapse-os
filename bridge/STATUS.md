@@ -19,6 +19,8 @@ offers mentioned anywhere; they change and this file is a snapshot.
   bridge/README.md and bridge/tasks/001-antigravity-handshake.md,
   and do Task 001."
 - PavON: review Antigravity's Task 001 report/PR when it lands.
+- Task 002 claim-hygiene spec written from the 2026-12-31 live site
+  recheck; runs after Task 001, PR approval is Pavan's.
 
 ## Blocked
 - Nothing. The earlier separate private bridge repo is retired in
