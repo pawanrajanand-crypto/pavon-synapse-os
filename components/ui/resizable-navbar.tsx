@@ -149,11 +149,10 @@ export function ResizableNavbar() {
               aria-label="Take 60s Tour"
             >
               <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-                <span className="motion-reduce:hidden animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-55" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-sky-500 dark:bg-cyan-300" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500 dark:bg-[#34E8B8]" />
               </span>
-              <Compass className="w-3.5 h-3.5 shrink-0 relative z-10 text-sky-700 dark:text-cyan-200 motion-reduce:animate-none animate-[spin_10s_linear_infinite]" />
-              <span className="relative z-10 font-mono text-[11px] font-semibold tracking-[0.04em]">
+              <Compass className="w-3.5 h-3.5 shrink-0 relative z-10 text-sky-700 dark:text-cyan-200" />
+              <span className="relative z-10 font-mono text-[11px] font-semibold tracking-[0.03em]">
                 Tour
               </span>
             </button>
@@ -219,9 +218,9 @@ export function ResizableNavbar() {
             >
               <span
                 aria-hidden="true"
-                className="motion-reduce:hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-cyan-400 ring-2 ring-white dark:ring-[#070B16] animate-pulse"
+                className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 dark:bg-[#34E8B8] ring-2 ring-white dark:ring-[#070B16]"
               />
-              <Compass className="w-3.5 h-3.5 shrink-0 motion-reduce:animate-none animate-[spin_10s_linear_infinite]" />
+              <Compass className="w-3.5 h-3.5 shrink-0" />
             </button>
 
             <button

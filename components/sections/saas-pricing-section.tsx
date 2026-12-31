@@ -85,7 +85,7 @@ export function SaasPricingSection() {
         {/* Header + Animated Billing Cycle Switch */}
         <SaasReveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-4">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-white/[0.08] border border-slate-900/15 dark:border-white/35 text-emerald-700 dark:text-[#34E8B8] text-[10px] font-mono font-semibold uppercase tracking-widest mb-2">
+            <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-white/[0.08] border border-slate-900/15 dark:border-white/[0.14] text-emerald-700 dark:text-[#34E8B8] text-[10px] font-mono font-semibold uppercase tracking-widest mb-2">
               <CreditCard className="w-3 h-3" />
               Self-Serve Analyst Tool · Guided Pilots for Teams
             </div>
@@ -173,7 +173,7 @@ export function SaasPricingSection() {
                       <div
                         className={`p-1.5 rounded-xl border shrink-0 ${
                           tier.featured
-                            ? "bg-[#34E8B8]/15 border-white/40 text-[#34E8B8]"
+                            ? "bg-[#34E8B8]/15 border-white/[0.16] text-[#34E8B8]"
                             : "bg-[#101827] border-[#1E293B] text-[#67E3F9]"
                         }`}
                       >
@@ -187,7 +187,7 @@ export function SaasPricingSection() {
 
                   <div className="min-h-[22px] mb-1.5 flex items-center">
                     {tier.badge && (
-                      <span className="inline-block text-[9.5px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-white/[0.08] text-[#34E8B8] border border-slate-900/15 dark:border-white/35">
+                      <span className="inline-block text-[9.5px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-white/[0.08] text-[#34E8B8] border border-slate-900/15 dark:border-white/[0.14]">
                         {tier.badge}
                       </span>
                     )}
@@ -270,8 +270,8 @@ export function SaasPricingSection() {
                       }
                       className={`w-full py-2.5 px-3.5 rounded-xl font-mono font-bold text-[11.5px] flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                         tier.featured
-                          ? "saas-cta-shimmer bg-gradient-to-r from-[#34E8B8] to-[#67E3F9] text-[#060B14] border border-white/60 shadow-[0_8px_28px_rgba(255,255,255,0.22)]"
-                          : "bg-white/[0.05] hover:bg-white/[0.1] text-[#F2F6FA] border border-white/25 hover:border-white/55"
+                          ? "saas-cta-shimmer bg-gradient-to-r from-[#34E8B8] to-[#67E3F9] text-[#060B14] border border-white/[0.22] shadow-[0_8px_22px_-6px_rgba(52,232,184,0.35)]"
+                          : "bg-white/[0.05] hover:bg-white/[0.1] text-[#F2F6FA] border border-white/25 hover:border-white/[0.20]"
                       }`}
                     >
                       <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
@@ -288,7 +288,7 @@ export function SaasPricingSection() {
                 {tier.featured ? (
                   <SaasBorderBeam
                     accent="mint"
-                    className="h-full shadow-[0_24px_70px_-20px_rgba(255,255,255,0.20)]"
+                    className="h-full shadow-[0_24px_60px_-24px_rgba(52,232,184,0.28)]"
                     innerClassName="h-full bg-[#0A1222]"
                   >
                     {cardBody}

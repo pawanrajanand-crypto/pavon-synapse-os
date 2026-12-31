@@ -209,7 +209,7 @@ export function GovernanceKingCard() {
             <div className="flex items-start gap-4 min-w-0">
               {/* Crowned Cryptographic Emblem */}
               <div className="relative shrink-0 mt-0.5">
-                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-slate-100 via-white to-sky-50 dark:from-white/[0.16] dark:via-white/[0.08] dark:to-sky-400/[0.12] border border-slate-300 dark:border-white/50 flex items-center justify-center shadow-[0_8px_24px_-6px_rgba(15,23,42,0.18),inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-[0_0_24px_rgba(255,255,255,0.22),inset_0_1px_0_rgba(255,255,255,0.45)]">
+                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-slate-100 via-white to-sky-50 dark:from-white/[0.16] dark:via-white/[0.08] dark:to-sky-400/[0.12] border border-slate-300 dark:border-white/[0.16] flex items-center justify-center shadow-[0_8px_24px_-6px_rgba(15,23,42,0.18),inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-[0_0_24px_rgba(255,255,255,0.22),inset_0_1px_0_rgba(255,255,255,0.45)]">
                   <Lock className="w-6 h-6 text-sky-700 dark:text-[#34E8B8]" />
                 </div>
                 <span className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-sky-700 dark:bg-white text-amber-200 dark:text-slate-950 border border-white/80 dark:border-white flex items-center justify-center shadow-md">
@@ -219,11 +219,11 @@ export function GovernanceKingCard() {
 
               <div className="min-w-0 space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-[0.12em] bg-sky-600/12 text-sky-900 dark:bg-white/[0.12] dark:text-white border border-sky-700/25 dark:border-white/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-[0.12em] bg-sky-600/12 text-sky-900 dark:bg-white/[0.12] dark:text-white border border-sky-700/25 dark:border-white/[0.14] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]">
                     <Sparkles className="w-3 h-3 text-sky-700 dark:text-cyan-300" />
                     HUMAN REVIEW REQUIRED
                   </span>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-[0.08em] bg-emerald-500/12 text-emerald-700 dark:text-[#34E8B8] border border-emerald-600/30 dark:border-white/35">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-[0.08em] bg-emerald-500/12 text-emerald-700 dark:text-[#34E8B8] border border-emerald-600/30 dark:border-white/[0.12]">
                     <KeyRound className="w-3 h-3" />
                     SIGN-OFF GATE
                   </span>
@@ -250,7 +250,7 @@ export function GovernanceKingCard() {
             <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
               <Link
                 href="/platform/root-cause-analysis"
-                className="tab-bubble-outpush tab-bubble-active saas-cta-shimmer px-4 py-2.5 rounded-full font-mono font-bold text-xs text-[#050816] bg-gradient-to-r from-[#34F5C5] via-[#4EF2C9] to-[#38BDF8] hover:brightness-105 border border-white/65 inline-flex items-center gap-1.5 shadow-[0_8px_24px_-4px_rgba(56,189,248,0.4)] transition-all whitespace-nowrap"
+                className="tab-bubble-outpush tab-bubble-active saas-cta-shimmer px-4 py-2.5 rounded-full font-mono font-bold text-xs text-[#050816] bg-gradient-to-r from-[#34F5C5] via-[#4EF2C9] to-[#38BDF8] hover:brightness-105 border border-white/[0.18] inline-flex items-center gap-1.5 shadow-[0_8px_24px_-4px_rgba(56,189,248,0.4)] transition-all whitespace-nowrap"
               >
                 <Zap className="w-3.5 h-3.5 shrink-0" />
                 <span>View Root-Cause Guide</span>
@@ -259,7 +259,7 @@ export function GovernanceKingCard() {
 
               <Link
                 href="/security"
-                className="px-3.5 py-2.5 rounded-full font-mono font-semibold text-xs text-slate-800 dark:text-slate-100 bg-slate-100 hover:bg-slate-200/80 dark:bg-white/[0.08] dark:hover:bg-white/[0.15] border border-slate-300 dark:border-white/30 inline-flex items-center gap-1.5 transition-all whitespace-nowrap"
+                className="px-3.5 py-2.5 rounded-full font-mono font-semibold text-xs text-slate-800 dark:text-slate-100 bg-slate-100 hover:bg-slate-200/80 dark:bg-white/[0.08] dark:hover:bg-white/[0.15] border border-slate-300 dark:border-white/[0.12] inline-flex items-center gap-1.5 transition-all whitespace-nowrap"
               >
                 <ShieldCheck className="w-3.5 h-3.5 text-sky-700 dark:text-[#67E3F9] shrink-0" />
                 <span>Trust Spec</span>
@@ -285,7 +285,7 @@ export function GovernanceKingCard() {
                   onClick={() => setActivePillar(pillar.id)}
                   className={`tab-bubble-outpush relative flex items-center justify-between gap-2.5 px-4 py-3 rounded-xl text-left transition-all cursor-pointer border ${
                     isActive
-                      ? "tab-bubble-active border-slate-300 dark:border-white/60 text-slate-950 dark:text-white"
+                      ? "tab-bubble-active border-slate-300 dark:border-white/[0.18] text-slate-950 dark:text-white"
                       : "border-transparent bg-transparent text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white hover:bg-white/70 dark:hover:bg-white/[0.05]"
                   }`}
                 >
@@ -300,7 +300,7 @@ export function GovernanceKingCard() {
                     <span
                       className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border ${
                         isActive
-                          ? "bg-sky-500/12 dark:bg-white/[0.12] border-sky-600/25 dark:border-white/35 text-sky-700 dark:text-[#67E3F9]"
+                          ? "bg-sky-500/12 dark:bg-white/[0.12] border-sky-600/25 dark:border-white/[0.12] text-sky-700 dark:text-[#67E3F9]"
                           : "bg-slate-200/70 dark:bg-white/[0.05] border-slate-300/70 dark:border-white/[0.1] text-slate-500 dark:text-slate-400"
                       }`}
                     >
@@ -433,8 +433,8 @@ export function GovernanceKingCard() {
                     onClick={toggleSign}
                     className={`px-3 py-1.5 rounded-full font-mono text-[10.5px] font-bold border transition-all cursor-pointer whitespace-nowrap ${
                       isSigned
-                        ? "bg-emerald-500/15 text-emerald-800 dark:text-[#34E8B8] border-emerald-600/35 dark:border-white/45"
-                        : "bg-sky-700 hover:bg-sky-800 text-white dark:bg-white/[0.12] dark:hover:bg-white/[0.2] border-sky-800 dark:border-white/45 keep-light-ink"
+                        ? "bg-emerald-500/15 text-emerald-800 dark:text-[#34E8B8] border-emerald-600/35 dark:border-white/[0.14]"
+                        : "bg-sky-700 hover:bg-sky-800 text-white dark:bg-white/[0.12] dark:hover:bg-white/[0.2] border-sky-800 dark:border-white/[0.14] keep-light-ink"
                     }`}
                   >
                     {isSigned ? "Verified ✓ (Reset)" : current.receipt.ctaVerifyLabel}

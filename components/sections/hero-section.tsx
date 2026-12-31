@@ -380,7 +380,7 @@ export function HeroSection() {
                     </span>
                     <span className="text-white/40 hidden sm:inline keep-light-ink">·</span>
                     <span className="hidden sm:inline keep-light-ink">{activePhrase.patch}</span>
-                    <span className="px-1.5 py-0.5 rounded-full bg-white/14 border border-white/40 text-white font-bold text-[9.5px] leading-none keep-light-ink">
+                    <span className="px-1.5 py-0.5 rounded-full bg-white/14 border border-white/[0.14] text-white font-bold text-[9.5px] leading-none keep-light-ink">
                       {activePhrase.saved}
                     </span>
                   </motion.span>
@@ -475,7 +475,7 @@ export function HeroSection() {
                     new CustomEvent("dcr:open-audit-modal", { detail: { source: "Hero Primary CTA" } })
                   )
                 }
-                className="tab-bubble-outpush tab-bubble-active saas-cta-shimmer w-full sm:w-auto px-7 py-3.5 rounded-full font-mono font-bold text-sm text-[#050816] bg-gradient-to-r from-[#34F5C5] via-[#38BDF8] to-[#7DD3FC] hover:brightness-105 border border-white/45 flex items-center justify-center gap-2 transition-all cursor-pointer"
+                className="tab-bubble-outpush tab-bubble-active saas-cta-shimmer w-full sm:w-auto px-7 py-3.5 rounded-full font-mono font-bold text-sm text-[#050816] bg-gradient-to-r from-[#34F5C5] via-[#38BDF8] to-[#7DD3FC] hover:brightness-105 border border-white/[0.16] flex items-center justify-center gap-2 transition-all cursor-pointer"
               >
                 <FileSpreadsheet className="w-4 h-4 shrink-0 relative z-10" />
                 <span className="relative z-10">Request Free 835 Leakage Audit</span>

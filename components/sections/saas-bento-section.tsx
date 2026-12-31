@@ -32,7 +32,7 @@ const TELEMETRY_DELTAS = [
     decimals: 1,
     delta: "-88% Leakage",
     accent: "text-[#34E8B8]",
-    badgeClass: "bg-[#34E8B8]/12 text-[#34E8B8] border-white/30",
+    badgeClass: "bg-[#34E8B8]/12 text-[#34E8B8] border-white/[0.12]",
   },
   {
     metric: "First-Pass Auto-Cure",
@@ -94,7 +94,7 @@ export function SaasBentoSection() {
         {/* Crisp SaaS Product Header */}
         <SaasReveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.07] border border-white/35 text-[#34E8B8] text-[11px] font-mono font-semibold uppercase tracking-widest mb-3.5">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.07] border border-white/[0.14] text-[#34E8B8] text-[11px] font-mono font-semibold uppercase tracking-widest mb-3.5">
               <Sparkles className="w-3.5 h-3.5" />
               Core Platform
             </div>
@@ -154,7 +154,7 @@ export function SaasBentoSection() {
             <SaasGlowCard className="p-6 h-full flex flex-col justify-between gap-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-xl bg-white/[0.07] border border-white/35 text-[#34E8B8]">
+                  <div className="p-2.5 rounded-xl bg-white/[0.07] border border-white/[0.14] text-[#34E8B8]">
                     <ShieldCheck className="w-5 h-5" />
                   </div>
                   <div>
@@ -162,7 +162,7 @@ export function SaasBentoSection() {
                       <h3 className="text-lg font-heading font-medium text-[#F2F6FA]">
                         6-Gate Pre-Flight 837P Firewall
                       </h3>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/[0.07] text-[#34E8B8] border border-white/35">
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/[0.07] text-[#34E8B8] border border-white/[0.14]">
                         LIVE ENGINE
                       </span>
                     </div>
@@ -185,7 +185,7 @@ export function SaasBentoSection() {
                 {PREFLIGHT_GATES.map((gate, i) => {
                   const tone =
                     gate.status === "PASS"
-                      ? "border-white/35 bg-white/[0.06] text-[#34E8B8]"
+                      ? "border-white/[0.14] bg-white/[0.06] text-[#34E8B8]"
                       : gate.status === "BLOCKED"
                       ? "border-[#FB7D95]/35 bg-[#FB7D95]/10 text-[#FB7D95]"
                       : "border-[#F2C97D]/30 bg-[#F2C97D]/10 text-[#F2C97D]";

@@ -58,7 +58,7 @@ export function FooterSection() {
               <div className="flex flex-wrap items-center gap-2">
                 <a
                   href="mailto:pavanraj.rcm@gmail.com"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0D1526] border border-[#1E293B] text-slate-200 hover:border-white/55 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0D1526] border border-[#1E293B] text-slate-200 hover:border-white/[0.24] transition-colors"
                 >
                   <Mail className="w-3.5 h-3.5 text-[#34E8B8]" />
                   <span>pavanraj.rcm@gmail.com</span>
