@@ -46,19 +46,17 @@ export function CircuitTreeIcon({
       aria-label="Denial Control Room Causal Circuit Tree Logo"
     >
       <defs>
-        {/* Glow Filters */}
-        <filter id={`glow_${id}`} x="-40%" y="-40%" width="180%" height="180%">
-          <feGaussianBlur in="SourceGraphic" stdDeviation="4.5" result="blur1" />
-          <feGaussianBlur in="SourceGraphic" stdDeviation="11" result="blur2" />
+        {/* Glow Filters (tuned radius for crisp GPU compositing at navbar/footer sizes) */}
+        <filter id={`glow_${id}`} x="-25%" y="-25%" width="150%" height="150%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="2.2" result="blur1" />
           <feMerge>
-            <feMergeNode in="blur2" />
             <feMergeNode in="blur1" />
             <feMergeNode in="SourceGraphic" />
           </feMerge>
         </filter>
 
-        <filter id={`nodeGlow_${id}`} x="-100%" y="-100%" width="300%" height="300%">
-          <feGaussianBlur in="SourceGraphic" stdDeviation="6.5" result="blur" />
+        <filter id={`nodeGlow_${id}`} x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="blur" />
           <feMerge>
             <feMergeNode in="blur" />
             <feMergeNode in="SourceGraphic" />
