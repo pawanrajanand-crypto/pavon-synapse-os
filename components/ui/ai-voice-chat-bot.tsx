@@ -20,8 +20,8 @@ import {
   CheckCircle2,
   GitFork,
   ShieldAlert,
+  ShieldCheck,
   Zap,
-  DollarSign,
 } from "lucide-react";
 import { ClinicalPulseOrb } from "@/components/ui/clinical-pulse-orb";
 import { InlineRichText } from "@/components/ui/inline-rich-text";
@@ -525,6 +525,50 @@ export function AiVoiceChatBot() {
     return DENIAL_CATEGORIES[0];
   }, []);
 
+  const [activeSectionStatus, setActiveSectionStatus] = useState<{
+    code: string;
+    label: string;
+  }>({ code: "SHIELD · ON", label: "PavON Copilot" });
+
+  // Section-reactive Provider Bot guide state via IntersectionObserver
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof IntersectionObserver === "undefined") {
+      return;
+    }
+    const sectionMap: Record<string, { code: string; label: string }> = {
+      hero: { code: "SHIELD · ON", label: "Denial Deck" },
+      gates: { code: "G1–G6 · GATE", label: "6-Gate Firewall" },
+      sandbox: { code: "837P · DECK", label: "Pick an Engine" },
+      workspace: { code: "837P · LAB", label: "Live Sandbox" },
+      offers: { code: "$30 · REVIEW", label: "Offers & Audits" },
+      pricing: { code: "PLN · TIERS", label: "Compare Plans" },
+      proof: { code: "DEV · PROOF", label: "Founder & Specs" },
+      cta: { code: "READY · GO", label: "Book Review" },
+    };
+
+    const elements = Object.keys(sectionMap)
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if (!elements.length) return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target?.id) {
+          const next = sectionMap[visible[0].target.id];
+          if (next) setActiveSectionStatus(next);
+        }
+      },
+      { threshold: [0.15, 0.35, 0.6], rootMargin: "-15% 0px -30% 0px" }
+    );
+
+    elements.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
   // Text-to-Speech Engine
   const speakText = useCallback(
     (text: string) => {
@@ -847,11 +891,11 @@ export function AiVoiceChatBot() {
 
   return (
     <>
-      {/* Dollar-Shaped Neon Yellow Floating Bot -> Hover Extends Leftward Into Glossy Tool Bar */}
+      {/* Fixed Bottom-Right Professional Provider Bot Guide (Reacts Per Section) */}
       <AnimatePresence>
         {!isConsoleOpen && (
           <div
-            className="fixed bottom-3 sm:bottom-5 right-3 sm:right-6 flex items-center justify-end select-none pointer-events-none max-w-[calc(100vw-24px)] max-sm:scale-[0.86] max-sm:origin-bottom-right will-change-transform"
+            className="fixed bottom-3 sm:bottom-5 right-3 sm:right-6 flex items-center justify-end select-none pointer-events-none max-w-[calc(100vw-24px)] max-sm:scale-[0.88] max-sm:origin-bottom-right will-change-transform"
             style={{ zIndex: 2147483646, transform: "translateZ(0)", contain: "layout style" }}
           >
             <motion.div
@@ -939,7 +983,7 @@ export function AiVoiceChatBot() {
                     onClick={() =>
                       openConsoleTool("chat", "Aetna CO-252 attachment denials on CPT 29881")
                     }
-                    className="apple-gel-press px-2.5 sm:px-3 py-1.5 rounded-full bg-gradient-to-r from-[#34F5C5] via-[#38BDF8] to-[#7DD3FC] hover:brightness-105 border border-white/60 text-[11px] font-mono font-bold text-[#050816] flex items-center gap-1 shadow-[0_0_16px_rgba(52,245,197,0.34)] transition-all cursor-pointer"
+                    className="apple-gel-press px-2.5 sm:px-3 py-1.5 rounded-full bg-[#34E8B8] hover:brightness-105 border border-[#34E8B8]/60 text-[11px] font-mono font-bold text-[#050816] flex items-center gap-1 transition-all cursor-pointer"
                     title="Run Instant CO-252 Diagnosis with pavON"
                   >
                     <Sparkles className="w-3 h-3 text-[#050816] relative z-10" />
@@ -969,7 +1013,11 @@ export function AiVoiceChatBot() {
                 title="pavON AI — Hover for Tools · Click for Copilot"
                 aria-label="Open pavON AI Assistant"
               >
-                <ClinicalPulseOrb paused={isBarExpanded} />
+                <ClinicalPulseOrb
+                  paused={isBarExpanded}
+                  statusCode={activeSectionStatus.code}
+                  statusLabel={activeSectionStatus.label}
+                />
               </motion.button>
             </motion.div>
           </div>
@@ -990,29 +1038,29 @@ export function AiVoiceChatBot() {
               transition={{ duration: 0.24, ease: "easeOut" }}
               className={`liquid-glass-regular pointer-events-auto w-full ${
                 isMinimized ? "h-auto" : "h-[min(680px,calc(100dvh-28px))]"
-              } rounded-3xl border-[#EAFF00]/55 hover:border-[#EAFF00]/80 shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.35),0_26px_70px_rgba(15,23,42,0.45),0_0_36px_rgba(234,255,0,0.28)] flex flex-col overflow-hidden font-sans select-none transition-[border-color,box-shadow]`}
+              } rounded-2xl border border-[#34E8B8]/35 hover:border-[#34E8B8]/55 shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.18),0_26px_70px_rgba(2,6,23,0.72)] flex flex-col overflow-hidden font-sans select-none transition-[border-color,box-shadow]`}
             >
-              {/* Top Telemetry Command Bar (Clean Dollar Badge + pavON Wordmark) */}
-              <div className="p-3.5 bg-[#080B12]/90 border-b border-white/15 flex items-center justify-between gap-2 relative">
+              {/* Top Telemetry Command Bar (Teal Defense Shield + pavON Wordmark) */}
+              <div className="p-3.5 bg-[#060D1C]/96 border-b border-white/10 flex items-center justify-between gap-2 relative">
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-6 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#EAFF00]/80 to-transparent"
+                  className="pointer-events-none absolute inset-x-6 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#34E8B8]/70 to-transparent"
                 />
                 <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-full bg-gradient-to-b from-[#F4FF33] to-[#FACC15] text-[#06080D] flex items-center justify-center shadow-[0_0_14px_rgba(234,255,0,0.6)] shrink-0">
-                    <DollarSign className="w-4 h-4 stroke-[2.8]" />
+                  <div className="w-7 h-7 rounded-lg bg-[#0A172D] border border-[#34E8B8]/55 text-[#34E8B8] flex items-center justify-center shrink-0">
+                    <ShieldCheck className="w-4 h-4 stroke-[2.2]" />
                   </div>
                   <div>
                     <div className="flex items-center gap-1.5">
-                      <span className="keep-light-ink text-xs font-display font-semibold text-white tracking-wide">
-                        pav<span className="text-[#EAFF00] font-extrabold">ON</span>
+                      <span className="keep-light-ink text-xs font-display font-bold text-white tracking-wide">
+                        pav<span className="text-[#34E8B8] font-extrabold">ON</span>
                       </span>
-                      <span className="px-1.5 py-0.5 rounded bg-[#EAFF00]/15 text-[#EAFF00] border border-[#EAFF00]/45 text-[9px] font-mono font-bold">
-                        ALWAYS ON · BRIDGE
+                      <span className="px-1.5 py-0.5 rounded bg-[#34E8B8]/12 text-[#34E8B8] border border-[#34E8B8]/35 text-[9px] font-mono font-bold tabular-nums">
+                        {activeSectionStatus.code}
                       </span>
                     </div>
                     <div className="text-[10px] font-mono text-slate-300 flex items-center gap-1.5 mt-0.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#EAFF00] shadow-[0_0_8px_#EAFF00]" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#34E8B8]" />
                       Zero-Retention Enclave · Safe Harbor
                     </div>
                   </div>

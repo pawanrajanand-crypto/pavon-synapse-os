@@ -25,7 +25,7 @@ export function SecurityComplianceSection({
         <MotionHeader
           as={headingAs}
           badge={
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/[0.07] border border-white/35 text-[#34E8B8] text-xs font-mono font-semibold uppercase tracking-widest mb-2">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/[0.07] border border-white/[0.12] text-[#34E8B8] text-xs font-mono font-semibold uppercase tracking-widest mb-2">
               <ShieldCheck className="w-3.5 h-3.5" />
               Trust &amp; Security Enclave
             </div>
@@ -45,14 +45,14 @@ export function SecurityComplianceSection({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: "some" }}
           transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="mb-14 p-6 rounded-2xl bg-[#070B13] border border-white/15 hover:border-white/45 transition-all shadow-2xl"
+          className="mb-14 p-6 rounded-2xl bg-[#070B13] border border-white/15 hover:border-white/[0.14] transition-all shadow-2xl"
         >
           <div className="flex items-center justify-between pb-4 mb-6 border-b border-[#1E293B] text-xs font-mono text-[#A7B4C7]">
             <span className="text-white font-bold flex items-center gap-2">
               <Network className="w-4 h-4 text-[#20D9B7]" />
               End-to-End Enterprise Data Flow & Trust Perimeter
             </span>
-            <span className="text-emerald-400 font-bold bg-white/10 border border-white/35 px-2 py-0.5 rounded">
+            <span className="text-emerald-400 font-bold bg-white/10 border border-white/[0.12] px-2 py-0.5 rounded">
               Zero-Retention Available
             </span>
           </div>
@@ -61,7 +61,7 @@ export function SecurityComplianceSection({
             {/* Step 1 */}
             <motion.div
               whileHover={{ y: -4 }}
-              className="bg-[#101827] p-4 rounded-xl border border-[#1E293B] hover:border-white/45 space-y-2 transition-all shadow-md"
+              className="bg-[#101827] p-4 rounded-xl border border-[#1E293B] hover:border-white/[0.14] space-y-2 transition-all shadow-md"
             >
               <div className="flex items-center justify-between text-[#A7B4C7]">
                 <span>Layer 1</span>
@@ -76,7 +76,7 @@ export function SecurityComplianceSection({
             {/* Step 2 */}
             <motion.div
               whileHover={{ y: -4 }}
-              className="bg-[#101827] p-4 rounded-xl border border-[#1E293B] hover:border-white/45 space-y-2 transition-all shadow-md"
+              className="bg-[#101827] p-4 rounded-xl border border-[#1E293B] hover:border-white/[0.14] space-y-2 transition-all shadow-md"
             >
               <div className="flex items-center justify-between text-[#A7B4C7]">
                 <span>Layer 2</span>
@@ -91,7 +91,7 @@ export function SecurityComplianceSection({
             {/* Step 3 */}
             <motion.div
               whileHover={{ y: -4 }}
-              className="bg-[#101827] p-4 rounded-xl border border-[#1E293B] hover:border-white/45 space-y-2 transition-all shadow-md"
+              className="bg-[#101827] p-4 rounded-xl border border-[#1E293B] hover:border-white/[0.14] space-y-2 transition-all shadow-md"
             >
               <div className="flex items-center justify-between text-[#A7B4C7]">
                 <span>Layer 3</span>
@@ -106,7 +106,7 @@ export function SecurityComplianceSection({
             {/* Step 4 */}
             <motion.div
               whileHover={{ y: -4 }}
-              className="bg-[#101827] p-4 rounded-xl border border-white/30 hover:border-white/60 space-y-2 transition-all shadow-md"
+              className="bg-[#101827] p-4 rounded-xl border border-white/[0.10] hover:border-white/[0.18] space-y-2 transition-all shadow-md"
             >
               <div className="flex items-center justify-between text-emerald-400">
                 <span>Layer 4</span>
@@ -162,7 +162,7 @@ export function SecurityComplianceSection({
               viewport={{ once: true, amount: "some" }}
               transition={{ duration: 0.4 }}
               whileHover={{ y: -5 }}
-              className="p-5 rounded-2xl bg-[#070B13] border border-[#1E293B] hover:border-white/45 space-y-2 transition-all hover:shadow-[0_10px_30px_-10px_rgba(255,255,255,0.14)] scroll-mt-28"
+              className="p-5 rounded-2xl bg-[#070B13] border border-[#1E293B] hover:border-white/[0.14] space-y-2 transition-all hover:shadow-[0_10px_30px_-10px_rgba(255,255,255,0.14)] scroll-mt-28"
             >
               <div className="w-8 h-8 rounded-lg bg-[#101827] border border-[#1E293B] flex items-center justify-center text-[#20D9B7] mb-1">
                 <ShieldCheck className="w-4 h-4" />
@@ -185,7 +185,7 @@ export function SecurityComplianceSection({
               viewport={{ once: true, amount: "some" }}
               transition={{ duration: 0.4 }}
               whileHover={{ y: -5 }}
-              className="p-5 rounded-2xl bg-[#070B13] border border-[#1E293B] hover:border-white/45 space-y-2 transition-all hover:shadow-[0_10px_30px_-10px_rgba(255,255,255,0.14)] scroll-mt-28"
+              className="p-5 rounded-2xl bg-[#070B13] border border-[#1E293B] hover:border-white/[0.14] space-y-2 transition-all hover:shadow-[0_10px_30px_-10px_rgba(255,255,255,0.14)] scroll-mt-28"
             >
               <div className="w-8 h-8 rounded-lg bg-[#101827] border border-[#1E293B] flex items-center justify-center text-[#35E8FF] mb-1">
                 <FileCheck2 className="w-4 h-4" />
@@ -207,7 +207,7 @@ export function SecurityComplianceSection({
               viewport={{ once: true, amount: "some" }}
               transition={{ duration: 0.4 }}
               whileHover={{ y: -5 }}
-              className="p-5 rounded-2xl bg-[#070B13] border border-[#1E293B] hover:border-white/45 space-y-2 transition-all hover:shadow-[0_10px_30px_-10px_rgba(255,255,255,0.14)]"
+              className="p-5 rounded-2xl bg-[#070B13] border border-[#1E293B] hover:border-white/[0.14] space-y-2 transition-all hover:shadow-[0_10px_30px_-10px_rgba(255,255,255,0.14)]"
             >
               <div className="w-8 h-8 rounded-lg bg-[#101827] border border-[#1E293B] flex items-center justify-center text-amber-400 mb-1">
                 <FileCheck2 className="w-4 h-4" />
@@ -229,7 +229,7 @@ export function SecurityComplianceSection({
               viewport={{ once: true, amount: "some" }}
               transition={{ duration: 0.4 }}
               whileHover={{ y: -5 }}
-              className="p-5 rounded-2xl bg-[#070B13] border border-[#1E293B] hover:border-white/45 space-y-2 transition-all hover:shadow-[0_10px_30px_-10px_rgba(255,255,255,0.14)]"
+              className="p-5 rounded-2xl bg-[#070B13] border border-[#1E293B] hover:border-white/[0.14] space-y-2 transition-all hover:shadow-[0_10px_30px_-10px_rgba(255,255,255,0.14)]"
             >
               <div className="w-8 h-8 rounded-lg bg-[#101827] border border-[#1E293B] flex items-center justify-center text-emerald-400 mb-1">
                 <Server className="w-4 h-4" />
@@ -251,7 +251,7 @@ export function SecurityComplianceSection({
               viewport={{ once: true, amount: "some" }}
               transition={{ duration: 0.4 }}
               whileHover={{ y: -5 }}
-              className="p-5 rounded-2xl bg-[#070B13] border border-[#1E293B] hover:border-white/45 space-y-2 transition-all hover:shadow-[0_10px_30px_-10px_rgba(255,255,255,0.14)]"
+              className="p-5 rounded-2xl bg-[#070B13] border border-[#1E293B] hover:border-white/[0.14] space-y-2 transition-all hover:shadow-[0_10px_30px_-10px_rgba(255,255,255,0.14)]"
             >
               <div className="w-8 h-8 rounded-lg bg-[#101827] border border-[#1E293B] flex items-center justify-center text-purple-400 mb-1">
                 <History className="w-4 h-4" />
@@ -273,7 +273,7 @@ export function SecurityComplianceSection({
               viewport={{ once: true, amount: "some" }}
               transition={{ duration: 0.4 }}
               whileHover={{ y: -5 }}
-              className="p-5 rounded-2xl bg-[#070B13] border border-[#1E293B] hover:border-white/45 space-y-2 transition-all hover:shadow-[0_10px_30px_-10px_rgba(255,255,255,0.14)]"
+              className="p-5 rounded-2xl bg-[#070B13] border border-[#1E293B] hover:border-white/[0.14] space-y-2 transition-all hover:shadow-[0_10px_30px_-10px_rgba(255,255,255,0.14)]"
             >
               <div className="w-8 h-8 rounded-lg bg-[#101827] border border-[#1E293B] flex items-center justify-center text-[#67E3F9] mb-1">
                 <Network className="w-4 h-4" />
@@ -295,7 +295,7 @@ export function SecurityComplianceSection({
               viewport={{ once: true, amount: "some" }}
               transition={{ duration: 0.4 }}
               whileHover={{ y: -4 }}
-              className="p-5 rounded-2xl bg-[#070B13] border border-[#1E293B] hover:border-white/45 sm:col-span-2 flex items-center gap-4 transition-all hover:shadow-[0_10px_30px_-10px_rgba(255,255,255,0.14)]"
+              className="p-5 rounded-2xl bg-[#070B13] border border-[#1E293B] hover:border-white/[0.14] sm:col-span-2 flex items-center gap-4 transition-all hover:shadow-[0_10px_30px_-10px_rgba(255,255,255,0.14)]"
             >
               <div className="w-10 h-10 rounded-xl bg-[#101827] border border-[#1E293B] flex items-center justify-center text-[#20D9B7] shrink-0">
                 <UserCheck className="w-5 h-5" />

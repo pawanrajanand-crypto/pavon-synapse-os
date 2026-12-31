@@ -359,10 +359,63 @@ export function lookupCmsAsp(
   return { loaded: true, hit: store.codes[hcpcs] ?? null };
 }
 
+function readNcciStatsOnly(
+  tsvPath: string,
+  metaPath: string,
+  jsonFallbackPath: string | null,
+  table: NcciTableKind,
+  cached: CachedNcciMap | null
+): { loaded: boolean; table: NcciTableKind; count: number; version?: string; importedAt?: string; sourceFile?: string } {
+  // Reuse already-loaded RAM cache without re-reading disk
+  if (cached && fs.existsSync(tsvPath)) {
+    return {
+      loaded: true,
+      table,
+      count: cached.meta.count,
+      version: cached.meta.version,
+      importedAt: cached.meta.importedAt,
+      sourceFile: cached.meta.sourceFile,
+    };
+  }
+  // Fast zero-RAM path: read tiny ~200-byte meta.json without parsing 1.7M+ TSV rows!
+  if (fs.existsSync(tsvPath) && fs.existsSync(metaPath)) {
+    try {
+      const m = JSON.parse(fs.readFileSync(metaPath, "utf8")) as CmsNcciMeta;
+      return {
+        loaded: true,
+        table,
+        count: m.count,
+        version: m.version,
+        importedAt: m.importedAt,
+        sourceFile: m.sourceFile,
+      };
+    } catch {
+      return { loaded: false, table, count: 0 };
+    }
+  }
+  if (jsonFallbackPath && fs.existsSync(jsonFallbackPath)) {
+    try {
+      const p = JSON.parse(fs.readFileSync(jsonFallbackPath, "utf8")) as CmsNcciJsonFile;
+      return {
+        loaded: true,
+        table,
+        count: p.count,
+        version: p.version,
+        importedAt: p.importedAt,
+        sourceFile: p.sourceFile,
+      };
+    } catch {
+      return { loaded: false, table, count: 0 };
+    }
+  }
+  return { loaded: false, table, count: 0 };
+}
+
 export function getCmsRulesetStats() {
   const icd = loadCmsIcd10Store();
-  const pra = getNcciStore("pra");
-  const oph = getNcciStore("oph");
+  // Read lightweight metadata only — never load 3.13M NCCI TSV pairs into RAM just to report counts!
+  const praStats = readNcciStatsOnly(NCCI_PRA_TSV, NCCI_PRA_META, NCCI_PRA_JSON, "pra", cachedPra);
+  const ophStats = readNcciStatsOnly(NCCI_OPH_TSV, NCCI_OPH_META, null, "oph", cachedOph);
   const muePra = loadCmsMueStore("pra");
   const mueOph = loadCmsMueStore("oph");
   const mueDme = loadCmsMueStore("dme");
@@ -378,26 +431,8 @@ export function getCmsRulesetStats() {
           sourceFile: icd.sourceFile,
         }
       : { loaded: false, count: 0 },
-    ncciPtp: pra
-      ? {
-          loaded: true,
-          table: "pra" as const,
-          count: pra.meta.count,
-          version: pra.meta.version,
-          importedAt: pra.meta.importedAt,
-          sourceFile: pra.meta.sourceFile,
-        }
-      : { loaded: false, table: "pra" as const, count: 0 },
-    ncciOph: oph
-      ? {
-          loaded: true,
-          table: "oph" as const,
-          count: oph.meta.count,
-          version: oph.meta.version,
-          importedAt: oph.meta.importedAt,
-          sourceFile: oph.meta.sourceFile,
-        }
-      : { loaded: false, table: "oph" as const, count: 0 },
+    ncciPtp: praStats,
+    ncciOph: ophStats,
     muePra: muePra
       ? {
           loaded: true,

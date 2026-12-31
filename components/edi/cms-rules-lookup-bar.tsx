@@ -204,42 +204,44 @@ export function CmsRulesLookupBar() {
   };
 
   return (
-    <div className="mb-4 p-3.5 sm:p-4 rounded-2xl bg-[#070B13] border border-[#1E293B] space-y-3 font-sans">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-white">
-          <Database className="w-3.5 h-3.5 text-[#34E8B8]" />
-          <span>CMS Code &amp; NCCI PTP Lookup</span>
+    <div className="mb-4 p-4 sm:p-5 rounded-2xl bg-white/85 dark:bg-[#080E1A]/95 border border-slate-200 dark:border-white/[0.10] shadow-[0_12px_32px_-16px_rgba(2,6,23,0.45),inset_0_1px_0_rgba(255,255,255,0.06)] space-y-4 font-sans">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-white/[0.08]">
+        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-slate-900 dark:text-white tracking-tight">
+          <span className="p-1 rounded-md bg-emerald-500/12 border border-emerald-500/25 text-emerald-600 dark:text-[#34E8B8]">
+            <Database className="w-3.5 h-3.5" />
+          </span>
+          <span>Live CMS Ruleset Lookup</span>
         </div>
-        <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono">
-          <span className="px-2 py-0.5 rounded bg-white/[0.05] border border-[#1E293B] text-slate-300">
+        <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+          <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-slate-300">
             ICD-10:{" "}
             {status?.icd10?.loaded
               ? `${status.icd10.count.toLocaleString()} (${status.icd10.version})`
               : `${status?.curatedFallbackCounts?.deletedIcd10Codes ?? 4} curated`}
           </span>
-          <span className="px-2 py-0.5 rounded bg-white/[0.05] border border-[#1E293B] text-slate-300">
+          <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-slate-300">
             PRA 837P:{" "}
             {status?.ncciPtp?.loaded
               ? status.ncciPtp.count.toLocaleString()
               : `${status?.curatedFallbackCounts?.ncciModifierRules ?? 10} curated`}
           </span>
           {status?.ncciOph?.loaded && (
-            <span className="px-2 py-0.5 rounded bg-white/[0.05] border border-[#1E293B] text-slate-300">
+            <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-slate-300">
               OPH 837I: {status.ncciOph.count.toLocaleString()}
             </span>
           )}
           {status?.muePra?.loaded && (
-            <span className="px-2 py-0.5 rounded bg-white/[0.05] border border-[#1E293B] text-slate-300">
+            <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-slate-300">
               MUE PRA: {status.muePra.count.toLocaleString()}
             </span>
           )}
           {status?.mpfsRvu?.loaded && (
-            <span className="px-2 py-0.5 rounded bg-white/[0.05] border border-[#1E293B] text-slate-300">
+            <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-slate-300">
               MPFS RVU: {status.mpfsRvu.count.toLocaleString()}
             </span>
           )}
           {status?.partBAsp?.loaded && (
-            <span className="px-2 py-0.5 rounded bg-white/[0.05] border border-[#1E293B] text-slate-300">
+            <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-slate-300">
               ASP Drugs: {status.partBAsp.count.toLocaleString()}
             </span>
           )}
@@ -249,6 +251,9 @@ export function CmsRulesLookupBar() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         {/* ICD-10-CM Check */}
         <form onSubmit={checkIcd} className="space-y-1.5">
+          <label className="block text-[10px] font-mono uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
+            Diagnosis Validity (ICD-10-CM)
+          </label>
           <div className="flex items-center gap-2">
             <input
               type="text"
@@ -256,7 +261,7 @@ export function CmsRulesLookupBar() {
               onChange={(e) => setIcdInput(e.target.value)}
               placeholder="ICD-10-CM (e.g. M54.50)"
               aria-label="ICD-10-CM code"
-              className="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-[#0D1628] border border-[#1E293B] focus:border-[#34E8B8]/60 outline-none text-xs font-mono text-white"
+              className="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0D1628] border border-slate-300 dark:border-white/[0.12] focus:border-emerald-500/60 outline-none text-xs font-mono text-slate-900 dark:text-white"
             />
             <button
               type="submit"
@@ -297,6 +302,9 @@ export function CmsRulesLookupBar() {
 
         {/* NCCI PTP Pair Check */}
         <form onSubmit={checkNcci} className="space-y-1.5">
+          <label className="block text-[10px] font-mono uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
+            Bundling Edit (NCCI PTP Pair)
+          </label>
           <div className="flex items-center gap-1.5">
             <input
               type="text"
@@ -305,7 +313,7 @@ export function CmsRulesLookupBar() {
               placeholder="CPT 1"
               maxLength={5}
               aria-label="First CPT or HCPCS code"
-              className="w-24 px-2.5 py-1.5 rounded-lg bg-[#0D1628] border border-[#1E293B] focus:border-[#67E3F9]/60 outline-none text-xs font-mono text-white"
+              className="w-24 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0D1628] border border-slate-300 dark:border-white/[0.12] focus:border-sky-500/60 outline-none text-xs font-mono text-slate-900 dark:text-white"
             />
             <span className="text-slate-500 font-mono text-xs">/</span>
             <input
@@ -315,13 +323,13 @@ export function CmsRulesLookupBar() {
               placeholder="CPT 2"
               maxLength={5}
               aria-label="Second CPT or HCPCS code"
-              className="w-24 px-2.5 py-1.5 rounded-lg bg-[#0D1628] border border-[#1E293B] focus:border-[#67E3F9]/60 outline-none text-xs font-mono text-white"
+              className="w-24 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0D1628] border border-slate-300 dark:border-white/[0.12] focus:border-sky-500/60 outline-none text-xs font-mono text-slate-900 dark:text-white"
             />
             <select
               value={ncciTable}
               onChange={(e) => setNcciTable(e.target.value === "oph" ? "oph" : "pra")}
               aria-label="NCCI table type"
-              className="px-2 py-1.5 rounded-lg bg-[#0D1628] border border-[#1E293B] text-[11px] font-mono text-slate-200 outline-none cursor-pointer"
+              className="px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0D1628] border border-slate-300 dark:border-white/[0.12] text-[11px] font-mono text-slate-800 dark:text-slate-200 outline-none cursor-pointer"
             >
               <option value="pra">PRA (837P)</option>
               <option value="oph">OPH (837I)</option>
@@ -367,6 +375,9 @@ export function CmsRulesLookupBar() {
 
         {/* MUE Max-Units Check */}
         <form onSubmit={checkMue} className="space-y-1.5">
+          <label className="block text-[10px] font-mono uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
+            Max Units / Day (CMS MUE)
+          </label>
           <div className="flex items-center gap-1.5">
             <input
               type="text"
@@ -375,7 +386,7 @@ export function CmsRulesLookupBar() {
               placeholder="CPT/HCPCS"
               maxLength={5}
               aria-label="MUE CPT or HCPCS code"
-              className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#0D1628] border border-[#1E293B] focus:border-amber-400/60 outline-none text-xs font-mono text-white"
+              className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0D1628] border border-slate-300 dark:border-white/[0.12] focus:border-amber-500/60 outline-none text-xs font-mono text-slate-900 dark:text-white"
             />
             <select
               value={mueTable}
@@ -385,7 +396,7 @@ export function CmsRulesLookupBar() {
                 )
               }
               aria-label="MUE table type"
-              className="px-2 py-1.5 rounded-lg bg-[#0D1628] border border-[#1E293B] text-[11px] font-mono text-slate-200 outline-none cursor-pointer"
+              className="px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0D1628] border border-slate-300 dark:border-white/[0.12] text-[11px] font-mono text-slate-800 dark:text-slate-200 outline-none cursor-pointer"
             >
               <option value="pra">PRA</option>
               <option value="oph">OPH</option>
@@ -430,6 +441,9 @@ export function CmsRulesLookupBar() {
 
         {/* MPFS CY2027 RVU / Allowed / Global Days Check */}
         <form onSubmit={checkRvu} className="space-y-1.5">
+          <label className="block text-[10px] font-mono uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
+            Allowed &amp; Global Days (MPFS RVU)
+          </label>
           <div className="flex items-center gap-1.5">
             <input
               type="text"
@@ -438,7 +452,7 @@ export function CmsRulesLookupBar() {
               placeholder="CPT (e.g. 27447)"
               maxLength={5}
               aria-label="MPFS CPT or HCPCS code"
-              className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#0D1628] border border-[#1E293B] focus:border-violet-400/60 outline-none text-xs font-mono text-white"
+              className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0D1628] border border-slate-300 dark:border-white/[0.12] focus:border-violet-500/60 outline-none text-xs font-mono text-slate-900 dark:text-white"
             />
             <input
               type="text"
@@ -447,7 +461,7 @@ export function CmsRulesLookupBar() {
               placeholder="Mod"
               maxLength={2}
               aria-label="Optional MPFS modifier (e.g. 26 or TC)"
-              className="w-16 px-2 py-1.5 rounded-lg bg-[#0D1628] border border-[#1E293B] focus:border-violet-400/60 outline-none text-xs font-mono text-white text-center"
+              className="w-16 px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0D1628] border border-slate-300 dark:border-white/[0.12] focus:border-violet-500/60 outline-none text-xs font-mono text-slate-900 dark:text-white text-center"
             />
             <button
               type="submit"
@@ -488,7 +502,10 @@ export function CmsRulesLookupBar() {
       </div>
 
       {/* Part B Drug ASP / NDRA Check */}
-      <form onSubmit={checkAsp} className="space-y-1.5 pt-1 border-t border-[#1E293B]/70">
+      <form onSubmit={checkAsp} className="space-y-1.5 pt-3 border-t border-slate-200 dark:border-white/[0.08]">
+        <label className="block text-[10px] font-mono uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
+          Part B Drug Pricing &amp; NDRA Exclusion (ASP)
+        </label>
         <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5">
           <input
             type="text"
@@ -497,7 +514,7 @@ export function CmsRulesLookupBar() {
             placeholder="Part B Drug HCPCS (e.g. J9271, J0585, J0209)"
             maxLength={5}
             aria-label="Part B Drug HCPCS code"
-            className="flex-1 min-w-[180px] px-2.5 py-1.5 rounded-lg bg-[#0D1628] border border-[#1E293B] focus:border-cyan-400/60 outline-none text-xs font-mono text-white"
+            className="flex-1 min-w-[180px] px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0D1628] border border-slate-300 dark:border-white/[0.12] focus:border-cyan-500/60 outline-none text-xs font-mono text-slate-900 dark:text-white"
           />
           <button
             type="submit"

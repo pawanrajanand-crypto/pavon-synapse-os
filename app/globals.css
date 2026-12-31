@@ -59,19 +59,19 @@
 
     --teal-primary: #34E8B8;
     --teal-secondary: #00BFA5;
-    --teal-glow: rgba(255, 255, 255, 0.24);
+    --teal-glow: rgba(52, 232, 184, 0.14);
 
     --text-primary: #f8fafc;
     --text-body: #CBD5E1;
     --text-secondary: #94A3B8;
     --text-muted: #64748B;
 
-    --border-default: #1E293B;
-    --border-subtle: rgba(255, 255, 255, 0.08);
-    --border-hover: rgba(255, 255, 255, 0.45);
+    --border-default: rgba(148, 163, 184, 0.16);
+    --border-subtle: rgba(255, 255, 255, 0.07);
+    --border-hover: rgba(255, 255, 255, 0.22);
 
     --status-success: #34E8B8;
-    --status-success-bg: rgba(255, 255, 255, 0.12);
+    --status-success-bg: rgba(52, 232, 184, 0.10);
     --status-warning: #F2C97D;
     --status-warning-bg: rgba(242, 201, 125, 0.1);
     --status-error: #FB7D95;
@@ -79,15 +79,15 @@
     --brand-blue: #67E3F9;
 
     /* Adaptive Translucent Material & Optical Lensing Tokens */
-    --lg-blur: 22px;
-    --lg-sat: 185%;
+    --lg-blur: 16px;
+    --lg-sat: 165%;
     --lg-radius-outer: 1.75rem;
     --lg-radius-card: 1.5rem;
     --lg-radius-inner: 1rem;
     --lg-spring: cubic-bezier(0.22, 1, 0.36, 1);
-    --lg-rim-top: rgba(255, 255, 255, 0.35);
-    --lg-shadow-rest: 0 14px 40px -12px rgba(0, 0, 0, 0.48);
-    --lg-shadow-dense: 0 24px 62px -12px rgba(0, 0, 0, 0.78);
+    --lg-rim-top: rgba(255, 255, 255, 0.18);
+    --lg-shadow-rest: 0 12px 34px -14px rgba(0, 0, 0, 0.52);
+    --lg-shadow-dense: 0 22px 54px -14px rgba(0, 0, 0, 0.72);
   }
 
   html {
@@ -112,6 +112,12 @@
 
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
+  }
+
+  /* Executive focus-visible ring (crisp, accessible, zero visual clutter on mouse click) */
+  :focus-visible {
+    outline: 2px solid rgba(52, 232, 184, 0.65);
+    outline-offset: 2px;
   }
 
   code, pre, .font-mono {
@@ -299,9 +305,9 @@ pre,
   color: transparent;
 }
 
-/* Signature 2026-2027 Editorial Tech Gradient (Ice Cyan -> Neon Mint -> Electric Violet) */
+/* Signature 2027 Battle-of-Bots Gradient (Teal Defense -> Ice Slate) */
 .text-clinical-gradient {
-  background: linear-gradient(96deg, #38BDF8 0%, #34F5C5 48%, #A78BFA 100%);
+  background: linear-gradient(96deg, #34E8B8 0%, #8CEFD5 54%, #E2E8F0 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -622,8 +628,8 @@ html.light .denial-nav-backlight {
 
 .liquid-glass-panel {
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.03) 55%, rgba(34, 211, 238, 0.04) 100%);
-  backdrop-filter: blur(40px) saturate(150%);
-  -webkit-backdrop-filter: blur(40px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
   border: 1px solid rgba(255, 255, 255, 0.15);
   box-shadow:
     inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
@@ -633,8 +639,8 @@ html.light .denial-nav-backlight {
 
 .saas-surface {
   background: linear-gradient(155deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.025) 100%);
-  backdrop-filter: blur(36px) saturate(150%);
-  -webkit-backdrop-filter: blur(36px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
   border-color: rgba(255, 255, 255, 0.15);
   box-shadow:
     inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
@@ -663,8 +669,8 @@ html.light .denial-nav-backlight {
     rgba(255, 255, 255, 0.02) 50%,
     rgba(34, 211, 238, 0.04) 100%
   );
-  backdrop-filter: blur(28px) saturate(165%);
-  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  backdrop-filter: blur(14px) saturate(165%);
+  -webkit-backdrop-filter: blur(14px) saturate(165%);
   border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow:
     inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
@@ -680,8 +686,8 @@ html.light .denial-nav-backlight {
     rgba(15, 23, 42, 0.35) 60%,
     rgba(255, 255, 255, 0.06) 100%
   );
-  backdrop-filter: blur(36px) saturate(180%);
-  -webkit-backdrop-filter: blur(36px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.18);
   box-shadow:
     inset 0 1px 1px 0 rgba(255, 255, 255, 0.35),
@@ -810,8 +816,8 @@ html.light .deck-layer-sheet {
     rgba(10, 16, 32, 0.92) 0%,
     rgba(6, 10, 22, 0.89) 100%
   );
-  backdrop-filter: blur(28px) saturate(210%);
-  -webkit-backdrop-filter: blur(28px) saturate(210%);
+  backdrop-filter: blur(14px) saturate(185%);
+  -webkit-backdrop-filter: blur(14px) saturate(185%);
   border-color: rgba(255, 255, 255, 0.38);
   border-top-color: rgba(255, 255, 255, 0.68);
   box-shadow:
@@ -878,18 +884,18 @@ html.light .deck-layer-sheet {
 }
 
 .pavon-hero-fold {
-  min-height: calc(100svh - 90px);
+  min-height: 540px;
 }
 
 @media (min-width: 1024px) and (max-width: 1359px) {
   .pavon-hero-fold {
-    min-height: calc(100svh - 120px);
+    min-height: clamp(560px, calc(100svh - 120px), 700px);
   }
 }
 
 @media (min-width: 1360px) {
   .pavon-hero-fold {
-    min-height: calc(100svh - 96px);
+    min-height: clamp(590px, calc(100svh - 104px), 740px);
   }
 }
 
@@ -899,8 +905,8 @@ html.light .apple-glass-nav {
     rgba(255, 255, 255, 0.54) 0%,
     rgba(244, 248, 255, 0.40) 100%
   );
-  backdrop-filter: blur(26px) saturate(210%);
-  -webkit-backdrop-filter: blur(26px) saturate(210%);
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.90);
   box-shadow:
     inset 0 1px 0.5px 0 rgba(255, 255, 255, 1),
@@ -915,8 +921,8 @@ html.light .apple-glass-nav-scrolled {
     rgba(255, 255, 255, 0.94) 0%,
     rgba(248, 250, 252, 0.91) 100%
   );
-  backdrop-filter: blur(28px) saturate(210%);
-  -webkit-backdrop-filter: blur(28px) saturate(210%);
+  backdrop-filter: blur(14px) saturate(185%);
+  -webkit-backdrop-filter: blur(14px) saturate(185%);
   box-shadow:
     inset 0 1.5px 0.5px 0 rgba(255, 255, 255, 1),
     inset 0 -1px 0.5px 0 rgba(8, 145, 178, 0.14),
@@ -1381,8 +1387,8 @@ html.light .saas-surface {
     rgba(255, 255, 255, 0.58) 54%,
     rgba(224, 247, 250, 0.50) 100%
   );
-  backdrop-filter: blur(28px) saturate(195%);
-  -webkit-backdrop-filter: blur(28px) saturate(195%);
+  backdrop-filter: blur(14px) saturate(195%);
+  -webkit-backdrop-filter: blur(14px) saturate(195%);
   border: 1px solid rgba(255, 255, 255, 0.88);
   box-shadow:
     inset 0 1px 0 0 rgba(255, 255, 255, 1),
@@ -1398,8 +1404,8 @@ html.light .liquid-glass-elevated {
     rgba(246, 250, 255, 0.78) 60%,
     rgba(209, 250, 229, 0.52) 100%
   );
-  backdrop-filter: blur(36px) saturate(210%);
-  -webkit-backdrop-filter: blur(36px) saturate(210%);
+  backdrop-filter: blur(16px) saturate(190%);
+  -webkit-backdrop-filter: blur(16px) saturate(190%);
   border: 1px solid rgba(255, 255, 255, 0.96);
   box-shadow:
     inset 0 1.5px 1px 0 rgba(255, 255, 255, 1),
@@ -1426,20 +1432,577 @@ html.light .liquid-glass-pill:hover {
     0 8px 24px rgba(8, 145, 178, 0.15);
 }
 
+/* Chrome liquid-metal shine is reserved strictly for the BrandLogo shield. */
 .saas-cta-shimmer {
   position: relative;
   overflow: hidden;
 }
 
 .saas-cta-shimmer::after {
-  content: "";
+  content: none;
+  display: none;
+  animation: none;
+}
+
+/* Liquid-metal specular sweep — used EXCLUSIVELY on the BrandLogo shield */
+@keyframes chromeShieldSweep {
+  0%, 58% {
+    transform: translateX(-160%) skewX(-24deg);
+    opacity: 0;
+  }
+  64% {
+    opacity: 0.9;
+  }
+  84% {
+    transform: translateX(220%) skewX(-24deg);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateX(240%) skewX(-24deg);
+    opacity: 0;
+  }
+}
+
+.chrome-shield-shine {
   position: absolute;
-  inset: 0;
-  width: 45%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
-  transform: translateX(-120%) skewX(-18deg);
-  animation: saasShimmerSlide 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  inset: -40% -60%;
+  width: 55%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(226, 232, 240, 0.12) 25%,
+    rgba(255, 255, 255, 0.92) 50%,
+    rgba(203, 213, 225, 0.25) 75%,
+    transparent 100%
+  );
+  animation: chromeShieldSweep 4.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
   pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chrome-shield-shine {
+    animation: none;
+    opacity: 0.25;
+    transform: translateX(30%) skewX(-24deg);
+  }
+}
+
+html[data-reduced-motion="true"] .chrome-shield-shine {
+  animation: none;
+  opacity: 0.25;
+  transform: translateX(30%) skewX(-24deg);
+}
+
+/* Console-style navigation bracket hover indicator */
+.nav-console-link {
+  position: relative;
+}
+
+.nav-console-link::before,
+.nav-console-link::after {
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-size: 10px;
+  color: #34E8B8;
+  opacity: 0;
+  transition: opacity 150ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.nav-console-link::before {
+  content: "[";
+  display: inline-block;
+  margin-right: 2px;
+  transform: translateX(3px);
+}
+
+.nav-console-link::after {
+  content: "]";
+  display: inline-block;
+  margin-left: 2px;
+  transform: translateX(-3px);
+}
+
+.nav-console-link:hover::before,
+.nav-console-link:hover::after,
+.nav-console-link:focus-visible::before,
+.nav-console-link:focus-visible::after {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+html.light .nav-console-link::before,
+html.light .nav-console-link::after {
+  color: #0F766E;
+}
+
+/* Subtle section eyebrow monospace discipline */
+.eyebrow-mono {
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ============================================================================
+   HERO 3D GLASS DEPTH, IDLE FLOAT & CURSOR PARALLAX (Pure CSS 3D — 0 WebGL)
+   ============================================================================ */
+.hero-3d-stage {
+  --h3d-rx: 0deg;
+  --h3d-ry: 0deg;
+  --h3d-mx: 0;
+  --h3d-my: 0;
+  --h3d-spot-x: 50%;
+  --h3d-spot-y: 44%;
+  perspective: 1200px;
+}
+
+.hero-3d-plane {
+  transform-style: preserve-3d;
+  transform: rotateX(var(--h3d-rx)) rotateY(var(--h3d-ry));
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.hero-3d-shield-halo {
+  transform: translate3d(
+      calc(var(--h3d-mx) * -10px),
+      calc(var(--h3d-my) * -8px),
+      -20px
+    )
+    rotateX(calc(var(--h3d-rx) * -1.4))
+    rotateY(calc(var(--h3d-ry) * -1.4));
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.hero-3d-cursor-glow {
+  background: radial-gradient(
+    420px circle at var(--h3d-spot-x) var(--h3d-spot-y),
+    rgba(52, 232, 184, 0.12) 0%,
+    rgba(52, 232, 184, 0.04) 40%,
+    transparent 72%
+  );
+}
+
+.hero-3d-card-wrapper {
+  transform-style: preserve-3d;
+  transform: translate3d(
+      calc(var(--h3d-mx) * var(--card-px, 14px)),
+      calc(var(--h3d-my) * var(--card-py, 10px)),
+      var(--card-z, 24px)
+    )
+    rotateX(calc(var(--card-rx, 0deg) + var(--h3d-rx) * 1.15))
+    rotateY(calc(var(--card-ry, 0deg) + var(--h3d-ry) * 1.25))
+    rotateZ(var(--card-rz, 0deg));
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.hero-3d-card-wrapper:hover {
+  transform: translate3d(
+      calc(var(--h3d-mx) * var(--card-px, 14px)),
+      calc(var(--h3d-my) * var(--card-py, 10px) - 4px),
+      calc(var(--card-z, 24px) + 28px)
+    )
+    rotateX(0deg)
+    rotateY(0deg)
+    rotateZ(0deg);
+}
+
+@keyframes heroCardFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotateZ(0deg);
+  }
+  50% {
+    transform: translate3d(0, var(--float-amp, -7px), 0)
+      rotateZ(var(--float-rot, 0.6deg));
+  }
+}
+
+.hero-3d-float {
+  animation: heroCardFloat var(--float-dur, 6.4s) ease-in-out var(--float-delay, 0s) infinite;
+  will-change: transform;
+}
+
+.hero-glass-card-3d {
+  background: linear-gradient(
+    145deg,
+    rgba(13, 24, 46, 0.78) 0%,
+    rgba(7, 13, 27, 0.72) 55%,
+    rgba(5, 11, 22, 0.84) 100%
+  );
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+}
+
+/* Depth shadow & teal reflection bounce for floating 3D glass cards */
+.hero-glass-depth-near {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(52, 232, 184, 0.22),
+    inset -14px 0 26px -18px rgba(52, 232, 184, 0.34),
+    0 28px 56px -14px rgba(2, 6, 20, 0.92),
+    0 12px 24px -8px rgba(2, 6, 20, 0.75),
+    0 0 32px -12px rgba(52, 232, 184, 0.26);
+}
+
+.hero-glass-depth-mid {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(52, 232, 184, 0.14),
+    0 22px 44px -12px rgba(2, 6, 20, 0.86),
+    0 8px 18px -6px rgba(2, 6, 20, 0.70),
+    0 0 24px -14px rgba(52, 232, 184, 0.18);
+}
+
+.hero-glass-depth-far {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    0 16px 34px -12px rgba(2, 6, 20, 0.80),
+    0 6px 14px -6px rgba(2, 6, 20, 0.62),
+    0 0 20px -14px rgba(52, 232, 184, 0.14);
+}
+
+/* Disable heavy 3D motion & continuous floating on mobile/touch or reduced-motion */
+@media (max-width: 1279px), (hover: none), (prefers-reduced-motion: reduce) {
+  .hero-3d-plane,
+  .hero-3d-shield-halo,
+  .hero-3d-card-wrapper {
+    transform: none !important;
+    transition: none !important;
+    will-change: auto;
+  }
+
+  .hero-3d-float {
+    animation: none !important;
+    will-change: auto;
+  }
+
+  .hero-3d-cursor-glow {
+    display: none;
+  }
+}
+
+html[data-reduced-motion="true"] .hero-3d-plane,
+html[data-reduced-motion="true"] .hero-3d-shield-halo,
+html[data-reduced-motion="true"] .hero-3d-card-wrapper {
+  transform: none !important;
+  transition: none !important;
+  will-change: auto;
+}
+
+html[data-reduced-motion="true"] .hero-3d-float {
+  animation: none !important;
+  will-change: auto;
+}
+
+html[data-reduced-motion="true"] .hero-3d-cursor-glow {
+  display: none;
+}
+
+/* ============================================================================
+   FANNED 3D GLASS CARD DECK — 7D SPATIAL MOTION ENGINE (Pure CSS 3D, 0 WebGL)
+   ============================================================================ */
+.fan-stage-perspective {
+  --fan-mx: 0;
+  --fan-my: 0;
+  --fan-rx: 0deg;
+  --fan-ry: 0deg;
+  perspective: 1450px;
+  perspective-origin: 50% 42%;
+}
+
+/* Whole-fan live mouse-parallax 3D gimbal (zero React re-renders via rAF) */
+.fan-gimbal {
+  transform-style: preserve-3d;
+  transform: rotateX(var(--fan-rx)) rotateY(var(--fan-ry));
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* 3D Perspective Grid Floor receding into horizon under every fan */
+.fan-3d-floor {
+  background-image:
+    linear-gradient(to right, rgba(52, 232, 184, 0.24) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(52, 232, 184, 0.20) 1px, transparent 1px);
+  background-size: 46px 46px;
+  transform: translate3d(
+      calc(var(--fan-mx) * -14px),
+      calc(var(--fan-my) * -6px),
+      -110px
+    )
+    rotateX(74deg);
+  mask-image: radial-gradient(ellipse 68% 66% at 50% 52%, black 18%, transparent 82%);
+  -webkit-mask-image: radial-gradient(ellipse 68% 66% at 50% 52%, black 18%, transparent 82%);
+  animation: floorGridDrift 16s linear infinite;
+  will-change: background-position, transform;
+}
+
+@keyframes floorGridDrift {
+  0% {
+    background-position: 0 0, 0 0;
+  }
+  100% {
+    background-position: 0 46px, 0 46px;
+  }
+}
+
+/* Volumetric drifting aurora glow pools */
+@keyframes fanAuroraDrift {
+  0%,
+  100% {
+    transform: translate3d(-4%, -2%, 0) scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(4%, 3%, 0) scale(1.1);
+    opacity: 1;
+  }
+}
+
+.fan-aurora {
+  animation: fanAuroraDrift 9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Counter-rotating orbital telemetry rings behind each deck */
+@keyframes fanOrbitSpin {
+  from {
+    transform: translate3d(0, 0, -140px) rotateX(68deg) rotateZ(0deg);
+  }
+  to {
+    transform: translate3d(0, 0, -140px) rotateX(68deg) rotateZ(360deg);
+  }
+}
+
+@keyframes fanOrbitSpinRev {
+  from {
+    transform: translate3d(0, 0, -110px) rotateX(70deg) rotateZ(360deg);
+  }
+  to {
+    transform: translate3d(0, 0, -110px) rotateX(70deg) rotateZ(0deg);
+  }
+}
+
+.fan-orbit-ring {
+  animation: fanOrbitSpin 28s linear infinite;
+  will-change: transform;
+}
+
+.fan-orbit-ring-rev {
+  animation: fanOrbitSpinRev 36s linear infinite;
+  will-change: transform;
+}
+
+/* Ambient floating telemetry motes */
+@keyframes fanMoteDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(0.85);
+    opacity: 0.3;
+  }
+  50% {
+    transform: translate3d(0, -18px, 0) scale(1.2);
+    opacity: 0.95;
+  }
+}
+
+.fan-mote {
+  animation: fanMoteDrift var(--mote-dur, 5.5s) ease-in-out var(--mote-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+/* Continuous organic 3D card breathing (pure GPU transform) */
+@keyframes fanCardBreathe {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotateZ(0deg);
+  }
+  50% {
+    transform: translate3d(0, var(--b-amp, -10px), var(--b-z, 10px))
+      rotateZ(var(--b-rot, 0.7deg));
+  }
+}
+
+.fan-breathe-inner {
+  animation: fanCardBreathe var(--b-dur, 5.4s) ease-in-out var(--b-delay, 0s) infinite;
+  will-change: transform;
+}
+
+.fan-breathe-paused {
+  animation-play-state: paused !important;
+}
+
+/* Optical translucent teal light sweep on center/hovered card */
+@keyframes fanGlassSweep {
+  0%,
+  55% {
+    transform: translateX(-160%) skewX(-22deg);
+    opacity: 0;
+  }
+  66% {
+    opacity: 0.55;
+  }
+  84% {
+    transform: translateX(220%) skewX(-22deg);
+    opacity: 0.4;
+  }
+  100% {
+    transform: translateX(240%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.fan-glass-sweep {
+  position: absolute;
+  inset: -25% -55%;
+  width: 52%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(52, 232, 184, 0.08) 30%,
+    rgba(140, 239, 213, 0.24) 50%,
+    rgba(52, 232, 184, 0.06) 72%,
+    transparent 100%
+  );
+  animation: fanGlassSweep 5.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
+}
+
+/* Subtle horizontal glass scanline texture */
+.fan-scanlines {
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.025) 0px,
+    rgba(255, 255, 255, 0.025) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+.fan-card-surface {
+  background: linear-gradient(
+    158deg,
+    rgba(14, 28, 52, 0.86) 0%,
+    rgba(6, 13, 28, 0.86) 56%,
+    rgba(4, 9, 20, 0.94) 100%
+  );
+  backdrop-filter: blur(12px) saturate(145%);
+  -webkit-backdrop-filter: blur(12px) saturate(145%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(52, 232, 184, 0.18),
+    -16px 24px 44px -12px rgba(2, 6, 20, 0.90),
+    16px 24px 44px -12px rgba(2, 6, 20, 0.90),
+    0 28px 60px -16px rgba(2, 6, 20, 0.96);
+}
+
+.fan-card-surface-hero {
+  background: linear-gradient(
+    158deg,
+    rgba(15, 34, 58, 0.92) 0%,
+    rgba(7, 17, 34, 0.90) 54%,
+    rgba(4, 10, 22, 0.96) 100%
+  );
+  backdrop-filter: blur(12px) saturate(155%);
+  -webkit-backdrop-filter: blur(12px) saturate(155%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(52, 232, 184, 0.44),
+    0 0 54px -12px rgba(52, 232, 184, 0.36),
+    0 36px 78px -14px rgba(2, 6, 20, 0.98);
+}
+
+.fan-card-surface-active {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(52, 232, 184, 0.62),
+    0 0 68px -8px rgba(52, 232, 184, 0.50),
+    0 44px 96px -12px rgba(2, 6, 20, 1) !important;
+}
+
+.fan-card-item {
+  transform-style: preserve-3d;
+  transition:
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 320ms ease,
+    filter 280ms ease,
+    border-color 240ms ease,
+    box-shadow 280ms ease;
+  will-change: transform, opacity;
+}
+
+/* Faster crisp snap when user hovers/unhovers an already-revealed card */
+.fan-card-item.fan-revealed {
+  transition:
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 240ms ease,
+    filter 240ms ease,
+    border-color 220ms ease,
+    box-shadow 260ms ease;
+}
+
+/* Top scroll-depth progress bar */
+.scroll-depth-bar {
+  transform-origin: 0% 50%;
+  box-shadow: 0 0 14px rgba(52, 232, 184, 0.85);
+}
+
+/* Hidden scrollbars for mobile swipeable stacked card deck */
+.fan-swipe-track {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+
+.fan-swipe-track::-webkit-scrollbar {
+  display: none;
+}
+
+/* Disable heavy continuous 7D motion on mobile/touch or reduced motion */
+@media (max-width: 1023px), (hover: none), (prefers-reduced-motion: reduce) {
+  .fan-gimbal,
+  .fan-breathe-inner,
+  .fan-orbit-ring,
+  .fan-orbit-ring-rev,
+  .fan-3d-floor,
+  .fan-aurora,
+  .fan-mote,
+  .fan-glass-sweep {
+    animation: none !important;
+    transition: none !important;
+    will-change: auto;
+  }
+
+  .fan-gimbal {
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fan-card-item,
+  .fan-card-item.fan-revealed {
+    transition: none !important;
+    will-change: auto;
+  }
+}
+
+html[data-reduced-motion="true"] .fan-gimbal,
+html[data-reduced-motion="true"] .fan-breathe-inner,
+html[data-reduced-motion="true"] .fan-orbit-ring,
+html[data-reduced-motion="true"] .fan-orbit-ring-rev,
+html[data-reduced-motion="true"] .fan-3d-floor,
+html[data-reduced-motion="true"] .fan-aurora,
+html[data-reduced-motion="true"] .fan-mote,
+html[data-reduced-motion="true"] .fan-glass-sweep,
+html[data-reduced-motion="true"] .fan-card-item,
+html[data-reduced-motion="true"] .fan-card-item.fan-revealed {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+  will-change: auto;
 }
 
 /* Keep Hero Media Stage foreground inks crisp white over bg-black/25 scrim in both themes */

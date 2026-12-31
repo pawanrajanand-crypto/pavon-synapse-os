@@ -171,12 +171,12 @@ export function CompareQueueSection({ embedded = false }: { embedded?: boolean }
 
   // After: Causal AI Prioritized Queue
   const afterContent = (
-    <div className="w-full h-full bg-[#051412] p-5 sm:p-7 flex flex-col justify-between font-mono text-xs select-none border border-white/50">
+    <div className="w-full h-full bg-[#051412] p-5 sm:p-7 flex flex-col justify-between font-mono text-xs select-none border border-white/[0.14]">
       <div>
         {/* Header Bar */}
-        <div className="flex items-center justify-between pb-3.5 border-b border-white/40 mb-4">
+        <div className="flex items-center justify-between pb-3.5 border-b border-white/[0.12] mb-4">
           <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-[#20D9B7]/15 border border-white/40 text-[#20D9B7]">
+            <span className="p-1.5 rounded-lg bg-[#20D9B7]/15 border border-white/[0.12] text-[#20D9B7]">
               <CheckCircle2 className="w-4 h-4 text-[#20D9B7] animate-pulse" />
             </span>
             <div>
@@ -189,7 +189,7 @@ export function CompareQueueSection({ embedded = false }: { embedded?: boolean }
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <span className="bg-emerald-950/80 border border-white/60 text-emerald-300 px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1 shadow-[0_0_12px_rgba(255,255,255,0.3)]">
+            <span className="bg-emerald-950/80 border border-white/[0.16] text-emerald-300 px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1 shadow-[0_0_12px_rgba(52,232,184,0.18)]">
               <TrendingUp className="w-3 h-3 text-[#20D9B7]" />
               +28.4% Net Yield (+$1.84M)
             </span>
@@ -198,7 +198,7 @@ export function CompareQueueSection({ embedded = false }: { embedded?: boolean }
 
         {/* Aligned Claim Row 1: Spine Surgery */}
         <div className="space-y-3">
-          <div className="bg-[#081F1A] p-3.5 rounded-xl border border-white/30 hover:border-white/50 transition-colors relative overflow-hidden">
+          <div className="bg-[#081F1A] p-3.5 rounded-xl border border-white/[0.10] hover:border-white/[0.14] transition-colors relative overflow-hidden">
             <div className="flex items-center justify-between gap-2 mb-1.5">
               <div className="flex items-center gap-2">
                 <span className="px-2 py-0.5 rounded text-[10px] bg-[#0E352C] text-[#35E8FF] border border-[#35E8FF]/40 font-bold">
@@ -217,7 +217,7 @@ export function CompareQueueSection({ embedded = false }: { embedded?: boolean }
             </div>
 
             <div className="flex flex-wrap items-center gap-2 text-[11px] mb-2">
-              <span className="px-1.5 py-0.5 rounded bg-emerald-950 text-[#20D9B7] border border-white/50 font-bold">
+              <span className="px-1.5 py-0.5 rounded bg-emerald-950 text-[#20D9B7] border border-white/[0.14] font-bold">
                 RCA: Intraoperative Add-on CPT 22853
               </span>
               <span className="text-[#35E8FF] text-[10px]">
@@ -225,7 +225,7 @@ export function CompareQueueSection({ embedded = false }: { embedded?: boolean }
               </span>
             </div>
 
-            <div className="p-2 rounded-lg bg-[#0C2922] border border-white/30 text-[11px] text-emerald-200 font-sans flex items-start gap-1.5">
+            <div className="p-2 rounded-lg bg-[#0C2922] border border-white/[0.10] text-[11px] text-emerald-200 font-sans flex items-start gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5 text-[#20D9B7] shrink-0 mt-0.5" />
               <span>
                 <strong className="text-white">Autonomous Action:</strong> Matched operative note page 4 narrative. Appeal packet auto-synthesized with LCD citations in 0.8s. Ready for 1-click batch submit.
@@ -234,7 +234,7 @@ export function CompareQueueSection({ embedded = false }: { embedded?: boolean }
           </div>
 
           {/* Aligned Claim Row 2: Lumbar MRI */}
-          <div className="bg-[#081F1A] p-3.5 rounded-xl border border-white/30 hover:border-white/50 transition-colors relative overflow-hidden">
+          <div className="bg-[#081F1A] p-3.5 rounded-xl border border-white/[0.10] hover:border-white/[0.14] transition-colors relative overflow-hidden">
             <div className="flex items-center justify-between gap-2 mb-1.5">
               <div className="flex items-center gap-2">
                 <span className="px-2 py-0.5 rounded text-[10px] bg-[#0E352C] text-[#35E8FF] border border-[#35E8FF]/40 font-bold">
@@ -253,7 +253,7 @@ export function CompareQueueSection({ embedded = false }: { embedded?: boolean }
             </div>
 
             <div className="flex flex-wrap items-center gap-2 text-[11px] mb-2">
-              <span className="px-1.5 py-0.5 rounded bg-emerald-950 text-[#20D9B7] border border-white/50 font-bold">
+              <span className="px-1.5 py-0.5 rounded bg-emerald-950 text-[#20D9B7] border border-white/[0.14] font-bold">
                 RCA: Secondary MSP Discovered
               </span>
               <span className="text-[#35E8FF] text-[10px]">
@@ -261,7 +261,7 @@ export function CompareQueueSection({ embedded = false }: { embedded?: boolean }
               </span>
             </div>
 
-            <div className="p-2 rounded-lg bg-[#0C2922] border border-white/30 text-[11px] text-emerald-200 font-sans flex items-start gap-1.5">
+            <div className="p-2 rounded-lg bg-[#0C2922] border border-white/[0.10] text-[11px] text-emerald-200 font-sans flex items-start gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5 text-[#20D9B7] shrink-0 mt-0.5" />
               <span>
                 <strong className="text-white">Autonomous Action:</strong> Queried Medicare Secondary Payer clearinghouse database. Auto-generated secondary 837 claim &amp; submitted 5 days before filing deadline.
@@ -270,7 +270,7 @@ export function CompareQueueSection({ embedded = false }: { embedded?: boolean }
           </div>
 
           {/* Aligned Claim Row 3: Knee MRI */}
-          <div className="bg-[#081F1A] p-3.5 rounded-xl border border-white/30 hover:border-white/50 transition-colors relative overflow-hidden">
+          <div className="bg-[#081F1A] p-3.5 rounded-xl border border-white/[0.10] hover:border-white/[0.14] transition-colors relative overflow-hidden">
             <div className="flex items-center justify-between gap-2 mb-1.5">
               <div className="flex items-center gap-2">
                 <span className="px-2 py-0.5 rounded text-[10px] bg-[#0E352C] text-[#35E8FF] border border-[#35E8FF]/40 font-bold">
@@ -289,7 +289,7 @@ export function CompareQueueSection({ embedded = false }: { embedded?: boolean }
             </div>
 
             <div className="flex flex-wrap items-center gap-2 text-[11px] mb-2">
-              <span className="px-1.5 py-0.5 rounded bg-emerald-950 text-[#20D9B7] border border-white/50 font-bold">
+              <span className="px-1.5 py-0.5 rounded bg-emerald-950 text-[#20D9B7] border border-white/[0.14] font-bold">
                 RCA: Retroactive COBRA Active
               </span>
               <span className="text-[#35E8FF] text-[10px]">
@@ -297,7 +297,7 @@ export function CompareQueueSection({ embedded = false }: { embedded?: boolean }
               </span>
             </div>
 
-            <div className="p-2 rounded-lg bg-[#0C2922] border border-white/30 text-[11px] text-emerald-200 font-sans flex items-start gap-1.5">
+            <div className="p-2 rounded-lg bg-[#0C2922] border border-white/[0.10] text-[11px] text-emerald-200 font-sans flex items-start gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5 text-[#20D9B7] shrink-0 mt-0.5" />
               <span>
                 <strong className="text-white">Autonomous Action:</strong> Re-verified eligibility window with BCBS gateway. Coverage verified active on date-of-service. Overturned and paid in 48 hours.
@@ -308,7 +308,7 @@ export function CompareQueueSection({ embedded = false }: { embedded?: boolean }
       </div>
 
       {/* Footer Metrics */}
-      <div className="pt-3.5 border-t border-white/40 flex flex-wrap items-center justify-between text-[11px] text-[#20D9B7] gap-2 mt-4">
+      <div className="pt-3.5 border-t border-white/[0.12] flex flex-wrap items-center justify-between text-[11px] text-[#20D9B7] gap-2 mt-4">
         <span className="flex items-center gap-1">
           <Clock className="w-3.5 h-3.5 text-[#35E8FF]" />
           Avg Touch Time: <strong className="text-white">3.8 mins / claim</strong> (-89%)
@@ -344,7 +344,7 @@ export function CompareQueueSection({ embedded = false }: { embedded?: boolean }
         {!embedded && (
           <MotionHeader
             badge={
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#34E8B8]/10 border border-white/30 text-[#34E8B8] text-xs font-mono font-semibold uppercase tracking-widest mb-2">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#34E8B8]/10 border border-white/[0.10] text-[#34E8B8] text-xs font-mono font-semibold uppercase tracking-widest mb-2">
                 <Sliders className="w-3.5 h-3.5" />
                 Autonomous Queue Engine
               </div>

@@ -23,7 +23,7 @@ export function FinalCtaSection() {
           initial={{ opacity: 0.85, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: "some" }}
-          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.08] border border-slate-900/15 dark:border-white/40 text-emerald-700 dark:text-[#34E8B8] text-[11px] font-mono font-semibold uppercase tracking-widest mb-4"
+          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.08] border border-slate-900/15 dark:border-white/[0.16] text-emerald-700 dark:text-[#34E8B8] text-[11px] font-mono font-semibold uppercase tracking-widest mb-4"
         >
           <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-[#34E8B8]" />
           PavON · Denial Control Room
@@ -66,7 +66,7 @@ export function FinalCtaSection() {
                   new CustomEvent("dcr:open-audit-modal", { detail: { source: "Final CTA Banner" } })
                 )
               }
-              className="saas-cta-shimmer px-6 py-3.5 rounded-2xl bg-gradient-to-r from-[#34E8B8] via-[#4FF2C8] to-[#67E3F9] text-[#060B14] border border-white/60 font-bold text-sm flex items-center gap-2 shadow-[0_0_32px_rgba(255,255,255,0.26)] transition-all font-mono cursor-pointer"
+              className="saas-cta-shimmer px-6 py-3.5 rounded-2xl bg-gradient-to-r from-[#34E8B8] via-[#4FF2C8] to-[#67E3F9] text-[#060B14] border border-white/[0.22] font-bold text-sm flex items-center gap-2 shadow-[0_12px_32px_-8px_rgba(52,232,184,0.32)] transition-all font-mono cursor-pointer"
             >
               <FileSpreadsheet className="w-4 h-4" />
               <span>Request Free 835 Audit</span>

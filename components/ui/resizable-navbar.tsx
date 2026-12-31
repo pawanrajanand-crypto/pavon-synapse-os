@@ -21,26 +21,33 @@ import {
 } from "lucide-react";
 
 const desktopNavLinks = [
-  { name: "Platform", href: "/#platform" },
-  { name: "Workflows", href: "/#agents" },
-  { name: "Sandbox", href: "/#workspace" },
-  { name: "Knowledge", href: "/denial-codes" },
-  { name: "Market Fit", href: "/#compare-market" },
-  { name: "Pilot", href: "/#pilot" },
+  { name: "Denials", href: "/#hero" },
+  { name: "6 Gates", href: "/#gates" },
+  { name: "Sandbox", href: "/#sandbox" },
+  { name: "Offers", href: "/#offers" },
   { name: "Pricing", href: "/#pricing" },
+  { name: "Founder", href: "/#proof" },
 ];
 
+const NAV_GATE_INDICATORS = [
+  { id: "G1", label: "G1 · X12 999 Syntax", state: "pass" },
+  { id: "G2", label: "G2 · 278 Prior Auth", state: "pass" },
+  { id: "G3", label: "G3 · 271 Eligibility", state: "pass" },
+  { id: "G4", label: "G4 · LCD / Med Nec", state: "guard" },
+  { id: "G5", label: "G5 · NCCI / MUE", state: "pass" },
+  { id: "G6", label: "G6 · POS / NPI", state: "pass" },
+] as const;
+
 /**
- * Apple Liquid Glass Floating Morphing Capsule Navigation
- * - Exact max-w-[1160px] alignment matching the Hero Stage Card & 6-Gate Firewall Card
- * - Detached floating crystal capsule below the slim sticky utility bar
- * - Concentric pill geometry (rounded-full outer -> rounded-full inner pills)
+ * 2027 Command-Center Navigation Bar ("Menu Is the Moment")
+ * - Chrome liquid-metal shield logo (exclusive chrome shine element)
+ * - Console-style bracket hover links + G1-G6 gate-status pips + ⌘K palette
+ * - Exact max-w-[1180px] alignment matching the Hero Stage Card
  */
 export function ResizableNavbar() {
   const { user, openAuthModal } = useAuth();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [hoveredLink, setHoveredLink] = useState<string | null>(null);
 
   useEffect(() => {
     let rafId = 0;
@@ -81,79 +88,89 @@ export function ResizableNavbar() {
 
   return (
     <header className="pavon-top-header sticky z-40 w-full pointer-events-none">
-      {/* Exact Hero-Card-Matched Container (max-w-[1360px] px-4 sm:px-6 lg:px-8 -> max-w-[1160px] mx-auto) */}
+      {/* Exact Hero-Card-Matched Container (max-w-[1360px] px-4 sm:px-6 lg:px-8 -> max-w-[1180px] mx-auto) */}
       <div className="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
       <div
         className={cn(
-          "pointer-events-auto w-full max-w-[1160px] mx-auto min-w-0 rounded-full apple-glass-nav apple-optical-lens transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          "pointer-events-auto w-full max-w-[1180px] mx-auto min-w-0 rounded-2xl apple-glass-nav apple-optical-lens transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
           scrolled
             ? "apple-glass-nav-scrolled px-3 sm:px-4 py-1.5"
             : "px-3 sm:px-4 py-2"
         )}
       >
         <div className="flex items-center justify-between gap-2 xl:gap-3 min-w-0">
-          {/* Left: Crisp Architectural Two-Weight DENIAL CONTROL ROOM Brand */}
+          {/* Left: Chrome Liquid-Metal Shield Logo + Architectural Wordmark */}
           <Link href="/" className="flex items-center gap-2 sm:gap-2.5 shrink-0 group apple-gel-press min-w-0">
-            <motion.div
-              whileHover={{ rotate: 8, scale: 1.06 }}
-              transition={{ type: "spring", stiffness: 420, damping: 20 }}
-            >
-              <BrandLogo size={25} className="sm:w-[30px] sm:h-[30px]" />
-            </motion.div>
-            <div className="relative flex items-center whitespace-nowrap">
-              <span className="denial-nav-backlight keep-light-ink relative z-10 font-display text-[9.5px] sm:text-[13.5px] xl:text-[15.5px] tracking-[0.03em] sm:tracking-[0.10em] xl:tracking-[0.13em] uppercase flex items-baseline gap-1 sm:gap-1.5">
+            <BrandLogo size={28} className="sm:w-[32px] sm:h-[32px]" />
+            <div className="relative flex flex-col justify-center whitespace-nowrap">
+              <span className="denial-nav-backlight keep-light-ink relative z-10 font-display text-[9.5px] sm:text-[13px] xl:text-[14px] tracking-[0.04em] sm:tracking-[0.11em] uppercase flex items-baseline gap-1 sm:gap-1.5 leading-none">
                 <span className="font-extrabold">DENIAL</span>
                 <span className="font-normal opacity-80">CONTROL</span>
                 <span className="font-extrabold">ROOM</span>
               </span>
+              <span className="hidden sm:flex items-center gap-1.5 mt-1 text-[8.5px] font-mono tracking-[0.14em] text-slate-500 dark:text-[#34E8B8]/85 uppercase leading-none">
+                <span className="w-1 h-1 rounded-full bg-[#34E8B8]" aria-hidden="true" />
+                PAVON · CMD DECK
+              </span>
             </div>
           </Link>
 
-          {/* Center: Clean Frosted Segmented Navigation (Weightless at Rest, Satin Pill on Hover) */}
+          {/* Center: Console-Style Command Navigation ([ link ] hover brackets) */}
           <nav
             aria-label="Primary Navigation"
-            onMouseLeave={() => setHoveredLink(null)}
-            className="hidden lg:flex items-center gap-0.5 p-1 rounded-full bg-slate-900/[0.04] dark:bg-white/[0.035] border border-slate-900/[0.06] dark:border-white/[0.08] font-sans font-medium text-[11.5px] xl:text-[12px]"
+            className="hidden lg:flex items-center gap-0.5 px-2 py-1 rounded-xl bg-slate-900/[0.04] dark:bg-[#050A16]/75 border border-slate-900/[0.08] dark:border-white/[0.10] font-mono text-[11px] uppercase tracking-[0.08em]"
           >
-            {desktopNavLinks.map((link) => {
-              const isHovered = hoveredLink === link.name;
-              return (
-                <Link
-                  key={link.name}
-                  href={link.href}
-                  onMouseEnter={() => setHoveredLink(link.name)}
-                  onClick={(e) => handleAnchorNavClick(e, link.href)}
-                  className="relative px-2 xl:px-2.5 py-1.5 rounded-full text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-colors duration-150 whitespace-nowrap"
-                >
-                  {isHovered && (
-                    <motion.span
-                      layoutId="appleNavPill"
-                      transition={{ type: "spring", stiffness: 520, damping: 28 }}
-                      className="absolute inset-0 rounded-full bg-white/90 dark:bg-white/[0.11] border border-slate-900/12 dark:border-white/[0.22] shadow-[0_1px_4px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_2px_6px_rgba(0,0,0,0.22)]"
-                    />
-                  )}
-                  <span className="relative z-10">{link.name}</span>
-                </Link>
-              );
-            })}
+            {desktopNavLinks.map((link) => (
+              <Link
+                key={link.name}
+                href={link.href}
+                onClick={(e) => handleAnchorNavClick(e, link.href)}
+                className="nav-console-link relative px-2 py-1 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-[#34E8B8] hover:bg-slate-900/[0.05] dark:hover:bg-[#34E8B8]/[0.08] transition-colors duration-150 whitespace-nowrap"
+              >
+                {link.name}
+              </Link>
+            ))}
           </nav>
 
-          {/* Right Inside Glass Capsule: Refined Utility Controls (No Harsh Outer Backlight) */}
+          {/* Right Inside Command Deck: G1–G6 Gate Status Strip + ⌘K + Queue + Auth */}
           <div className="hidden lg:flex items-center gap-1.5 shrink-0">
+            {/* Compact Live G1-G6 Gate Status Readout */}
+            <Link
+              href="/#gates"
+              onClick={(e) => handleAnchorNavClick(e, "/#gates")}
+              className="hidden xl:flex items-center gap-1.5 px-2.5 h-[32px] rounded-lg bg-slate-900/[0.04] dark:bg-[#050A16]/85 border border-slate-900/[0.08] dark:border-white/[0.10] hover:border-[#34E8B8]/40 transition-colors shrink-0"
+              title="6-Gate Pre-Submission Firewall: G1–G6 Active"
+              aria-label="6-Gate Pre-Submission Firewall status"
+            >
+              <span className="text-[9.5px] font-mono font-semibold tracking-[0.09em] text-slate-500 dark:text-slate-400">
+                G1–G6
+              </span>
+              <span className="flex items-center gap-1" aria-hidden="true">
+                {NAV_GATE_INDICATORS.map((gate) => (
+                  <span
+                    key={gate.id}
+                    title={gate.label}
+                    className={cn(
+                      "w-1.5 h-1.5 rounded-[2px]",
+                      gate.state === "guard"
+                        ? "bg-[#F2C97D] shadow-[0_0_5px_rgba(242,201,125,0.65)]"
+                        : "bg-[#34E8B8] shadow-[0_0_5px_rgba(52,232,184,0.65)]"
+                    )}
+                  />
+                ))}
+              </span>
+            </Link>
+
             <button
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent("dcr:start-tour"))}
               data-no-nested-blur="true"
-              className="apple-gel-press group/tour relative px-2.5 h-[34px] rounded-full text-sky-900 dark:text-slate-100 hover:text-sky-950 dark:hover:text-white bg-sky-500/[0.09] dark:bg-white/[0.09] hover:bg-sky-500/[0.16] dark:hover:bg-white/[0.16] border border-sky-700/20 dark:border-white/[0.24] shadow-[0_1px_3px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.8)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_3px_rgba(2,6,23,0.24)] flex items-center gap-1.5 transition-all cursor-pointer shrink-0 whitespace-nowrap"
+              className="apple-gel-press px-2.5 h-[32px] rounded-lg text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-[#34E8B8] bg-slate-900/[0.04] dark:bg-white/[0.045] hover:bg-slate-900/[0.08] dark:hover:bg-[#34E8B8]/[0.10] border border-slate-900/[0.08] dark:border-white/[0.12] flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
               title="Start 60-Second Guided Product Tour"
               aria-label="Take 60s Tour"
             >
-              <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-                <span className="motion-reduce:hidden animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-55" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-sky-500 dark:bg-cyan-300" />
-              </span>
-              <Compass className="w-3.5 h-3.5 shrink-0 relative z-10 text-sky-700 dark:text-cyan-200 motion-reduce:animate-none animate-[spin_10s_linear_infinite]" />
-              <span className="relative z-10 font-mono text-[11px] font-semibold tracking-[0.04em]">
+              <Compass className="w-3.5 h-3.5 shrink-0 text-teal-700 dark:text-[#34E8B8]" />
+              <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.06em]">
                 Tour
               </span>
             </button>
@@ -162,12 +179,12 @@ export function ResizableNavbar() {
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent("dcr:open-cmdk"))}
               data-no-nested-blur="true"
-              className="apple-gel-press px-2.5 h-[34px] rounded-full text-xs font-mono text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white bg-slate-900/[0.045] dark:bg-white/[0.055] hover:bg-white dark:hover:bg-white/[0.12] border border-slate-900/[0.08] dark:border-white/[0.12] flex items-center gap-1.5 transition-all cursor-pointer shrink-0 whitespace-nowrap"
+              className="apple-gel-press px-2.5 h-[32px] rounded-lg text-[10.5px] font-mono text-slate-800 dark:text-slate-100 hover:text-slate-950 dark:hover:text-[#34E8B8] bg-slate-900/[0.05] dark:bg-[#050A16]/90 hover:bg-white dark:hover:bg-[#34E8B8]/[0.10] border border-slate-900/[0.12] dark:border-[#34E8B8]/30 flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
               title="Open Global Command Palette (Ctrl+K / Cmd+K)"
               aria-label="Search codes, engines, and commands"
             >
-              <Search className="w-3.5 h-3.5 shrink-0 relative z-10" />
-              <kbd className="relative z-10 font-sans tracking-[0.06em] px-1.5 py-0.5 rounded-full bg-white/80 dark:bg-white/[0.08] border border-slate-900/[0.08] dark:border-white/[0.12] text-[10px] text-slate-700 dark:text-slate-200 leading-none shrink-0">
+              <Search className="w-3.5 h-3.5 shrink-0 text-teal-700 dark:text-[#34E8B8]" />
+              <kbd className="font-mono font-bold tracking-[0.06em] text-[10px] text-slate-700 dark:text-[#34E8B8] leading-none shrink-0">
                 ⌘K
               </kbd>
             </button>
@@ -175,35 +192,35 @@ export function ResizableNavbar() {
             <Link
               href="/dashboard"
               data-no-nested-blur="true"
-              className="apple-gel-press px-3 h-[34px] rounded-full text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white bg-slate-900/[0.045] dark:bg-white/[0.055] hover:bg-white dark:hover:bg-white/[0.12] border border-slate-900/[0.08] dark:border-white/[0.12] flex items-center gap-1.5 transition-all shrink-0"
+              className="apple-gel-press px-2.5 h-[32px] rounded-lg text-[10.5px] font-mono uppercase tracking-[0.06em] font-semibold text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white bg-slate-900/[0.045] dark:bg-white/[0.05] hover:bg-white dark:hover:bg-white/[0.10] border border-slate-900/[0.08] dark:border-white/[0.12] flex items-center gap-1.5 transition-colors shrink-0"
             >
-              <LayoutDashboard className="w-3.5 h-3.5 relative z-10" />
-              <span className="relative z-10">Queue</span>
+              <LayoutDashboard className="w-3.5 h-3.5" />
+              <span>Queue</span>
             </Link>
 
             {user ? (
               <Link
                 href="/account"
                 data-no-nested-blur="true"
-                className="apple-gel-press px-3 h-[34px] rounded-full text-xs font-mono font-semibold text-slate-800 dark:text-slate-100 bg-slate-900/[0.06] dark:bg-white/[0.08] hover:bg-white dark:hover:bg-white/[0.14] border border-slate-900/[0.12] dark:border-white/[0.15] flex items-center gap-1.5 transition-all shrink-0"
+                className="apple-gel-press px-2.5 h-[32px] rounded-lg text-[10.5px] font-mono uppercase tracking-[0.06em] font-semibold text-[#050816] bg-[#34E8B8] hover:brightness-105 border border-[#34E8B8]/60 flex items-center gap-1.5 transition-all shrink-0"
               >
-                <UserCircle2 className="w-3.5 h-3.5 relative z-10" />
-                <span className="relative z-10">Account</span>
+                <UserCircle2 className="w-3.5 h-3.5" />
+                <span>Account</span>
               </Link>
             ) : (
               <button
                 type="button"
                 onClick={() => openAuthModal("signin")}
                 data-no-nested-blur="true"
-                className="apple-gel-press px-3 h-[34px] rounded-full text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white bg-slate-900/[0.045] dark:bg-white/[0.055] hover:bg-white dark:hover:bg-white/[0.12] border border-slate-900/[0.08] dark:border-white/[0.12] flex items-center gap-1.5 transition-all cursor-pointer shrink-0"
+                className="apple-gel-press px-2.5 h-[32px] rounded-lg text-[10.5px] font-mono uppercase tracking-[0.06em] font-semibold text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white bg-slate-900/[0.045] dark:bg-white/[0.05] hover:bg-white dark:hover:bg-white/[0.10] border border-slate-900/[0.08] dark:border-white/[0.12] flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
               >
-                <UserCircle2 className="w-3.5 h-3.5 relative z-10" />
-                <span className="relative z-10">Sign In</span>
+                <UserCircle2 className="w-3.5 h-3.5" />
+                <span>Sign In</span>
               </button>
             )}
           </div>
 
-          {/* Mobile Concentric Capsule Controls (Monochrome Neutral) */}
+          {/* Mobile Command Controls (Clean, Zero Overlap at 390px) */}
           <div className="lg:hidden flex items-center gap-1.5 shrink-0">
             <div className="hidden sm:flex">
               <ThemeTogglePill variant="compact" thumbLayoutId="iosThemeThumbMobileCapsule" />
@@ -213,22 +230,18 @@ export function ResizableNavbar() {
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent("dcr:start-tour"))}
               data-no-nested-blur="true"
-              className="apple-gel-press relative w-[30px] h-[30px] sm:w-[34px] sm:h-[34px] rounded-full text-sky-900 dark:text-slate-100 bg-sky-500/[0.10] dark:bg-white/[0.09] border border-sky-700/20 dark:border-white/[0.24] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_3px_rgba(2,6,23,0.22)] flex items-center justify-center cursor-pointer"
+              className="apple-gel-press relative w-[30px] h-[30px] sm:w-[32px] sm:h-[32px] rounded-lg text-teal-800 dark:text-[#34E8B8] bg-slate-900/[0.045] dark:bg-[#050A16]/90 border border-slate-900/[0.10] dark:border-[#34E8B8]/30 flex items-center justify-center cursor-pointer"
               title="Start 60-Second Guided Product Tour"
               aria-label="Take 60s Tour"
             >
-              <span
-                aria-hidden="true"
-                className="motion-reduce:hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-cyan-400 ring-2 ring-white dark:ring-[#070B16] animate-pulse"
-              />
-              <Compass className="w-3.5 h-3.5 shrink-0 motion-reduce:animate-none animate-[spin_10s_linear_infinite]" />
+              <Compass className="w-3.5 h-3.5 shrink-0" />
             </button>
 
             <button
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent("dcr:open-cmdk"))}
               data-no-nested-blur="true"
-              className="apple-gel-press w-[30px] h-[30px] sm:w-[34px] sm:h-[34px] rounded-full text-slate-700 dark:text-slate-200 bg-slate-900/[0.045] dark:bg-white/[0.06] border border-slate-900/[0.08] dark:border-white/[0.1] flex items-center justify-center cursor-pointer"
+              className="apple-gel-press w-[30px] h-[30px] sm:w-[32px] sm:h-[32px] rounded-lg text-slate-700 dark:text-slate-200 bg-slate-900/[0.045] dark:bg-white/[0.06] border border-slate-900/[0.08] dark:border-white/[0.12] flex items-center justify-center cursor-pointer"
               aria-label="Open Command Search"
             >
               <Search className="w-3.5 h-3.5" />
@@ -237,7 +250,7 @@ export function ResizableNavbar() {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="apple-gel-press w-[30px] h-[30px] sm:w-[34px] sm:h-[34px] rounded-full text-slate-800 dark:text-slate-200 bg-slate-900/[0.04] dark:bg-white/[0.05] border border-slate-900/[0.08] dark:border-white/[0.1] flex items-center justify-center cursor-pointer"
+              className="apple-gel-press w-[30px] h-[30px] sm:w-[32px] sm:h-[32px] rounded-lg text-slate-800 dark:text-slate-200 bg-slate-900/[0.04] dark:bg-white/[0.05] border border-slate-900/[0.08] dark:border-white/[0.12] flex items-center justify-center cursor-pointer"
               aria-label="Toggle Navigation Menu"
               aria-expanded={mobileMenuOpen}
             >
@@ -259,12 +272,12 @@ export function ResizableNavbar() {
             className="pointer-events-auto lg:hidden mx-auto max-w-[540px] mt-2.5 rounded-[28px] liquid-glass-elevated overflow-hidden"
           >
             <div className="p-4 space-y-3">
-              <div className="px-3.5 py-2 rounded-2xl bg-slate-900/[0.04] dark:bg-white/[0.05] border border-slate-900/[0.08] dark:border-white/[0.1] text-xs font-mono flex items-center justify-between">
-                <span className="text-emerald-700 dark:text-[#34E8B8] flex items-center gap-1.5 font-semibold">
+              <div className="px-3.5 py-2 rounded-xl bg-slate-900/[0.04] dark:bg-[#050A16]/85 border border-slate-900/[0.08] dark:border-white/[0.10] text-xs font-mono flex items-center justify-between">
+                <span className="text-teal-700 dark:text-[#34E8B8] flex items-center gap-1.5 font-semibold">
                   <Sparkles className="w-3.5 h-3.5" />
-                  PavON · Denial Control Room OS
+                  PavON · Command Deck
                 </span>
-                <span className="text-sky-700 dark:text-[#67E3F9] font-bold">v5.0</span>
+                <span className="text-slate-600 dark:text-[#34E8B8] font-bold tabular-nums">6-GATE</span>
               </div>
 
               <div className="grid grid-cols-2 gap-2">
@@ -335,7 +348,7 @@ export function ResizableNavbar() {
                     setMobileMenuOpen(false);
                     openAuditModal("Mobile Drawer Audit CTA");
                   }}
-                  className="apple-gel-press w-full text-center text-xs font-mono font-bold text-[#070B13] bg-gradient-to-r from-[#34E8B8] to-[#67E3F9] py-3 rounded-full flex items-center justify-center gap-2 cursor-pointer shadow-[0_4px_14px_rgba(2,6,23,0.32),inset_0_1px_0_rgba(255,255,255,0.5)]"
+                  className="apple-gel-press w-full text-center text-xs font-mono font-bold text-[#050816] bg-[#34E8B8] py-3 rounded-xl flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <FileSpreadsheet className="w-4 h-4" />
                   <span>Request Free De-Identified 835 Audit</span>

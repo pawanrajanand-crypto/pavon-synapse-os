@@ -72,19 +72,17 @@ export function CircuitTreeMatrix({
             <stop offset="100%" stopColor="#FFFFFF" stopOpacity="1" />
           </linearGradient>
 
-          <filter id={`neon-glow-${uid}`} x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="6" result="blur" />
+          <filter id={`neon-glow-${uid}`} x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="2.5" result="blur" />
             <feMerge>
               <feMergeNode in="blur" />
               <feMergeNode in="SourceGraphic" />
             </feMerge>
           </filter>
 
-          <filter id={`core-glow-${uid}`} x="-50%" y="-50%" width="200%" height="200%">
-            <feGaussianBlur stdDeviation="14" result="blur1" />
-            <feGaussianBlur stdDeviation="28" result="blur2" />
+          <filter id={`core-glow-${uid}`} x="-25%" y="-25%" width="150%" height="150%">
+            <feGaussianBlur stdDeviation="6" result="blur1" />
             <feMerge>
-              <feMergeNode in="blur2" />
               <feMergeNode in="blur1" />
               <feMergeNode in="SourceGraphic" />
             </feMerge>
