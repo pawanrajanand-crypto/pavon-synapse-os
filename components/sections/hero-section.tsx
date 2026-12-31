@@ -2,14 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  motion,
-  AnimatePresence,
-  useScroll,
-  useTransform,
-  useMotionValue,
-  useMotionTemplate,
-} from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { SpatialFirewall3D } from "@/components/ui/spatial-firewall-3d";
 import { AnimatedMetricValue } from "@/components/ui/saas-motion";
 import { useAccessibility } from "@/components/context/accessibility-context";
@@ -20,95 +13,128 @@ import {
   Cpu,
   Activity,
   FileSpreadsheet,
-  Sparkles,
   Lock,
-  KeyRound,
+  ShieldAlert,
+  CheckCircle2,
+  AlertTriangle,
 } from "lucide-react";
 
-const CIPHER_CHARS =
-  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+~`|}{[]:;?><,./-=";
-
-const CRYPTO_RCM_TOKENS = [
-  "AES256",
-  "GCM",
-  "45CFR",
-  "HKDF",
-  "HMAC",
-  "TLS13",
-  "837P",
-  "REF*G1",
-  "X12",
-  "0x9F",
-  "SAFE",
-  "PHI0",
-] as const;
-
-const HERO_CIPHER_KEYS = [
-  "AES-256-GCM",
-  "SAFE-HARBOR-45CFR",
-  "HKDF-SHA256",
-  "ZERO-RETENTION",
-] as const;
-
-const HERO_CIPHER_LENGTH = 9000;
-
-// Hydration-safe deterministic matrix seed (never calls Math.random during SSR/initial render)
-const INITIAL_HERO_CIPHER = (() => {
-  let out = "";
-  const charLen = CIPHER_CHARS.length;
-  for (let i = 0; i < HERO_CIPHER_LENGTH; i++) {
-    if (i > 0 && i % 43 === 0) {
-      out += CRYPTO_RCM_TOKENS[(i / 43) % CRYPTO_RCM_TOKENS.length];
-    } else {
-      out += CIPHER_CHARS[(i * 37 + 13) % charLen];
-    }
-  }
-  return out;
-})();
-
-function generateHeroCipherMatrix(length: number): string {
-  let result = "";
-  const charLen = CIPHER_CHARS.length;
-  for (let i = 0; i < length; i++) {
-    if (i > 0 && i % 57 === 0) {
-      result += CRYPTO_RCM_TOKENS[Math.floor(Math.random() * CRYPTO_RCM_TOKENS.length)];
-    } else {
-      result += CIPHER_CHARS.charAt(Math.floor(Math.random() * charLen));
-    }
-  }
-  return result;
+interface OrbitDenialCardData {
+  code: string;
+  tag: string;
+  title: string;
+  amount: string;
+  detail: string;
+  meta: string;
+  tone: "red" | "amber";
+  intercepted?: boolean;
+  desktopPos: string;
+  depthTier: "near" | "mid" | "far";
+  /** CSS 3D depth, tilt, parallax strength, and float timing */
+  cssVars: React.CSSProperties;
+  /** Direction of subtle teal reflection bleeding off the edge facing the center shield */
+  tealReflectionSide: "right" | "left";
 }
 
-const HERO_KINETIC_PHRASES = [
+const ORBIT_DENIAL_CARDS: OrbitDenialCardData[] = [
   {
-    headline: "Before Adjudication.",
-    gradient: "from-[#38BDF8] via-[#34F5C5] to-[#C084FC]",
-    gate: "G2 · 278 AUTH",
-    patch: "REF*G1 Auto-Attached",
-    saved: "+$1,420",
+    code: "CO-197",
+    tag: "PAYER BOT · DENY",
+    title: "Prior Auth Missing",
+    amount: "$1,420",
+    detail: "CPT 29881 · REF*G1 absent",
+    meta: "G2 · INTERCEPTED",
+    tone: "red",
+    intercepted: true,
+    desktopPos: "top-[15%] left-[18px]",
+    depthTier: "near",
+    tealReflectionSide: "right",
+    cssVars: {
+      "--card-z": "64px",
+      "--card-rx": "4deg",
+      "--card-ry": "11deg",
+      "--card-rz": "-4.5deg",
+      "--card-px": "22px",
+      "--card-py": "16px",
+      "--float-amp": "-8px",
+      "--float-rot": "0.6deg",
+      "--float-dur": "6.0s",
+      "--float-delay": "0s",
+    } as React.CSSProperties,
   },
   {
-    headline: "At First-Pass Intake.",
-    gradient: "from-[#34F5C5] via-[#67E3F9] to-[#FDE047]",
-    gate: "G3 · 271 ELIGIBILITY",
-    patch: "Hidden Secondary Caught",
-    saved: "+$3,450",
+    code: "CO-50",
+    tag: "PAYER BOT · LCD",
+    title: "Medical Necessity",
+    amount: "$6,840",
+    detail: "DX M17.11 · PWK required",
+    meta: "G4 · LCD GUARD",
+    tone: "red",
+    desktopPos: "bottom-[14%] left-[26px]",
+    depthTier: "far",
+    tealReflectionSide: "right",
+    cssVars: {
+      "--card-z": "18px",
+      "--card-rx": "-3deg",
+      "--card-ry": "8deg",
+      "--card-rz": "3.8deg",
+      "--card-px": "10px",
+      "--card-py": "7px",
+      "--float-amp": "-6px",
+      "--float-rot": "-0.5deg",
+      "--float-dur": "7.2s",
+      "--float-delay": "-1.8s",
+    } as React.CSSProperties,
   },
   {
-    headline: "Against Payer Bots.",
-    gradient: "from-[#67E3F9] via-[#A78BFA] to-[#FB7185]",
-    gate: "G5 · NCCI EDIT",
-    patch: "Modifier XS Appended",
-    saved: "+$2,140",
+    code: "CO-16",
+    tag: "PAYER BOT · EDIT",
+    title: "Missing Claim Info",
+    amount: "$2,140",
+    detail: "2010AA · Rendering NPI",
+    meta: "G6 · AUTO-CHECK",
+    tone: "amber",
+    desktopPos: "top-[16%] right-[18px]",
+    depthTier: "mid",
+    tealReflectionSide: "left",
+    cssVars: {
+      "--card-z": "44px",
+      "--card-rx": "3.5deg",
+      "--card-ry": "-10deg",
+      "--card-rz": "4.2deg",
+      "--card-px": "16px",
+      "--card-py": "12px",
+      "--float-amp": "-7px",
+      "--float-rot": "-0.55deg",
+      "--float-dur": "6.6s",
+      "--float-delay": "-0.9s",
+    } as React.CSSProperties,
   },
   {
-    headline: "Across Every 837P.",
-    gradient: "from-[#34F5C5] via-[#38BDF8] to-[#818CF8]",
-    gate: "G4 · LCD NECESSITY",
-    patch: "PWK M17.11 Synced",
-    saved: "+$6,840",
+    code: "CO-97",
+    tag: "PAYER BOT · PTP",
+    title: "NCCI Bundling Edit",
+    amount: "$940",
+    detail: "99214 + 36415 · Mod XS",
+    meta: "G5 · MODIFIER HOLD",
+    tone: "amber",
+    desktopPos: "bottom-[15%] right-[26px]",
+    depthTier: "far",
+    tealReflectionSide: "left",
+    cssVars: {
+      "--card-z": "24px",
+      "--card-rx": "-3.5deg",
+      "--card-ry": "-8.5deg",
+      "--card-rz": "-3.2deg",
+      "--card-px": "11px",
+      "--card-py": "8px",
+      "--float-amp": "-5.5px",
+      "--float-rot": "0.5deg",
+      "--float-dur": "7.5s",
+      "--float-delay": "-2.6s",
+    } as React.CSSProperties,
   },
-] as const;
+];
 
 const LIVE_TELEMETRY = [
   {
@@ -116,8 +142,8 @@ const LIVE_TELEMETRY = [
     value: 98.4,
     suffix: "%",
     decimals: 1,
-    color: "text-emerald-700 dark:text-[#34F5C5]",
-    dot: "bg-[#34F5C5]",
+    color: "text-teal-700 dark:text-[#34E8B8]",
+    dot: "bg-[#34E8B8]",
     sub: "Simulated · synthetic claims",
   },
   {
@@ -126,8 +152,8 @@ const LIVE_TELEMETRY = [
     value: 140,
     suffix: "ms",
     decimals: 0,
-    color: "text-sky-700 dark:text-[#38BDF8]",
-    dot: "bg-[#38BDF8]",
+    color: "text-slate-800 dark:text-[#E2E8F0]",
+    dot: "bg-[#34E8B8]",
     sub: "Sandbox design target",
   },
   {
@@ -135,8 +161,8 @@ const LIVE_TELEMETRY = [
     value: 3.8,
     suffix: "× Yield",
     decimals: 1,
-    color: "text-violet-700 dark:text-[#A78BFA]",
-    dot: "bg-[#A78BFA]",
+    color: "text-amber-700 dark:text-[#F2C97D]",
+    dot: "bg-[#F2C97D]",
     sub: "Modeled · not a customer result",
   },
   {
@@ -144,77 +170,178 @@ const LIVE_TELEMETRY = [
     value: 100,
     suffix: " CARC · 45 RARC",
     decimals: 0,
-    color: "text-sky-800 dark:text-[#7DD3FC]",
-    dot: "bg-[#38BDF8]",
+    color: "text-rose-700 dark:text-[#FB7D95]",
+    dot: "bg-[#FB7D95]",
     sub: "PLB · 277CA · Prompt-Pay",
   },
 ];
 
-const HeroHiddenCipher = React.memo(function HeroHiddenCipher({
-  active,
-  maskStyle,
+const LIVE_SCRUB_FEED = [
+  { gate: "G2 · 278 AUTH", code: "CO-197", patch: "REF*G1 Auto-Attached", saved: "+$1,420" },
+  { gate: "G4 · LCD NEC", code: "CO-50", patch: "PWK M17.11 Synced", saved: "+$6,840" },
+  { gate: "G6 · NPI EDIT", code: "CO-16", patch: "2010AA Validated", saved: "+$2,140" },
+  { gate: "G5 · NCCI PTP", code: "CO-97", patch: "Modifier XS Queued", saved: "+$940" },
+] as const;
+
+function OrbitDenialCard({
+  card,
+  compact = false,
 }: {
-  active: boolean;
-  maskStyle: ReturnType<typeof useMotionTemplate>;
+  card: OrbitDenialCardData;
+  compact?: boolean;
 }) {
-  const [matrix, setMatrix] = useState(INITIAL_HERO_CIPHER);
+  const isRed = card.tone === "red";
+  const accentText = isRed ? "text-[#FB7D95]" : "text-[#F2C97D]";
+  const accentBorder = card.intercepted
+    ? "border-[#FB7D95]/45"
+    : isRed
+    ? "border-[#FB7D95]/30"
+    : "border-[#F2C97D]/30";
+  const accentBg = isRed ? "bg-[#FB7D95]/10" : "bg-[#F2C97D]/10";
+  const ToneIcon = isRed ? ShieldAlert : AlertTriangle;
 
-  useEffect(() => {
-    if (!active) return;
-    const timer = setInterval(() => {
-      setMatrix(generateHeroCipherMatrix(HERO_CIPHER_LENGTH));
-    }, 340);
-    return () => clearInterval(timer);
-  }, [active]);
+  const depthClass = compact
+    ? "shadow-[0_14px_28px_-10px_rgba(2,6,20,0.82)]"
+    : card.depthTier === "near"
+    ? "hero-glass-depth-near"
+    : card.depthTier === "mid"
+    ? "hero-glass-depth-mid"
+    : "hero-glass-depth-far";
 
-  return (
+  const cardSurface = (
     <div
-      aria-hidden="true"
-      className="pointer-events-none hidden md:block absolute inset-3.5 rounded-[22px] overflow-hidden opacity-0 group-hover/herostage:opacity-100 transition-opacity duration-300 z-[4]"
-      style={{
-        maskImage:
-          "radial-gradient(ellipse 52% 56% at 50% 50%, transparent 0%, transparent 56%, rgba(0,0,0,0.45) 78%, black 100%)",
-        WebkitMaskImage:
-          "radial-gradient(ellipse 52% 56% at 50% 50%, transparent 0%, transparent 56%, rgba(0,0,0,0.45) 78%, black 100%)",
-      }}
+      className={`relative min-w-0 rounded-xl hero-glass-card-3d border ${accentBorder} ${depthClass} ${
+        compact ? "p-2.5 sm:p-3" : "p-3.5 w-[204px]"
+      } text-left keep-light-ink overflow-visible`}
     >
-      <motion.div
-        className="absolute inset-0 bg-gradient-to-br from-[#35E8FF]/14 via-[#38BDF8]/10 to-white/10"
-        style={{ maskImage: maskStyle, WebkitMaskImage: maskStyle }}
+      {/* Subtle Top Glass Specular Rim */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-3 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent"
       />
-      <motion.div
-        className="absolute inset-0"
-        style={{ maskImage: maskStyle, WebkitMaskImage: maskStyle }}
-      >
-        <p className="absolute inset-0 text-[10.5px] leading-[1.38] break-all font-mono font-medium text-[#7DD3FC]/42 select-none keep-light-ink">
-          {matrix}
-        </p>
-      </motion.div>
+
+      {/* Teal Glow Reflection Bleeding Along Inner Edge Facing Center Shield */}
+      {!compact && (
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-y-2 w-10 rounded-xl ${
+            card.tealReflectionSide === "right"
+              ? "right-0 bg-gradient-to-l from-[#34E8B8]/[0.18] to-transparent"
+              : "left-0 bg-gradient-to-r from-[#34E8B8]/[0.16] to-transparent"
+          }`}
+        />
+      )}
+
+      {/* Top Payer Bot Eyebrow Row */}
+      <div className="relative z-10 flex items-center justify-between gap-1.5 mb-1.5 min-w-0">
+        <span
+          className={`inline-flex items-center gap-1 text-[8.5px] sm:text-[9px] font-mono font-bold tracking-[0.07em] sm:tracking-[0.10em] uppercase min-w-0 overflow-hidden ${accentText}`}
+        >
+          <ToneIcon className="w-2.5 h-2.5 shrink-0" />
+          <span className="truncate">
+            {compact ? card.tag.replace("PAYER BOT · ", "") : card.tag}
+          </span>
+        </span>
+        <span className="text-[10px] font-mono font-bold tabular-nums text-white/90 shrink-0 whitespace-nowrap">
+          {card.amount}
+        </span>
+      </div>
+
+      {/* Prominent Monospace CARC Code */}
+      <div className="relative z-10 flex items-baseline justify-between gap-2">
+        <span
+          className={`font-mono text-base sm:text-lg font-extrabold tracking-tight tabular-nums ${accentText}`}
+        >
+          {card.code}
+        </span>
+        <span
+          className={`px-1.5 py-0.5 rounded text-[8.5px] font-mono font-semibold ${accentBg} ${accentText} border ${accentBorder} uppercase tracking-[0.06em] shrink-0`}
+        >
+          {isRed ? "DENY" : "HOLD"}
+        </span>
+      </div>
+
+      <div className="relative z-10 mt-1 text-[11.5px] font-sans font-semibold text-slate-100 leading-snug">
+        {card.title}
+      </div>
+      <div className="relative z-10 mt-0.5 text-[10px] font-mono text-slate-300/80 tabular-nums leading-snug truncate">
+        {card.detail}
+      </div>
+
+      {/* Bottom Gate Defense Readout */}
+      <div className="relative z-10 mt-2 pt-1.5 border-t border-white/[0.10] flex items-center justify-between gap-1 text-[8.5px] sm:text-[9px] font-mono uppercase tracking-[0.06em] sm:tracking-[0.08em] min-w-0">
+        <span
+          className={`min-w-0 truncate ${
+            card.intercepted
+              ? "text-[#34E8B8] font-bold flex items-center gap-1"
+              : "text-slate-400"
+          }`}
+        >
+          {card.intercepted && <CheckCircle2 className="w-2.5 h-2.5 shrink-0" />}
+          <span className="truncate">{card.meta}</span>
+        </span>
+        <span className="text-slate-400 shrink-0">837P</span>
+      </div>
+
+      {/* Teal Shield Gate Interception Beam ONLY on CO-197 */}
+      {card.intercepted && !compact && (
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-2.5 -top-3 -bottom-3 w-[3px] rounded-full bg-gradient-to-b from-transparent via-[#34E8B8] to-transparent shadow-[0_0_20px_rgba(52,232,184,0.95)]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-[22px] top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-[#05161E] border border-[#34E8B8]/85 shadow-[0_0_22px_rgba(52,232,184,0.62)] flex items-center justify-center"
+          >
+            <ShieldCheck className="w-3.5 h-3.5 text-[#34E8B8]" />
+          </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-2.5 right-3 px-2 py-0.5 rounded bg-[#05191C] border border-[#34E8B8]/75 text-[8.5px] font-mono font-bold tracking-[0.10em] text-[#34E8B8] uppercase shadow-[0_6px_14px_rgba(0,0,0,0.72)]"
+          >
+            SHIELD GATE · BLOCKED
+          </div>
+        </>
+      )}
+
+      {/* Compact Shield Gate badge for mobile/tablet CO-197 */}
+      {card.intercepted && compact && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none mt-2 px-1.5 py-1 rounded bg-[#05191C] border border-[#34E8B8]/55 text-[8px] sm:text-[8.5px] font-mono font-bold tracking-[0.06em] text-[#34E8B8] uppercase flex items-center justify-center gap-1 whitespace-nowrap"
+        >
+          <ShieldCheck className="w-2.5 h-2.5 shrink-0" />
+          <span>Shield Gate Blocked</span>
+        </div>
+      )}
     </div>
   );
-});
+
+  if (compact) return cardSurface;
+
+  return (
+    <div className="hero-3d-float" style={card.cssVars}>
+      {cardSurface}
+    </div>
+  );
+}
 
 export function HeroSection() {
   const { reducedMotion } = useAccessibility();
-  const [phraseIdx, setPhraseIdx] = useState(0);
-  const [cipherKeyIdx, setCipherKeyIdx] = useState(0);
-  const [isHoveringHero, setIsHoveringHero] = useState(false);
+  const [feedIdx, setFeedIdx] = useState(0);
   const [isHeroVisible, setIsHeroVisible] = useState(true);
   const heroStageRef = useRef<HTMLDivElement>(null);
-
-  const cursorX = useMotionValue(-400);
-  const cursorY = useMotionValue(-400);
-  const hiddenCipherLensMask = useMotionTemplate`radial-gradient(230px at ${cursorX}px ${cursorY}px, white, transparent 78%)`;
+  const rafRef = useRef<number>(0);
 
   const { scrollYProgress } = useScroll({
     target: heroStageRef,
     offset: ["start start", "end start"],
   });
-  const heroScale = useTransform(scrollYProgress, [0, 1], [1, 0.965]);
-  const heroY = useTransform(scrollYProgress, [0, 1], [0, 26]);
-  const firewallParallaxY = useTransform(scrollYProgress, [0, 0.85], [14, -8]);
+  const heroScale = useTransform(scrollYProgress, [0, 1], [1, 0.975]);
+  const heroY = useTransform(scrollYProgress, [0, 1], [0, 20]);
+  const firewallParallaxY = useTransform(scrollYProgress, [0, 0.85], [12, -6]);
 
-  // Pause Hero timers when scrolled off-screen so zero JS runs during deep page scrolling
   useEffect(() => {
     const el = heroStageRef.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
@@ -228,304 +355,301 @@ export function HeroSection() {
 
   useEffect(() => {
     if (reducedMotion || !isHeroVisible) return;
-    const phraseTimer = setInterval(() => {
-      setPhraseIdx((prev) => (prev + 1) % HERO_KINETIC_PHRASES.length);
+    const timer = setInterval(() => {
+      setFeedIdx((prev) => (prev + 1) % LIVE_SCRUB_FEED.length);
     }, 3200);
-    const keyTimer = setInterval(() => {
-      setCipherKeyIdx((prev) => (prev + 1) % HERO_CIPHER_KEYS.length);
-    }, 3200);
-    return () => {
-      clearInterval(phraseTimer);
-      clearInterval(keyTimer);
-    };
+    return () => clearInterval(timer);
   }, [reducedMotion, isHeroVisible]);
 
-  const activePhrase = reducedMotion ? HERO_KINETIC_PHRASES[0] : HERO_KINETIC_PHRASES[phraseIdx];
-  const activeCipherKey = reducedMotion ? HERO_CIPHER_KEYS[0] : HERO_CIPHER_KEYS[cipherKeyIdx];
-
+  // Zero-re-render mouse parallax writing CSS 3D custom properties via rAF (desktop fine pointer only)
   const handleStageMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (reducedMotion) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const localX = e.clientX - rect.left;
-    const localY = e.clientY - rect.top;
-    cursorX.set(localX);
-    cursorY.set(localY);
-    const px = (localX / rect.width) * 100;
-    const py = (localY / rect.height) * 100;
-    e.currentTarget.style.setProperty("--hero-mx", `${px.toFixed(1)}%`);
-    e.currentTarget.style.setProperty("--hero-my", `${py.toFixed(1)}%`);
+    if (reducedMotion || typeof window === "undefined") return;
+    if (window.innerWidth < 1280 || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      return;
+    }
+    const el = heroStageRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2; // -1 .. 1
+    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2; // -1 .. 1
+    const spotX = ((e.clientX - rect.left) / rect.width) * 100;
+    const spotY = ((e.clientY - rect.top) / rect.height) * 100;
+
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      el.style.setProperty("--h3d-mx", nx.toFixed(3));
+      el.style.setProperty("--h3d-my", ny.toFixed(3));
+      el.style.setProperty("--h3d-ry", `${(nx * 2.1).toFixed(2)}deg`);
+      el.style.setProperty("--h3d-rx", `${(-ny * 1.6).toFixed(2)}deg`);
+      el.style.setProperty("--h3d-spot-x", `${spotX.toFixed(1)}%`);
+      el.style.setProperty("--h3d-spot-y", `${spotY.toFixed(1)}%`);
+    });
   };
+
+  const handleStageMouseLeave = () => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    const el = heroStageRef.current;
+    if (!el) return;
+    el.style.setProperty("--h3d-mx", "0");
+    el.style.setProperty("--h3d-my", "0");
+    el.style.setProperty("--h3d-rx", "0deg");
+    el.style.setProperty("--h3d-ry", "0deg");
+    el.style.setProperty("--h3d-spot-x", "50%");
+    el.style.setProperty("--h3d-spot-y", "44%");
+  };
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
+
+  const activeFeed = reducedMotion ? LIVE_SCRUB_FEED[0] : LIVE_SCRUB_FEED[feedIdx];
 
   return (
     <section
       id="hero"
-      className="relative overflow-hidden bg-[#f5f5f7] dark:bg-[#050816] pt-3 sm:pt-4 pb-12 sm:pb-16 border-b border-slate-900/[0.06] dark:border-white/[0.06]"
+      className="relative overflow-hidden bg-[#f5f5f7] dark:bg-[#04070F] pt-3 sm:pt-4 pb-12 sm:pb-16 border-b border-slate-900/[0.06] dark:border-white/[0.06]"
     >
-      {/* Eye-Catching Main-Subject Page Aura Spotlight */}
+      {/* Restrained Navy + Teal Ambient Backdrop (Zero Rainbow Glows) */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div
-          className="animate-liquid-orb absolute -top-24 left-1/2 -translate-x-1/2 w-[920px] h-[520px] rounded-full blur-3xl opacity-85"
+          className="absolute -top-24 left-1/2 -translate-x-1/2 w-[920px] h-[480px] rounded-full blur-3xl opacity-75"
           style={{
             background:
-              "radial-gradient(ellipse at center, rgba(255,255,255,0.20) 0%, rgba(56,189,248,0.22) 45%, rgba(148,163,184,0.14) 72%, transparent 88%)",
+              "radial-gradient(ellipse at center, rgba(52,232,184,0.14) 0%, rgba(15,23,42,0.12) 55%, transparent 82%)",
           }}
         />
       </div>
 
       <div className="relative z-10 w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Option 3 Refined: Calm Clear-Glass Hero at Rest + Hidden Outer-Margin Cryptographic Cursor Reveal + Integrated Top Live Scrub Bar */}
+        {/* Going Off Grid 3D Glass Hero Stage — CSS 3D Perspective + Floating Depth Cards + Cursor Parallax */}
         <motion.div
           ref={heroStageRef}
           data-hero-media-stage="true"
-          onMouseEnter={() => {
-            if (!reducedMotion) setIsHoveringHero(true);
-          }}
-          onMouseLeave={() => setIsHoveringHero(false)}
           onMouseMove={handleStageMouseMove}
+          onMouseLeave={handleStageMouseLeave}
           style={reducedMotion ? undefined : { scale: heroScale, y: heroY }}
-          className="liquid-glass-clear pavon-hero-fold group/herostage relative w-full max-w-[1160px] mx-auto flex flex-col justify-between rounded-[32px] overflow-hidden shadow-[0_32px_84px_-16px_rgba(3,10,28,0.65)] px-4 py-5 sm:px-10 sm:py-7 mb-4 bg-[#060C22]/78 will-change-transform"
+          className="pavon-hero-fold hero-3d-stage relative w-full max-w-[1180px] mx-auto flex flex-col justify-between rounded-[28px] overflow-hidden border border-white/[0.12] shadow-[0_30px_80px_-18px_rgba(2,6,20,0.78)] px-4 py-5 sm:px-8 sm:py-6 mb-5 bg-[#050A16] will-change-transform"
         >
-          {/* Optical Horizon Hairline Rim Light (Glossy White Specular Lining) */}
+          {/* Matte Technical Grid + Battle-of-Bots Side Glows */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-10 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/95 via-50% to-transparent z-20"
-          />
-
-          {/* Whisper-Thin Precision Corner Ticks (Quiet at Rest, Soft Cyan Accent on Hover) */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-3.5 left-3.5 w-3.5 h-3.5 border-t border-l border-white/25 group-hover/herostage:border-[#35E8FF]/60 rounded-tl-[3px] transition-colors duration-500 z-20"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-3.5 right-3.5 w-3.5 h-3.5 border-t border-r border-white/25 group-hover/herostage:border-[#35E8FF]/60 rounded-tr-[3px] transition-colors duration-500 z-20"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-3.5 left-3.5 w-3.5 h-3.5 border-b border-l border-white/20 group-hover/herostage:border-white/50 rounded-bl-[3px] transition-colors duration-500 z-20"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-3.5 right-3.5 w-3.5 h-3.5 border-b border-r border-white/20 group-hover/herostage:border-white/50 rounded-br-[3px] transition-colors duration-500 z-20"
-          />
-
-          {/* Soft Optical Bokeh Media + Crisp Architectural Dot Grid + Cursor Spotlight + Mesh Glow */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-cover bg-center scale-115 blur-xl opacity-45 saturate-150"
-            style={{
-              backgroundImage: "url('/images/Healthcare Denial Management AI Dashboard.png')",
-            }}
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 hero-spatial-grid opacity-80 [mask-image:radial-gradient(ellipse_78%_68%_at_50%_46%,black_30%,transparent_95%)]"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 hero-mouse-spotlight opacity-0 group-hover/herostage:opacity-100"
+            className="pointer-events-none absolute inset-0 hero-spatial-grid opacity-60 [mask-image:radial-gradient(ellipse_78%_72%_at_50%_48%,black_30%,transparent_96%)]"
           />
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                "radial-gradient(ellipse 68% 58% at 50% 16%, rgba(56,189,248,0.32), transparent 62%), radial-gradient(ellipse 56% 52% at 18% 80%, rgba(255,255,255,0.14), transparent 62%), radial-gradient(ellipse 58% 54% at 86% 74%, rgba(168,85,247,0.26), transparent 62%), linear-gradient(145deg, rgba(6,13,36,0.68) 0%, rgba(7,24,46,0.50) 50%, rgba(8,14,34,0.74) 100%)",
+                "radial-gradient(ellipse 52% 48% at 50% 42%, rgba(52,232,184,0.14), transparent 68%), radial-gradient(ellipse 36% 42% at 10% 35%, rgba(251,125,149,0.12), transparent 65%), radial-gradient(ellipse 34% 40% at 90% 35%, rgba(242,201,125,0.09), transparent 65%), linear-gradient(160deg, rgba(6,13,28,0.90) 0%, rgba(4,7,15,0.95) 55%, rgba(5,12,24,0.93) 100%)",
             }}
           />
-          {/* Localized Dark Dimming Scrim Guaranteeing High-Contrast Foreground Legibility */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black/25" />
 
-          {/* Isolated Hidden Cryptographic Watermark — ONLY scrambles while hovering Hero (0 idle re-renders!) */}
-          {!reducedMotion && (
-            <HeroHiddenCipher
-              active={isHoveringHero && isHeroVisible}
-              maskStyle={hiddenCipherLensMask}
-            />
-          )}
+          {/* Cursor-following soft teal reflection across the stage surface (desktop fine pointer) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 hero-3d-cursor-glow z-[1]"
+          />
 
-          {/* Unified Top Calibration Bar: 6-GATE X12 (Left) — Integrated Live Scrub + Trust Spec (Center) — CMS-0057-F · PHI ENCRYPTED (Right) */}
-          <div className="relative z-10 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5 text-[9.5px] sm:text-[10px] font-mono uppercase tracking-[0.12em] text-white/65 keep-light-ink px-1">
-            {/* Left Anchor */}
-            <span className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 keep-light-ink select-none">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#34F5C5] animate-pulse" aria-hidden="true" />
-              PAVON · 6-GATE 837P SCRUBBER
+          {/* Translucent 3D Shield Vector Silhouette Behind Headline (Reacts to Cursor Parallax) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none hidden xl:flex absolute inset-0 items-center justify-center z-[2]"
+          >
+            <div className="hero-3d-shield-halo opacity-[0.22]">
+              <svg
+                viewBox="0 0 240 280"
+                className="w-[340px] h-[396px] drop-shadow-[0_0_52px_rgba(52,232,184,0.34)]"
+                fill="none"
+              >
+                <defs>
+                  <linearGradient id="heroShieldGlassGrad" x1="120" y1="10" x2="120" y2="270" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#34E8B8" stopOpacity="0.34" />
+                    <stop offset="48%" stopColor="#0D9488" stopOpacity="0.09" />
+                    <stop offset="100%" stopColor="#34E8B8" stopOpacity="0.02" />
+                  </linearGradient>
+                  <linearGradient id="heroShieldEdgeGrad" x1="20" y1="20" x2="220" y2="260" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#34E8B8" stopOpacity="0.7" />
+                    <stop offset="50%" stopColor="#94A3B8" stopOpacity="0.18" />
+                    <stop offset="100%" stopColor="#34E8B8" stopOpacity="0.45" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M120 12L218 48V122C218 194 175 244 120 266C65 244 22 194 22 122V48L120 12Z"
+                  fill="url(#heroShieldGlassGrad)"
+                  stroke="url(#heroShieldEdgeGrad)"
+                  strokeWidth="1.4"
+                />
+                <path
+                  d="M120 34L198 63V121C198 180 163 221 120 240C77 221 42 180 42 121V63L120 34Z"
+                  stroke="#34E8B8"
+                  strokeOpacity="0.22"
+                  strokeWidth="1"
+                  strokeDasharray="4 6"
+                />
+              </svg>
+            </div>
+          </div>
+
+          {/* Top Corner Precision Hairline Ticks */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-3.5 left-3.5 w-3.5 h-3.5 border-t border-l border-[#34E8B8]/40 rounded-tl-[2px] z-20"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-3.5 right-3.5 w-3.5 h-3.5 border-t border-r border-[#34E8B8]/40 rounded-tr-[2px] z-20"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-3.5 left-3.5 w-3.5 h-3.5 border-b border-l border-white/20 rounded-bl-[2px] z-20"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-3.5 right-3.5 w-3.5 h-3.5 border-b border-r border-white/20 rounded-br-[2px] z-20"
+          />
+
+          {/* Top Command Calibration Strip */}
+          <div className="relative z-20 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 text-[9.5px] sm:text-[10px] font-mono uppercase tracking-[0.12em] text-slate-300 keep-light-ink px-1">
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 select-none">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#34E8B8]" aria-hidden="true" />
+              <span className="text-slate-200 font-semibold">PAVON · 6-GATE 837P SCRUBBER</span>
             </span>
 
-            {/* Subtle Left Hairline */}
-            <span
-              className="hidden xl:inline-block h-px flex-1 min-w-[20px] bg-gradient-to-r from-white/15 to-white/25"
-              aria-hidden="true"
-            />
-
-            {/* Center Integrated Live Scrub + Trust Spec Inline Capsule */}
+            {/* Center Live Scrub Ticker (Strict Navy + Teal + Red/Amber) */}
             <div className="order-3 lg:order-none w-full lg:w-auto flex justify-center">
-              <div className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 px-3 py-1 rounded-full bg-[#070E22]/72 border border-white/15 shadow-[0_4px_16px_rgba(3,10,28,0.4),inset_0_1px_0_rgba(255,255,255,0.18)] normal-case tracking-normal max-w-full">
-                <span className="inline-flex items-center gap-1.5 text-[9.5px] font-mono font-bold uppercase tracking-[0.11em] text-[#34F5C5] keep-light-ink shrink-0">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#34F5C5] animate-pulse shrink-0" />
-                  LIVE SCRUB
+              <div className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 px-3 py-1 rounded-lg bg-[#040812]/90 border border-white/[0.12] normal-case tracking-normal max-w-full">
+                <span className="inline-flex items-center gap-1.5 text-[9.5px] font-mono font-bold uppercase tracking-[0.10em] text-[#34E8B8] shrink-0">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#34E8B8] animate-pulse shrink-0" />
+                  LIVE
                 </span>
-                <span className="h-2.5 w-px bg-white/20 hidden sm:inline-block" aria-hidden="true" />
-                <AnimatePresence mode="wait">
-                  <motion.span
-                    key={activePhrase.gate}
-                    initial={reducedMotion ? false : { opacity: 0, y: 4, filter: "blur(3px)" }}
-                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                    exit={reducedMotion ? undefined : { opacity: 0, y: -4, filter: "blur(3px)" }}
-                    transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                    className="inline-flex items-center gap-1.5 text-[10px] font-mono text-slate-200 keep-light-ink"
-                  >
-                    <span className="text-[#7DD3FC] font-semibold keep-light-ink">
-                      {activePhrase.gate}
-                    </span>
-                    <span className="text-white/40 hidden sm:inline keep-light-ink">·</span>
-                    <span className="hidden sm:inline keep-light-ink">{activePhrase.patch}</span>
-                    <span className="px-1.5 py-0.5 rounded-full bg-white/14 border border-white/[0.14] text-white font-bold text-[9.5px] leading-none keep-light-ink">
-                      {activePhrase.saved}
-                    </span>
-                  </motion.span>
-                </AnimatePresence>
-                <span className="h-2.5 w-px bg-white/20 hidden sm:inline-block" aria-hidden="true" />
-                <Link
-                  href="/security"
-                  className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold text-[#7DD3FC] hover:text-white keep-light-ink transition-colors whitespace-nowrap"
-                >
-                  <ShieldCheck className="w-2.5 h-2.5 shrink-0" />
-                  <span>Trust Spec</span>
-                </Link>
+                <span className="h-2.5 w-px bg-white/15 hidden sm:inline-block" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-mono text-slate-200 tabular-nums">
+                  <span className="text-[#FB7D95] font-bold">{activeFeed.code}</span>
+                  <span className="text-white/30">→</span>
+                  <span className="text-[#34E8B8] font-semibold">{activeFeed.gate}</span>
+                  <span className="hidden sm:inline text-white/30">·</span>
+                  <span className="hidden sm:inline text-slate-300">{activeFeed.patch}</span>
+                  <span className="px-1.5 py-0.5 rounded bg-[#34E8B8]/12 border border-[#34E8B8]/35 text-[#34E8B8] font-bold text-[9.5px] leading-none">
+                    {activeFeed.saved}
+                  </span>
+                </span>
               </div>
             </div>
 
-            {/* Subtle Right Hairline */}
-            <span
-              className="hidden xl:inline-block h-px flex-1 min-w-[20px] bg-gradient-to-r from-white/25 to-white/15"
-              aria-hidden="true"
-            />
-
-            {/* Right Anchor */}
-            <span className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 keep-light-ink select-none">
-              <Lock className="w-2.5 h-2.5 text-[#35E8FF] shrink-0" />
-              <span className="text-white/85 font-semibold keep-light-ink">CMS-0057-F</span>
-              <span className="hidden sm:inline text-white/40 keep-light-ink">·</span>
-              <span className="hidden sm:inline text-[#7DD3FC] keep-light-ink">{activeCipherKey}</span>
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 select-none">
+              <Lock className="w-2.5 h-2.5 text-[#34E8B8] shrink-0" />
+              <span className="text-slate-200 font-semibold">CMS-0057-F</span>
+              <span className="hidden sm:inline text-white/30">·</span>
+              <span className="hidden sm:inline text-slate-400">SAFE HARBOR</span>
             </span>
           </div>
 
-          {/* Center Executive Hero Stage (Symmetrically Centered with Generous Breathing Room) */}
-          <div className="relative z-10 py-6 sm:py-8 my-auto">
-            {/* Flagship Display Headline (Crisp First-Frame Entry — Zero Dim Flash) */}
-            <motion.div
-              initial={reducedMotion ? false : { opacity: 0.9, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              className="text-center max-w-5xl mx-auto mb-8 sm:mb-9"
-            >
-              <h1 className="hero-title text-[2.15rem] sm:text-[3.35rem] lg:text-[4.65rem] font-extrabold font-display tracking-[-0.035em] leading-[1.05] max-w-5xl mx-auto">
-                <span className="block bg-gradient-to-b from-white via-[#F0F7FF] to-[#BAE6FD] bg-clip-text text-transparent keep-light-ink drop-shadow-[0_6px_28px_rgba(56,189,248,0.20)]">
+          {/* 3D Perspective Plane holding Orbiting Glass Cards + Centered Focal Copy */}
+          <div className="hero-3d-plane relative z-10 flex-1 flex flex-col justify-center my-auto">
+            {/* Orbiting Glass Denial Cards at Different Z Depths — Desktop Only (xl+) */}
+            <div aria-label="Payer Bot Denial Scenarios" className="hidden xl:block">
+              {ORBIT_DENIAL_CARDS.map((card) => (
+                <div
+                  key={card.code}
+                  style={card.cssVars}
+                  className={`hero-3d-card-wrapper absolute ${card.desktopPos} z-10 hover:z-30`}
+                >
+                  <OrbitDenialCard card={card} />
+                </div>
+              ))}
+            </div>
+
+            {/* Centered Executive Focal Stack: Eyebrow -> Exact 2-Line Headline -> Subcopy -> CTA */}
+            <div className="relative z-20 py-7 sm:py-9 my-auto max-w-[700px] mx-auto text-center">
+              <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 rounded-md bg-[#0A1324] border border-white/[0.12] mb-5 eyebrow-mono text-[9.5px] sm:text-[10px] font-semibold text-slate-300 keep-light-ink max-w-full">
+                <span className="text-[#FB7D95]">PAYER BOTS DENY</span>
+                <span className="text-white/25">/</span>
+                <span className="text-[#34E8B8]">PROVIDER BOT DEFENDS</span>
+              </div>
+
+              <motion.h1
+                initial={reducedMotion ? false : { opacity: 0.92, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                className="hero-title text-[1.95rem] sm:text-[3.05rem] lg:text-[3.6rem] xl:text-[3.85rem] font-extrabold font-display tracking-[-0.035em] leading-[1.06] keep-light-ink"
+              >
+                <span className="block sm:whitespace-nowrap text-[#F2F6FA] drop-shadow-[0_10px_28px_rgba(2,6,20,0.65)]">
                   Prevent Claim Denials
                 </span>
-                <span className="mt-1 sm:mt-1.5 flex justify-center overflow-hidden min-h-[1.18em]">
-                  <AnimatePresence initial={false} mode="wait">
-                    <motion.span
-                      key={activePhrase.headline}
-                      initial={
-                        reducedMotion
-                          ? false
-                          : { opacity: 0.55, y: 14, filter: "blur(3px)", scale: 0.99 }
-                      }
-                      animate={{ opacity: 1, y: 0, filter: "blur(0px)", scale: 1 }}
-                      exit={
-                        reducedMotion
-                          ? undefined
-                          : { opacity: 0, y: -12, filter: "blur(3px)", scale: 0.99 }
-                      }
-                      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                      className={`inline-block sm:whitespace-nowrap bg-gradient-to-r ${activePhrase.gradient} hero-kinetic-gradient bg-clip-text text-transparent keep-light-ink drop-shadow-[0_8px_32px_rgba(255,255,255,0.22)] pb-1`}
-                    >
-                      {activePhrase.headline}
-                    </motion.span>
-                  </AnimatePresence>
+                <span className="block sm:whitespace-nowrap mt-1 text-[#34E8B8] drop-shadow-[0_8px_28px_rgba(52,232,184,0.22)]">
+                  Before Adjudication.
                 </span>
-              </h1>
+              </motion.h1>
 
-              <p className="mt-5 sm:mt-6 text-[14.5px] sm:text-[16.5px] lg:text-[18.5px] media-ink-muted font-sans leading-[1.7] text-pretty max-w-[63ch] mx-auto">
-                <strong className="media-ink-white font-semibold">PavON Denial Control Room</strong> helps medical billing teams, clinics, and health systems catch missing authorizations, bundling edits, and coding errors before submission — and turn 835 denials into{" "}
-                <span className="text-[#7DD3FC] font-medium keep-light-ink">
-                  policy-backed appeals
-                </span>{" "}
-                with{" "}
-                <span className="text-[#BAE6FD] font-semibold keep-light-ink">
-                  no EHR replacement required.
-                </span>
+              <p className="mt-5 text-[14.5px] sm:text-[16px] lg:text-[17px] text-slate-300 font-sans leading-[1.68] text-pretty max-w-[56ch] mx-auto keep-light-ink">
+                <strong className="text-white font-semibold">PavON Denial Control Room</strong> helps medical billing teams, clinics, and health systems catch missing authorizations, bundling edits, and coding errors before submission — and turn <span className="font-mono text-[#F2C97D] font-semibold">835</span> denials into{" "}
+                <span className="text-[#34E8B8] font-medium">policy-backed appeals</span> with no EHR replacement required.
               </p>
-            </motion.div>
 
-            {/* Bubbly Out-Push CTA Pair: 1 Vibrant Primary Bubble CTA + 1 Clear Glass Bubble CTA */}
-            <motion.div
-              initial={reducedMotion ? false : { opacity: 0.9, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
-              className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3.5 max-w-md sm:max-w-none mx-auto"
-            >
-              <button
-                type="button"
-                data-liquid-tactile="true"
-                onClick={() =>
-                  window.dispatchEvent(
-                    new CustomEvent("dcr:open-audit-modal", { detail: { source: "Hero Primary CTA" } })
-                  )
-                }
-                className="tab-bubble-outpush tab-bubble-active saas-cta-shimmer w-full sm:w-auto px-7 py-3.5 rounded-full font-mono font-bold text-sm text-[#050816] bg-gradient-to-r from-[#34F5C5] via-[#38BDF8] to-[#7DD3FC] hover:brightness-105 border border-white/[0.16] flex items-center justify-center gap-2 transition-all cursor-pointer"
+              {/* Clean Primary & Secondary CTAs (Zero Chrome Shimmer — Chrome Reserved for Shield Logo Only) */}
+              <motion.div
+                initial={reducedMotion ? false : { opacity: 0.92, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
+                className="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 max-w-md sm:max-w-none mx-auto"
               >
-                <FileSpreadsheet className="w-4 h-4 shrink-0 relative z-10" />
-                <span className="relative z-10">Request Free 835 Leakage Audit</span>
-                <ArrowRight className="w-4 h-4 shrink-0 relative z-10" />
-              </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    window.dispatchEvent(
+                      new CustomEvent("dcr:open-audit-modal", { detail: { source: "Hero Primary CTA" } })
+                    )
+                  }
+                  className="apple-gel-press w-full sm:w-auto px-6 py-3.5 rounded-xl font-mono font-bold text-[12.5px] uppercase tracking-[0.04em] text-[#04070F] bg-[#34E8B8] hover:brightness-105 border border-[#34E8B8]/70 flex items-center justify-center gap-2 transition-all cursor-pointer shadow-[0_12px_30px_-8px_rgba(52,232,184,0.48)]"
+                >
+                  <FileSpreadsheet className="w-4 h-4 shrink-0" />
+                  <span>Request Free 835 Audit</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" />
+                </button>
 
-              <Link
-                href="/#workspace"
-                data-liquid-tactile="true"
-                className="tab-bubble-outpush liquid-glass-clear w-full sm:w-auto px-6 py-3.5 rounded-full media-ink-white font-semibold text-sm flex items-center justify-center gap-2"
-              >
-                <Terminal className="w-4 h-4 media-ink-white shrink-0 relative z-10" />
-                <span className="relative z-10">Open Interactive Sandbox</span>
-              </Link>
-            </motion.div>
+                <Link
+                  href="/#workspace"
+                  className="apple-gel-press w-full sm:w-auto px-6 py-3.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.16] text-white font-mono font-semibold text-[12.5px] uppercase tracking-[0.04em] flex items-center justify-center gap-2 transition-colors keep-light-ink"
+                >
+                  <Terminal className="w-4 h-4 text-[#34E8B8] shrink-0" />
+                  <span>Open Interactive Sandbox</span>
+                </Link>
+              </motion.div>
+
+              {/* Mobile / Tablet Compact Denial Card Deck (Zero Overlap, Zero Clipping Below CTA) */}
+              <div className="xl:hidden mt-6 grid grid-cols-2 gap-2 sm:gap-2.5 text-left min-w-0">
+                {ORBIT_DENIAL_CARDS.map((card) => (
+                  <OrbitDenialCard key={card.code} card={card} compact />
+                ))}
+              </div>
+            </div>
           </div>
 
-          {/* Clean Bottom Executive Micro-Proof Footer Strip (Symmetrical Anchor Inside Hero Card, Mobile Right-Cleared From Bot) */}
-          <motion.div
-            initial={reducedMotion ? false : { opacity: 0.9 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.35, delay: 0.1 }}
-            className="relative z-10 pr-20 sm:pr-0 pb-0.5 flex flex-wrap items-center justify-start sm:justify-center gap-x-5 gap-y-1.5 text-[10.5px] sm:text-[11px] font-mono media-ink-muted"
-          >
-            <span className="inline-flex items-center gap-1.5 media-ink-muted">
-              <Sparkles className="w-3 h-3 text-[#34F5C5] shrink-0" />
-              <span>FY2026 ICD-10-CM &amp; NCCI Ready</span>
+          {/* Bottom Calibration Proof Bar */}
+          <div className="relative z-20 pr-0 sm:pr-20 xl:pr-0 pt-2 border-t border-white/[0.08] flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-[10px] sm:text-[10.5px] font-mono text-slate-400 keep-light-ink">
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck className="w-3 h-3 text-[#34E8B8] shrink-0" />
+              <span>FY2027 ICD-10-CM &amp; NCCI Ready</span>
             </span>
-            <span className="text-white/35 keep-light-ink hidden sm:inline" aria-hidden="true">•</span>
-            <span className="inline-flex items-center gap-1.5 media-ink-muted">
-              <ShieldCheck className="w-3 h-3 text-[#7DD3FC] shrink-0" />
+            <span className="hidden sm:inline text-white/25" aria-hidden="true">·</span>
+            <span className="inline-flex items-center gap-1.5">
+              <Lock className="w-3 h-3 text-[#34E8B8] shrink-0" />
               <span>Browser Safe Harbor Zero-PHI</span>
             </span>
-            <span className="text-white/35 keep-light-ink hidden sm:inline" aria-hidden="true">•</span>
-            <span className="inline-flex items-center gap-1.5 media-ink-muted">
-              <KeyRound className="w-3 h-3 text-[#35E8FF] shrink-0" />
-              <span>Live CMS NPPES &amp; LCD Lookup</span>
-            </span>
-            <span className="text-white/35 keep-light-ink hidden md:inline" aria-hidden="true">•</span>
-            <span className="hidden md:inline-flex items-center gap-1.5 media-ink-muted">
-              <Activity className="w-3 h-3 text-[#C4B5FD] shrink-0" />
+            <span className="hidden sm:inline text-white/25" aria-hidden="true">·</span>
+            <span className="inline-flex items-center gap-1.5">
+              <Activity className="w-3 h-3 text-[#F2C97D] shrink-0" />
               <span>30-Day Read-Only Pilot</span>
             </span>
-          </motion.div>
+          </div>
         </motion.div>
 
-        {/* Clean Non-Glass Content Layer: Interactive 3-Layer 3D Spatial Firewall Centerpiece */}
+        {/* Interactive 3-Layer 3D Spatial Firewall Centerpiece */}
         <motion.div
           id="firewall-stage"
-          initial={{ opacity: 0.92, y: 10 }}
+          initial={{ opacity: 0.94, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           style={reducedMotion ? undefined : { y: firewallParallaxY }}
           transition={{ duration: 0.38, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
@@ -534,17 +658,17 @@ export function HeroSection() {
           <SpatialFirewall3D />
         </motion.div>
 
-        {/* Full-Width Content-Layer Bento Telemetry Strip (Solid Elevated Surface — Zero Glass) */}
+        {/* Full-Width Monospace Telemetry Strip */}
         <motion.div
-          initial={{ opacity: 0.92, y: 8 }}
+          initial={{ opacity: 0.94, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-          className="w-full max-w-[1160px] mx-auto grid grid-cols-2 lg:grid-cols-4 gap-3"
+          className="w-full max-w-[1180px] mx-auto grid grid-cols-2 lg:grid-cols-4 gap-3"
         >
           {LIVE_TELEMETRY.map((metric) => (
             <div
               key={metric.label}
-              className="apple-content-card p-4 sm:px-5 sm:py-4 rounded-[24px] flex flex-col justify-between min-w-0"
+              className="apple-content-card p-4 sm:px-5 sm:py-4 rounded-2xl flex flex-col justify-between min-w-0"
             >
               <div className="flex items-center gap-1.5 text-[10px] sm:text-[10.5px] font-mono font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-[0.11em] leading-tight">
                 <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${metric.dot}`} />
@@ -568,17 +692,17 @@ export function HeroSection() {
         {/* Minimal Trust Strip */}
         <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[11px] font-mono text-slate-500 dark:text-slate-400">
           <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-[#34F5C5]" />
+            <ShieldCheck className="w-3.5 h-3.5 text-teal-600 dark:text-[#34E8B8]" />
             HIPAA Safe Harbor Design · Zero-PHI Mode
           </span>
           <span className="hidden sm:inline text-slate-400 dark:text-slate-700">·</span>
           <span className="inline-flex items-center gap-1.5">
-            <Cpu className="w-3.5 h-3.5 text-sky-600 dark:text-[#38BDF8]" />
+            <Cpu className="w-3.5 h-3.5 text-slate-600 dark:text-slate-300" />
             Built for Billing Companies (BPOs), Clinics &amp; Hospitals
           </span>
           <span className="hidden sm:inline text-slate-400 dark:text-slate-700">·</span>
           <span className="inline-flex items-center gap-1.5">
-            <Activity className="w-3.5 h-3.5 text-violet-600 dark:text-[#A78BFA]" />
+            <Activity className="w-3.5 h-3.5 text-amber-600 dark:text-[#F2C97D]" />
             Human-in-the-Loop 2FA Governance Gate
           </span>
         </div>

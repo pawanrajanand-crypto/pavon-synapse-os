@@ -435,41 +435,124 @@ export function CircuitTreeIcon({
 
 /**
  * BrandLogo - Primary Brand Presentation Component
- * Encapsulates the Circuit Tree icon within a dark, glowing pill/tile with subtle hover effects,
- * accompanied optionally by the "Denial Control Room" brand name and "AI RCM" status badge.
+ * Chrome liquid-metal shield logo (specular chrome sweep reserved exclusively for this mark)
+ * framing a deep navy shield plate and teal defense emblem.
  */
 export function BrandLogo({
   className,
   size = 32,
   showText = false,
-  variant = "cyber-clinical",
   animated = true,
 }: BrandLogoProps) {
+  const uid = useId().replace(/:/g, "");
+  const shieldClipPath = "M16 1.6L28.6 6.2V14.7C28.6 22.8 23.1 28.4 16 30.8C8.9 28.4 3.4 22.8 3.4 14.7V6.2L16 1.6Z";
+  const innerShieldPath = "M16 3.9L26.3 7.7V14.5C26.3 21.1 21.8 25.9 16 28.1C10.2 25.9 5.7 21.1 5.7 14.5V7.7L16 3.9Z";
+
   return (
     <div className={cn("inline-flex items-center gap-2.5 select-none", className)}>
-      {/* Icon Capsule */}
+      {/* Chrome Liquid-Metal Shield Mark (ONLY element with chrome shine across the app) */}
       <div
-        className="relative flex items-center justify-center rounded-xl bg-[#050A14] border border-[#35E8FF]/30 shadow-[0_0_15px_rgba(53,232,255,0.2)] group-hover:border-white/70 group-hover:shadow-[0_0_20px_rgba(255,255,255,0.35)] transition-all overflow-hidden p-1 shrink-0"
+        className="relative flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-[1.04]"
         style={{ width: size, height: size }}
       >
-        {/* Ambient radial glow */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#35E8FF]/15 via-[#20D9B7]/10 to-transparent pointer-events-none" />
+        <svg
+          viewBox="0 0 32 32"
+          fill="none"
+          aria-hidden="true"
+          className="w-full h-full drop-shadow-[0_4px_12px_rgba(2,6,23,0.65)]"
+        >
+          <defs>
+            <linearGradient id={`chromeRim_${uid}`} x1="3" y1="2" x2="29" y2="30" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#F8FAFC" />
+              <stop offset="20%" stopColor="#94A3B8" />
+              <stop offset="44%" stopColor="#FFFFFF" />
+              <stop offset="68%" stopColor="#475569" />
+              <stop offset="86%" stopColor="#CBD5E1" />
+              <stop offset="100%" stopColor="#F1F5F9" />
+            </linearGradient>
+            <linearGradient id={`navyPlate_${uid}`} x1="16" y1="4" x2="16" y2="28" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#0E1B33" />
+              <stop offset="55%" stopColor="#060D1C" />
+              <stop offset="100%" stopColor="#030710" />
+            </linearGradient>
+            <linearGradient id={`tealCore_${uid}`} x1="10" y1="9" x2="22" y2="23" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#8CEFD5" />
+              <stop offset="55%" stopColor="#34E8B8" />
+              <stop offset="100%" stopColor="#0D9488" />
+            </linearGradient>
+          </defs>
 
-        <CircuitTreeIcon
-          size={Math.round(size * 0.88)}
-          variant={variant}
-          animated={animated}
-          className="transition-transform duration-300 group-hover:scale-105"
-        />
+          {/* Outer brushed liquid-metal chrome shield */}
+          <path
+            d={shieldClipPath}
+            fill={`url(#chromeRim_${uid})`}
+            stroke="rgba(255,255,255,0.65)"
+            strokeWidth="0.6"
+          />
+
+          {/* Inner deep navy matte plate */}
+          <path
+            d={innerShieldPath}
+            fill={`url(#navyPlate_${uid})`}
+            stroke="rgba(148,163,184,0.35)"
+            strokeWidth="0.6"
+          />
+
+          {/* Top machined chrome bevel highlight */}
+          <path
+            d="M7.1 8.4L16 5.1L24.9 8.4"
+            stroke="rgba(255,255,255,0.52)"
+            strokeWidth="0.8"
+            strokeLinecap="round"
+          />
+
+          {/* Provider Bot Teal Defense Emblem (minimal geometric shield gate chevron + node) */}
+          <path
+            d="M16 9.6V22.4"
+            stroke={`url(#tealCore_${uid})`}
+            strokeWidth="1.9"
+            strokeLinecap="round"
+          />
+          <path
+            d="M10.4 13.8L16 10.6L21.6 13.8"
+            stroke={`url(#tealCore_${uid})`}
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M11.6 18.4L16 21.1L20.4 18.4"
+            stroke="#34E8B8"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeOpacity="0.85"
+          />
+          <circle cx="16" cy="15.7" r="1.5" fill="#F8FAFC" />
+        </svg>
+
+        {/* Exclusive diagonal liquid-metal chrome specular sweep clipped to the shield */}
+        {animated && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 overflow-hidden"
+            style={{
+              clipPath:
+                "polygon(50% 5%, 89% 19%, 89% 46%, 79% 73%, 50% 96%, 21% 73%, 11% 46%, 11% 19%)",
+            }}
+          >
+            <span className="chrome-shield-shine" />
+          </span>
+        )}
       </div>
 
       {showText && (
         <div className="flex items-center gap-2 whitespace-nowrap">
-          <span className="font-heading font-medium text-base tracking-tight text-[#F3FAFF] group-hover:text-[#35E8FF] transition-colors">
+          <span className="font-display font-bold text-base tracking-tight text-[#F2F6FA] group-hover:text-[#34E8B8] transition-colors">
             Denial Control Room
           </span>
-          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-[#151F30] text-[#35E8FF] border border-[#35E8FF]/30">
-            AI RCM
+          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-[#0A1324] text-[#34E8B8] border border-[#34E8B8]/30 tabular-nums">
+            6-GATE
           </span>
         </div>
       )}

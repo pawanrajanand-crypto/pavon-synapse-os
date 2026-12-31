@@ -305,9 +305,9 @@ pre,
   color: transparent;
 }
 
-/* Signature 2026-2027 Editorial Tech Gradient (Ice Cyan -> Neon Mint -> Electric Violet) */
+/* Signature 2027 Battle-of-Bots Gradient (Teal Defense -> Ice Slate) */
 .text-clinical-gradient {
-  background: linear-gradient(96deg, #38BDF8 0%, #34F5C5 48%, #A78BFA 100%);
+  background: linear-gradient(96deg, #34E8B8 0%, #8CEFD5 54%, #E2E8F0 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -884,18 +884,18 @@ html.light .deck-layer-sheet {
 }
 
 .pavon-hero-fold {
-  min-height: calc(100svh - 90px);
+  min-height: 540px;
 }
 
 @media (min-width: 1024px) and (max-width: 1359px) {
   .pavon-hero-fold {
-    min-height: calc(100svh - 120px);
+    min-height: clamp(560px, calc(100svh - 120px), 700px);
   }
 }
 
 @media (min-width: 1360px) {
   .pavon-hero-fold {
-    min-height: calc(100svh - 96px);
+    min-height: clamp(590px, calc(100svh - 104px), 740px);
   }
 }
 
@@ -1432,20 +1432,273 @@ html.light .liquid-glass-pill:hover {
     0 8px 24px rgba(8, 145, 178, 0.15);
 }
 
+/* Chrome liquid-metal shine is reserved strictly for the BrandLogo shield. */
 .saas-cta-shimmer {
   position: relative;
   overflow: hidden;
 }
 
 .saas-cta-shimmer::after {
-  content: "";
+  content: none;
+  display: none;
+  animation: none;
+}
+
+/* Liquid-metal specular sweep — used EXCLUSIVELY on the BrandLogo shield */
+@keyframes chromeShieldSweep {
+  0%, 58% {
+    transform: translateX(-160%) skewX(-24deg);
+    opacity: 0;
+  }
+  64% {
+    opacity: 0.9;
+  }
+  84% {
+    transform: translateX(220%) skewX(-24deg);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateX(240%) skewX(-24deg);
+    opacity: 0;
+  }
+}
+
+.chrome-shield-shine {
   position: absolute;
-  inset: 0;
-  width: 45%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
-  transform: translateX(-120%) skewX(-18deg);
-  animation: saasShimmerSlide 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  inset: -40% -60%;
+  width: 55%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(226, 232, 240, 0.12) 25%,
+    rgba(255, 255, 255, 0.92) 50%,
+    rgba(203, 213, 225, 0.25) 75%,
+    transparent 100%
+  );
+  animation: chromeShieldSweep 4.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
   pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chrome-shield-shine {
+    animation: none;
+    opacity: 0.25;
+    transform: translateX(30%) skewX(-24deg);
+  }
+}
+
+html[data-reduced-motion="true"] .chrome-shield-shine {
+  animation: none;
+  opacity: 0.25;
+  transform: translateX(30%) skewX(-24deg);
+}
+
+/* Console-style navigation bracket hover indicator */
+.nav-console-link {
+  position: relative;
+}
+
+.nav-console-link::before,
+.nav-console-link::after {
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-size: 10px;
+  color: #34E8B8;
+  opacity: 0;
+  transition: opacity 150ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.nav-console-link::before {
+  content: "[";
+  display: inline-block;
+  margin-right: 2px;
+  transform: translateX(3px);
+}
+
+.nav-console-link::after {
+  content: "]";
+  display: inline-block;
+  margin-left: 2px;
+  transform: translateX(-3px);
+}
+
+.nav-console-link:hover::before,
+.nav-console-link:hover::after,
+.nav-console-link:focus-visible::before,
+.nav-console-link:focus-visible::after {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+html.light .nav-console-link::before,
+html.light .nav-console-link::after {
+  color: #0F766E;
+}
+
+/* Subtle section eyebrow monospace discipline */
+.eyebrow-mono {
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ============================================================================
+   HERO 3D GLASS DEPTH, IDLE FLOAT & CURSOR PARALLAX (Pure CSS 3D — 0 WebGL)
+   ============================================================================ */
+.hero-3d-stage {
+  --h3d-rx: 0deg;
+  --h3d-ry: 0deg;
+  --h3d-mx: 0;
+  --h3d-my: 0;
+  --h3d-spot-x: 50%;
+  --h3d-spot-y: 44%;
+  perspective: 1200px;
+}
+
+.hero-3d-plane {
+  transform-style: preserve-3d;
+  transform: rotateX(var(--h3d-rx)) rotateY(var(--h3d-ry));
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.hero-3d-shield-halo {
+  transform: translate3d(
+      calc(var(--h3d-mx) * -10px),
+      calc(var(--h3d-my) * -8px),
+      -20px
+    )
+    rotateX(calc(var(--h3d-rx) * -1.4))
+    rotateY(calc(var(--h3d-ry) * -1.4));
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.hero-3d-cursor-glow {
+  background: radial-gradient(
+    420px circle at var(--h3d-spot-x) var(--h3d-spot-y),
+    rgba(52, 232, 184, 0.12) 0%,
+    rgba(52, 232, 184, 0.04) 40%,
+    transparent 72%
+  );
+}
+
+.hero-3d-card-wrapper {
+  transform-style: preserve-3d;
+  transform: translate3d(
+      calc(var(--h3d-mx) * var(--card-px, 14px)),
+      calc(var(--h3d-my) * var(--card-py, 10px)),
+      var(--card-z, 24px)
+    )
+    rotateX(calc(var(--card-rx, 0deg) + var(--h3d-rx) * 1.15))
+    rotateY(calc(var(--card-ry, 0deg) + var(--h3d-ry) * 1.25))
+    rotateZ(var(--card-rz, 0deg));
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.hero-3d-card-wrapper:hover {
+  transform: translate3d(
+      calc(var(--h3d-mx) * var(--card-px, 14px)),
+      calc(var(--h3d-my) * var(--card-py, 10px) - 4px),
+      calc(var(--card-z, 24px) + 28px)
+    )
+    rotateX(0deg)
+    rotateY(0deg)
+    rotateZ(0deg);
+}
+
+@keyframes heroCardFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotateZ(0deg);
+  }
+  50% {
+    transform: translate3d(0, var(--float-amp, -7px), 0)
+      rotateZ(var(--float-rot, 0.6deg));
+  }
+}
+
+.hero-3d-float {
+  animation: heroCardFloat var(--float-dur, 6.4s) ease-in-out var(--float-delay, 0s) infinite;
+  will-change: transform;
+}
+
+.hero-glass-card-3d {
+  background: linear-gradient(
+    145deg,
+    rgba(13, 24, 46, 0.78) 0%,
+    rgba(7, 13, 27, 0.72) 55%,
+    rgba(5, 11, 22, 0.84) 100%
+  );
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+}
+
+/* Depth shadow & teal reflection bounce for floating 3D glass cards */
+.hero-glass-depth-near {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(52, 232, 184, 0.22),
+    inset -14px 0 26px -18px rgba(52, 232, 184, 0.34),
+    0 28px 56px -14px rgba(2, 6, 20, 0.92),
+    0 12px 24px -8px rgba(2, 6, 20, 0.75),
+    0 0 32px -12px rgba(52, 232, 184, 0.26);
+}
+
+.hero-glass-depth-mid {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(52, 232, 184, 0.14),
+    0 22px 44px -12px rgba(2, 6, 20, 0.86),
+    0 8px 18px -6px rgba(2, 6, 20, 0.70),
+    0 0 24px -14px rgba(52, 232, 184, 0.18);
+}
+
+.hero-glass-depth-far {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    0 16px 34px -12px rgba(2, 6, 20, 0.80),
+    0 6px 14px -6px rgba(2, 6, 20, 0.62),
+    0 0 20px -14px rgba(52, 232, 184, 0.14);
+}
+
+/* Disable heavy 3D motion & continuous floating on mobile/touch or reduced-motion */
+@media (max-width: 1279px), (hover: none), (prefers-reduced-motion: reduce) {
+  .hero-3d-plane,
+  .hero-3d-shield-halo,
+  .hero-3d-card-wrapper {
+    transform: none !important;
+    transition: none !important;
+    will-change: auto;
+  }
+
+  .hero-3d-float {
+    animation: none !important;
+    will-change: auto;
+  }
+
+  .hero-3d-cursor-glow {
+    display: none;
+  }
+}
+
+html[data-reduced-motion="true"] .hero-3d-plane,
+html[data-reduced-motion="true"] .hero-3d-shield-halo,
+html[data-reduced-motion="true"] .hero-3d-card-wrapper {
+  transform: none !important;
+  transition: none !important;
+  will-change: auto;
+}
+
+html[data-reduced-motion="true"] .hero-3d-float {
+  animation: none !important;
+  will-change: auto;
+}
+
+html[data-reduced-motion="true"] .hero-3d-cursor-glow {
+  display: none;
 }
 
 /* Keep Hero Media Stage foreground inks crisp white over bg-black/25 scrim in both themes */
