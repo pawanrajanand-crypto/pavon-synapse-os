@@ -895,7 +895,7 @@ export function AiVoiceChatBot() {
       <AnimatePresence>
         {!isConsoleOpen && (
           <div
-            className="fixed bottom-3 sm:bottom-5 right-3 sm:right-6 flex items-center justify-end select-none pointer-events-none max-w-[calc(100vw-24px)] max-sm:scale-[0.88] max-sm:origin-bottom-right will-change-transform"
+            className="fixed bottom-[78px] lg:bottom-5 right-3 sm:right-6 flex items-center justify-end select-none pointer-events-none max-w-[calc(100vw-24px)] will-change-transform"
             style={{ zIndex: 2147483646, transform: "translateZ(0)", contain: "layout style" }}
           >
             <motion.div

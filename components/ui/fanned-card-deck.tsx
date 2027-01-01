@@ -6,74 +6,70 @@ import { useAccessibility } from "@/components/context/accessibility-context";
 
 export interface FannedCardDeckProps<T> {
   items: T[];
-  /** Index of the upright center hero card (defaults to middle item) */
   centerIndex?: number;
-  /** Desktop card width in px (defaults to 272) */
   cardWidth?: number;
-  /** Minimum height of the desktop fanned arc stage in px */
   stageHeight?: number;
-  /** Horizontal step between neighboring overlapping cards in px */
   spreadX?: number;
-  /** Rotation away from center per card step (degrees) */
   rotateYStep?: number;
-  /** Subtle fan tilt per card step (degrees) */
   rotateZStep?: number;
-  /** Vertical arc drop per step^1.5 (px) */
   dropYStep?: number;
-  /** Optional class for wrapper */
   className?: string;
-  /** Accessible group label */
   ariaLabel: string;
-  /** Start already revealed (e.g., Hero above the fold) */
   initialRevealed?: boolean;
-  /** Optional key extractor */
+  /** Dim opacity for non-hovered neighbor cards (default 0.6) */
+  neighborOpacity?: number;
+  /** Optional blur for non-hovered neighbor cards (default "blur(1.5px)") */
+  neighborBlur?: string;
+  /** Optional Y lift on hover in px (default -10) */
+  hoverLiftY?: number;
+  /** Optional spread multiplier when hovering a card so it never covers neighbor titles */
+  hoverSpreadXFactor?: number;
+  /** Exact hero hard-rule hover: scale(1.06) rotateY(0deg) translateY(-8px) with no Z/layout jump */
+  exactHoverLock?: boolean;
+  /** Round 3 hero rule: scale(1.06) ONLY, keeping exact original fan rotation & position */
+  scaleOnlyHover?: boolean;
   getKey: (item: T, index: number) => string;
-  /** Render card body — receives interactive state so hidden details reveal on hover/tap */
   renderCard: (
     item: T,
     state: {
       index: number;
+      offset: number;
       isCenter: boolean;
       isActive: boolean;
       isDimmed: boolean;
       isMobile: boolean;
+      glassClass: string;
     }
   ) => React.ReactNode;
-  /** Optional click handler (on mobile first tap reveals details) */
   onCardClick?: (item: T, index: number) => void;
 }
 
-const AMBIENT_MOTES = [
-  { left: "12%", top: "18%", size: 4, dur: "5.2s", delay: "0s" },
-  { left: "24%", top: "74%", size: 3, dur: "6.4s", delay: "-1.4s" },
-  { left: "38%", top: "14%", size: 5, dur: "5.8s", delay: "-2.1s" },
-  { left: "62%", top: "16%", size: 3, dur: "6.9s", delay: "-0.8s" },
-  { left: "78%", top: "72%", size: 4, dur: "5.6s", delay: "-3.0s" },
-  { left: "89%", top: "24%", size: 3, dur: "6.1s", delay: "-1.9s" },
-] as const;
-
 /**
- * 7D Spatial Fanned-Card / Arc Deck (Pure CSS 3D — 60fps GPU-Only, 0 WebGL)
- * - D1: 3D perspective receding grid floor + volumetric drifting teal aura
- * - D2: Live rAF mouse-move gimbal tilt parallax (0 React re-renders per mousemove)
- * - D3: Continuous staggered 3D card breathing (pauses on hovered card)
- * - D4: Optical teal light-sweep sheen + delicate scanlines + lock-on corner brackets
- * - D5: Deep-space scroll reveal (flies forward from Z=-180px rotateX(22deg) into arc)
- * - D6: Counter-rotating orbital telemetry rings + floating ambient depth motes
- * - D7: Dramatic hover separation (lifts Z=+132px flat; siblings recede & dim to 0.40)
+ * Apple Liquid Glass Fanned Card Deck
+ * - Scroll reveal: stacked -> fanned arc with cubic-bezier(.22, 1.2, .36, 1) 700ms once per section
+ * - Hover: lift forward, scale max 1.06, straighten, brighten glass, reveal detail, dim neighbours 60% + slight blur
+ * - Mouse parallax: fan tilts max 4deg toward cursor + moving specular sheen across glass
+ * - Mobile (< lg): swipeable stacked glass deck, tap reveals
+ * - 60fps transform/opacity only, respects prefers-reduced-motion
  */
 export function FannedCardDeck<T>({
   items,
   centerIndex,
-  cardWidth = 272,
-  stageHeight = 420,
-  spreadX = 192,
+  cardWidth = 276,
+  stageHeight = 360,
+  spreadX = 205,
   rotateYStep = 14,
-  rotateZStep = 3.2,
-  dropYStep = 18,
+  rotateZStep = 2.6,
+  dropYStep = 16,
   className = "",
   ariaLabel,
   initialRevealed = false,
+  neighborOpacity = 0.6,
+  neighborBlur = "blur(1.5px)",
+  hoverLiftY = -10,
+  hoverSpreadXFactor = 0.96,
+  exactHoverLock = false,
+  scaleOnlyHover = false,
   getKey,
   renderCard,
   onCardClick,
@@ -97,27 +93,24 @@ export function FannedCardDeck<T>({
   const revealed = revealedState || reducedMotion || initialRevealed;
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [mobileIdx, setMobileIdx] = useState<number>(resolvedCenter);
-  const [mobileExpandedIdx, setMobileExpandedIdx] = useState<number | null>(
-    resolvedCenter
-  );
+  const [mobileExpandedIdx, setMobileExpandedIdx] = useState<number | null>(null);
 
-  // Scroll-reveal fan expansion (deep-space fly-in into curved 3D arc)
-  // Also handles instant anchor jumps (#gates, #offers, etc.) cleanly.
+  // Scroll-reveal once per section (also catches instant anchor jumps cleanly)
   useEffect(() => {
     if (reducedMotion || initialRevealed || revealedState) return;
     const el = sectionRef.current;
     if (!el) return;
 
-    const checkIfInView = () => {
+    const checkInView = () => {
       const rect = el.getBoundingClientRect();
-      if (rect.top < window.innerHeight + 80 && rect.bottom > -80) {
+      if (rect.top < window.innerHeight + 60 && rect.bottom > -60) {
         setRevealedState(true);
         return true;
       }
       return false;
     };
 
-    if (checkIfInView()) return;
+    if (checkInView()) return;
 
     const io =
       typeof IntersectionObserver !== "undefined"
@@ -128,13 +121,13 @@ export function FannedCardDeck<T>({
                 io?.disconnect();
               }
             },
-            { threshold: 0, rootMargin: "120px 0px 120px 0px" }
+            { threshold: 0, rootMargin: "100px 0px 100px 0px" }
           )
         : null;
     io?.observe(el);
 
     const onScroll = () => {
-      if (checkIfInView()) {
+      if (checkInView()) {
         io?.disconnect();
         window.removeEventListener("scroll", onScroll);
       }
@@ -147,7 +140,7 @@ export function FannedCardDeck<T>({
     };
   }, [reducedMotion, initialRevealed, revealedState]);
 
-  // Center the initial mobile card cleanly inside the swipe track
+  // Center active initial card in mobile swipe track
   useEffect(() => {
     const track = mobileTrackRef.current;
     if (!track) return;
@@ -165,10 +158,13 @@ export function FannedCardDeck<T>({
     };
   }, []);
 
-  // Live rAF 7D gimbal parallax writing CSS vars straight to DOM (0 state updates!)
+  // Mouse parallax capped at max 4deg + moving specular glass highlight (0 React re-renders)
   const handleStageMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (reducedMotion || typeof window === "undefined") return;
-    if (window.innerWidth < 1024 || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    if (
+      window.innerWidth < 1024 ||
+      !window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    ) {
       return;
     }
     const el = stageRef.current;
@@ -176,13 +172,17 @@ export function FannedCardDeck<T>({
     const rect = el.getBoundingClientRect();
     const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2; // -1 .. 1
     const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2; // -1 .. 1
+    const specX = ((e.clientX - rect.left) / rect.width) * 100;
+    const specY = ((e.clientY - rect.top) / rect.height) * 100;
 
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
     rafRef.current = requestAnimationFrame(() => {
       el.style.setProperty("--fan-mx", nx.toFixed(3));
       el.style.setProperty("--fan-my", ny.toFixed(3));
-      el.style.setProperty("--fan-ry", `${(nx * 5.2).toFixed(2)}deg`);
-      el.style.setProperty("--fan-rx", `${(-ny * 3.4).toFixed(2)}deg`);
+      el.style.setProperty("--fan-ry", `${(nx * 4.0).toFixed(2)}deg`); // max 4deg
+      el.style.setProperty("--fan-rx", `${(-ny * 2.5).toFixed(2)}deg`);
+      el.style.setProperty("--spec-x", `${specX.toFixed(1)}%`);
+      el.style.setProperty("--spec-y", `${specY.toFixed(1)}%`);
     });
   };
 
@@ -195,6 +195,8 @@ export function FannedCardDeck<T>({
     el.style.setProperty("--fan-my", "0");
     el.style.setProperty("--fan-rx", "0deg");
     el.style.setProperty("--fan-ry", "0deg");
+    el.style.setProperty("--spec-x", "50%");
+    el.style.setProperty("--spec-y", "35%");
   };
 
   const scrollMobileTo = (nextIdx: number) => {
@@ -233,65 +235,15 @@ export function FannedCardDeck<T>({
 
   return (
     <div ref={sectionRef} className={`relative w-full ${className}`} aria-label={ariaLabel}>
-      {/* DESKTOP (lg+): 7D Spatial Perspective Stage */}
+      {/* DESKTOP (lg+): Overlapping Transparent Liquid Glass Fan */}
       <div
         ref={stageRef}
-        className="hidden lg:flex items-center justify-center fan-stage-perspective relative w-full select-none overflow-visible"
+        className="hidden lg:flex items-center justify-center lg-fan-stage relative w-full select-none"
         style={{ minHeight: `${stageHeight}px` }}
         onMouseMove={handleStageMouseMove}
         onMouseLeave={handleStageMouseLeave}
       >
-        {/* D1: Volumetric Drifting Teal Aurora Pool */}
-        <div
-          aria-hidden="true"
-          className="fan-aurora pointer-events-none absolute inset-x-[14%] bottom-[-24px] h-[260px] rounded-full blur-3xl"
-          style={{
-            background:
-              "radial-gradient(ellipse at center, rgba(52,232,184,0.22) 0%, rgba(14,165,164,0.08) 45%, transparent 74%)",
-          }}
-        />
-
-        {/* D1: Receding 3D Perspective Grid Floor */}
-        <div
-          aria-hidden="true"
-          className="fan-3d-floor pointer-events-none absolute inset-x-[-10%] bottom-[-76px] h-[340px]"
-        />
-
-        {/* D6: Counter-Rotating 3D Orbital Telemetry Rings */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-visible"
-        >
-          <div className="fan-orbit-ring absolute w-[760px] h-[760px] rounded-full border border-dashed border-[#34E8B8]/40">
-            <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-[#34E8B8] shadow-[0_0_16px_rgba(52,232,184,0.95)]" />
-            <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-[#F2C97D] shadow-[0_0_12px_rgba(242,201,125,0.85)]" />
-          </div>
-          <div className="fan-orbit-ring-rev absolute w-[960px] h-[960px] rounded-full border border-[#34E8B8]/22">
-            <span className="absolute top-1/2 -left-1.5 -translate-y-1/2 w-2 h-2 rounded-full bg-[#FB7D95] shadow-[0_0_12px_rgba(251,125,149,0.9)]" />
-            <span className="absolute top-1/2 -right-1.5 -translate-y-1/2 w-2 h-2 rounded-full bg-[#34E8B8] shadow-[0_0_12px_rgba(52,232,184,0.9)]" />
-          </div>
-        </div>
-
-        {/* D6: Floating Ambient Depth Motes */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-          {AMBIENT_MOTES.map((mote, i) => (
-            <span
-              key={i}
-              style={{
-                left: mote.left,
-                top: mote.top,
-                width: `${mote.size}px`,
-                height: `${mote.size}px`,
-                ["--mote-dur" as string]: mote.dur,
-                ["--mote-delay" as string]: mote.delay,
-              }}
-              className="fan-mote absolute rounded-full bg-[#34E8B8]/80 shadow-[0_0_10px_rgba(52,232,184,0.9)]"
-            />
-          ))}
-        </div>
-
-        {/* D2: Live Cursor-Tilt 3D Gimbal Holding the Overlapping Card Arc */}
-        <div className="fan-gimbal relative flex items-center justify-center w-full h-full z-10">
+        <div className="lg-fan-gimbal relative flex items-center justify-center w-full h-full">
           {items.map((item, idx) => {
             const offset = idx - resolvedCenter;
             const absOffset = Math.abs(offset);
@@ -299,44 +251,38 @@ export function FannedCardDeck<T>({
             const isActive = hoveredIdx === idx;
             const isDimmed = hoveredIdx !== null && hoveredIdx !== idx;
 
-            // D5: Deep-space collapsed entry vs wide fanned 3D arc
-            const tx = revealed
-              ? offset * spreadX
-              : offset * Math.min(26, spreadX * 0.12);
+            // Stacked collapsed pre-reveal -> fanned arc with Apple spring physics
+            const tx = revealed ? offset * spreadX : offset * 18;
             const ty = revealed
-              ? Math.pow(absOffset, 1.45) * dropYStep
-              : 84 + absOffset * 14;
+              ? Math.pow(absOffset, 1.4) * dropYStep
+              : 40 + absOffset * 8;
             const tz = revealed
-              ? isDimmed
-                ? Math.max(-150, 12 - absOffset * 48)
-                : Math.max(-96, 70 - absOffset * 42)
-              : -180 - absOffset * 32;
-            const rx = revealed ? 0 : 22;
-            const ry = revealed ? -offset * rotateYStep : -offset * 6;
-            const rz = revealed ? offset * rotateZStep : offset * 1.2;
+              ? Math.max(-80, 50 - absOffset * 34)
+              : -absOffset * 18;
+            const ry = revealed ? -offset * rotateYStep : 0;
+            const rz = revealed ? offset * rotateZStep : 0;
 
-            // D7: Dramatic hover separation — lift +132px forward, flatten, scale up
-            const activeTransform =
-              `translate3d(${offset * spreadX * 0.92}px, -22px, 132px) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1.075)`;
-            const restTransform =
-              `translate3d(${tx}px, ${ty}px, ${tz}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${
-                isDimmed
-                  ? Math.max(0.84, 0.94 - absOffset * 0.04)
-                  : isCenter
-                  ? 1.03
-                  : Math.max(0.88, 1 - absOffset * 0.04)
-              })`;
+            // Hover transform modes
+            const restBase = `translate3d(${tx}px, ${ty}px, ${tz}px) rotateY(${ry}deg) rotateZ(${rz}deg)`;
+            const activeTransform = scaleOnlyHover
+              ? `${restBase} scale(1.06)`
+              : exactHoverLock
+              ? `translateX(${offset * spreadX}px) scale(1.06) rotateY(0deg) translateY(-8px)`
+              : `translate3d(${offset * spreadX * hoverSpreadXFactor}px, ${hoverLiftY}px, 84px) rotateY(0deg) rotateZ(0deg) scale(1.06)`;
+            const restTransform = `${restBase} scale(${
+              isCenter ? 1.02 : Math.max(0.90, 1 - absOffset * 0.035)
+            })`;
 
-            const zIndex = isActive ? 60 : 30 - absOffset * 5;
-            const delayMs = !revealed || reducedMotion ? 0 : absOffset * 55;
+            const edgeClass =
+              offset < 0 ? "lg-edge-left" : offset > 0 ? "lg-edge-right" : "";
+            const glassClass = isActive
+              ? "lg-glass-card-active"
+              : isCenter
+              ? "lg-glass-card-center"
+              : `lg-glass-card-side ${edgeClass}`;
 
-            const breatheVars = {
-              ["--b-amp" as string]: `${-(6 + (idx % 3) * 3)}px`,
-              ["--b-z" as string]: `${6 + (idx % 2) * 8}px`,
-              ["--b-rot" as string]: `${offset >= 0 ? 0.65 : -0.65}deg`,
-              ["--b-dur" as string]: `${5.0 + (idx % 4) * 0.7}s`,
-              ["--b-delay" as string]: `${-(idx * 1.1)}s`,
-            } as React.CSSProperties;
+            const zIndex = isActive ? 45 : 25 - absOffset * 4;
+            const delayMs = !revealed || reducedMotion ? 0 : absOffset * 65;
 
             return (
               <div
@@ -356,96 +302,57 @@ export function FannedCardDeck<T>({
                   width: `${cardWidth}px`,
                   zIndex,
                   transform: isActive ? activeTransform : restTransform,
-                  opacity: !revealed ? 0.55 : isDimmed ? 0.42 : 1,
-                  filter: isDimmed ? "saturate(0.6) brightness(0.82)" : "none",
+                  opacity: !revealed ? 0.55 : isDimmed ? neighborOpacity : 1,
+                  filter: isDimmed ? neighborBlur : "none",
                   transitionDelay: hoveredIdx !== null ? "0ms" : `${delayMs}ms`,
                 }}
-                className={`fan-card-item ${
-                  revealed ? "fan-revealed" : ""
-                } rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#34E8B8]/80 ${
+                className={`lg-fan-card ${
+                  revealed ? "lg-fan-open" : ""
+                } rounded-[28px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14C8B4]/80 ${
                   onCardClick ? "cursor-pointer" : "cursor-default"
                 }`}
               >
-                {/* D3: Organic staggered 3D float (pauses cleanly when active/hovered) */}
-                <div
-                  style={breatheVars}
-                  className={`fan-breathe-inner relative rounded-2xl overflow-hidden ${
-                    isActive ? "fan-breathe-paused" : ""
-                  }`}
-                >
+                <div className="relative rounded-[28px] overflow-hidden">
                   {renderCard(item, {
                     index: idx,
+                    offset,
                     isCenter,
                     isActive,
                     isDimmed,
                     isMobile: false,
+                    glassClass,
                   })}
-
-                  {/* D4: Delicate scanline grain + moving teal glass glint on center / active */}
+                  {/* Moving specular highlight across the glass */}
                   <span
                     aria-hidden="true"
-                    className="fan-scanlines pointer-events-none absolute inset-0 rounded-2xl opacity-50"
+                    className={`lg-card-specular pointer-events-none absolute inset-0 rounded-[28px] transition-opacity duration-300 ${
+                      isActive || isCenter ? "opacity-100" : "opacity-40"
+                    }`}
                   />
-                  {(isCenter || isActive) && (
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl"
-                    >
-                      <span className="fan-glass-sweep" />
-                    </span>
-                  )}
-
-                  {/* D4: Precision corner lock-on brackets flare when card is active */}
-                  {isActive && (
-                    <>
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute top-1.5 left-1.5 w-3.5 h-3.5 border-t-2 border-l-2 border-[#34E8B8] rounded-tl-[4px]"
-                      />
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute top-1.5 right-1.5 w-3.5 h-3.5 border-t-2 border-r-2 border-[#34E8B8] rounded-tr-[4px]"
-                      />
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute bottom-1.5 left-1.5 w-3.5 h-3.5 border-b-2 border-l-2 border-[#34E8B8] rounded-bl-[4px]"
-                      />
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute bottom-1.5 right-1.5 w-3.5 h-3.5 border-b-2 border-r-2 border-[#34E8B8] rounded-br-[4px]"
-                      />
-                    </>
-                  )}
                 </div>
-
-                {/* D7: Soft floating floor reflection shadow beneath active/center card */}
-                <span
-                  aria-hidden="true"
-                  className={`pointer-events-none absolute inset-x-4 -bottom-5 h-5 rounded-full blur-xl transition-opacity duration-300 ${
-                    isActive
-                      ? "opacity-90 bg-[#34E8B8]/40"
-                      : isCenter
-                      ? "opacity-45 bg-[#34E8B8]/25"
-                      : "opacity-0"
-                  }`}
-                />
               </div>
             );
           })}
         </div>
       </div>
 
-      {/* MOBILE / TABLET (< lg): Swipeable Stacked Deck with Tap-to-Reveal */}
+      {/* MOBILE / TABLET (< lg): Swipeable Stacked Liquid Glass Deck */}
       <div className="lg:hidden relative w-full">
         <div
           ref={mobileTrackRef}
           onScroll={handleMobileScroll}
-          className="fan-swipe-track flex items-stretch gap-3.5 overflow-x-auto px-6 pb-4 pt-2"
+          className="fan-swipe-track flex items-stretch gap-3.5 overflow-x-auto px-5 pb-3 pt-1"
         >
           {items.map((item, idx) => {
+            const offset = idx - resolvedCenter;
             const isCenter = idx === resolvedCenter;
             const isActive = mobileExpandedIdx === idx;
             const isNear = idx === mobileIdx;
+            const glassClass = isActive
+              ? "lg-glass-card-active"
+              : isCenter
+              ? "lg-glass-card-center"
+              : "lg-glass-card-side";
 
             return (
               <div
@@ -464,34 +371,41 @@ export function FannedCardDeck<T>({
                     onCardClick?.(item, idx);
                   }
                 }}
+                className="shrink-0 w-[83vw] max-w-[330px] rounded-[28px] overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14C8B4]/80 cursor-pointer"
                 style={{
                   scrollSnapAlign: "center",
                   opacity: isNear || isActive ? 1 : 0.72,
-                  transform: isNear || isActive ? "scale(1)" : "scale(0.95)",
-                  transition: reducedMotion ? "none" : "transform 220ms ease, opacity 220ms ease",
+                  transform: isNear || isActive ? "scale(1) translateZ(0)" : "scale(0.95) translateZ(0)",
+                  clipPath: "inset(0 round 28px)",
+                  WebkitClipPath: "inset(0 round 28px)",
+                  isolation: "isolate",
+                  transition: reducedMotion
+                    ? "none"
+                    : "transform 280ms cubic-bezier(0.22,1.2,0.36,1), opacity 220ms ease",
                 }}
-                className="shrink-0 w-[82vw] max-w-[324px] rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#34E8B8]/80 cursor-pointer"
               >
                 {renderCard(item, {
                   index: idx,
+                  offset,
                   isCenter,
                   isActive,
                   isDimmed: false,
                   isMobile: true,
+                  glassClass,
                 })}
               </div>
             );
           })}
         </div>
 
-        {/* Clean Swipe Controls + Indicator Dots */}
+        {/* Glass Pill Swipe Controls */}
         <div className="mt-2 flex items-center justify-center gap-3">
           <button
             type="button"
             onClick={() => scrollMobileTo(mobileIdx - 1)}
             disabled={mobileIdx <= 0}
             aria-label="Previous card"
-            className="w-8 h-8 rounded-lg bg-[#081122] border border-white/[0.12] text-slate-300 disabled:opacity-35 flex items-center justify-center cursor-pointer"
+            className="lg-btn-pill w-8 h-8 flex items-center justify-center disabled:opacity-35 cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -507,8 +421,8 @@ export function FannedCardDeck<T>({
                 onClick={() => scrollMobileTo(idx)}
                 className={`h-1.5 rounded-full transition-all cursor-pointer ${
                   idx === mobileIdx
-                    ? "w-5 bg-[#34E8B8]"
-                    : "w-1.5 bg-white/[0.22]"
+                    ? "w-5 bg-[#14C8B4]"
+                    : "w-1.5 bg-white/25"
                 }`}
               />
             ))}
@@ -519,14 +433,11 @@ export function FannedCardDeck<T>({
             onClick={() => scrollMobileTo(mobileIdx + 1)}
             disabled={mobileIdx >= count - 1}
             aria-label="Next card"
-            className="w-8 h-8 rounded-lg bg-[#081122] border border-white/[0.12] text-slate-300 disabled:opacity-35 flex items-center justify-center cursor-pointer"
+            className="lg-btn-pill w-8 h-8 flex items-center justify-center disabled:opacity-35 cursor-pointer"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
         </div>
-        <p className="mt-1.5 text-center text-[10px] font-mono text-slate-400 uppercase tracking-[0.10em]">
-          Swipe · Tap card to inspect
-        </p>
       </div>
     </div>
   );

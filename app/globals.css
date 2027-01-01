@@ -2005,6 +2005,352 @@ html[data-reduced-motion="true"] .fan-card-item.fan-revealed {
   will-change: auto;
 }
 
+/* ============================================================================
+   APPLE LIQUID GLASS 2027 DESIGN SYSTEM
+   Deep Navy #06121F + Slow Aurora Blobs (#14C8B4, #38BDF8, #7C6CF0)
+   True Transparent Glass + Specular Edge Light + Spring Physics
+   ============================================================================ */
+.lg-page-root {
+  background-color: #06121F;
+  color: #F2FAF8;
+}
+
+@keyframes lgAuroraTeal {
+  0%, 100% { transform: translate3d(-6%, -4%, 0) scale(1); }
+  50% { transform: translate3d(8%, 6%, 0) scale(1.14); }
+}
+
+@keyframes lgAuroraCyan {
+  0%, 100% { transform: translate3d(4%, -2%, 0) scale(1.06); }
+  50% { transform: translate3d(-9%, 8%, 0) scale(0.96); }
+}
+
+@keyframes lgAuroraViolet {
+  0%, 100% { transform: translate3d(0%, 4%, 0) scale(0.98); }
+  50% { transform: translate3d(7%, -7%, 0) scale(1.12); }
+}
+
+.lg-blob-teal {
+  background: radial-gradient(circle, rgba(20, 200, 180, 0.24) 0%, rgba(20, 200, 180, 0.05) 45%, transparent 72%);
+  animation: lgAuroraTeal 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+.lg-blob-cyan {
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.20) 0%, rgba(56, 189, 248, 0.04) 48%, transparent 74%);
+  animation: lgAuroraCyan 26s ease-in-out infinite;
+  will-change: transform;
+}
+
+.lg-blob-violet {
+  background: radial-gradient(circle, rgba(124, 108, 240, 0.19) 0%, rgba(124, 108, 240, 0.04) 48%, transparent 74%);
+  animation: lgAuroraViolet 30s ease-in-out infinite;
+  will-change: transform;
+}
+
+.lg-bg-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Hero-only Clear Transparent Liquid Glass (rgba 0.07, blur 20px, saturate 200%) */
+.lg-hero-glass-card {
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(20px) saturate(200%);
+  -webkit-backdrop-filter: blur(20px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 28px;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.56),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.16),
+    0 24px 56px -18px rgba(4, 10, 24, 0.42);
+}
+
+.lg-hero-glass-center {
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(20px) saturate(200%);
+  -webkit-backdrop-filter: blur(20px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  border-radius: 28px;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.68),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.22),
+    0 28px 64px -18px rgba(4, 10, 24, 0.48);
+}
+
+.lg-hero-glass-active {
+  background: rgba(255, 255, 255, 0.07) !important;
+  backdrop-filter: blur(20px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(200%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.48) !important;
+  border-radius: 28px !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.76),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.26),
+    0 32px 72px -18px rgba(4, 10, 24, 0.56) !important;
+}
+
+/* Luminous Clear Glass Gate Orbs (G1-G6) */
+.lg-gate-orb-luminous {
+  background: radial-gradient(
+    circle at 30% 24%,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.18) 38%,
+    rgba(56, 189, 248, 0.14) 72%,
+    rgba(20, 200, 180, 0.20) 100%
+  );
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.46);
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.65),
+    inset 0 -6px 12px rgba(20, 200, 180, 0.22),
+    0 0 26px rgba(56, 189, 248, 0.30),
+    0 10px 24px -8px rgba(4, 10, 24, 0.48);
+  animation: lgOrbFloat var(--orb-dur, 7s) ease-in-out var(--orb-delay, 0s) infinite;
+  will-change: transform;
+}
+
+@media (max-width: 1023px), (hover: none), (prefers-reduced-motion: reduce) {
+  .lg-gate-orb-luminous {
+    animation: none !important;
+    will-change: auto;
+  }
+}
+
+/* Core Transparent Liquid Glass Card Material (28px radius, blur 24px, saturate 180%)
+   Smoked dark tint prevents sibling text bleed-through while keeping living aurora visible */
+.lg-glass-card {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.11) 0%, rgba(10, 24, 38, 0.64) 100%);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 28px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 24px 56px -18px rgba(2, 8, 18, 0.68);
+}
+
+.lg-glass-card-center {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.14) 0%, rgba(11, 27, 42, 0.74) 100%);
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.30);
+  border-radius: 28px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.44),
+    inset 0 -1px 0 rgba(20, 200, 180, 0.24),
+    0 32px 68px -18px rgba(2, 8, 18, 0.76);
+}
+
+.lg-glass-card-side {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.085) 0%, rgba(9, 21, 34, 0.60) 100%);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  border-radius: 28px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 20px 48px -16px rgba(2, 8, 18, 0.62);
+}
+
+/* Aurora-facing directional edge highlights */
+.lg-edge-left {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    inset 1px 0 0 rgba(20, 200, 180, 0.42),
+    0 22px 50px -16px rgba(2, 8, 18, 0.64);
+}
+
+.lg-edge-right {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    inset -1px 0 0 rgba(124, 108, 240, 0.40),
+    0 22px 50px -16px rgba(2, 8, 18, 0.64);
+}
+
+.lg-glass-card-active {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.17) 0%, rgba(12, 30, 46, 0.82) 100%) !important;
+  backdrop-filter: blur(24px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.40) !important;
+  border-radius: 28px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.50),
+    inset 0 -1px 0 rgba(20, 200, 180, 0.30),
+    0 36px 80px -16px rgba(2, 8, 18, 0.82),
+    0 0 36px -14px rgba(20, 200, 180, 0.28) !important;
+}
+
+/* Floating Liquid Glass Pill Buttons (Spring press 0.97) */
+.lg-btn-pill {
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 10px 26px -10px rgba(2, 8, 18, 0.55);
+  color: #F2FAF8;
+  transition: transform 240ms cubic-bezier(0.22, 1.2, 0.36, 1), background-color 200ms ease, border-color 200ms ease;
+}
+
+.lg-btn-pill:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.38);
+}
+
+.lg-btn-pill:active {
+  transform: scale(0.97);
+}
+
+.lg-btn-teal {
+  border-radius: 9999px;
+  background: rgba(20, 200, 180, 0.26);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(20, 200, 180, 0.62);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 12px 30px -10px rgba(20, 200, 180, 0.36);
+  color: #F2FAF8;
+  transition: transform 240ms cubic-bezier(0.22, 1.2, 0.36, 1), background-color 200ms ease, border-color 200ms ease;
+}
+
+.lg-btn-teal:hover {
+  background: rgba(20, 200, 180, 0.36);
+  border-color: rgba(124, 243, 228, 0.85);
+}
+
+.lg-btn-teal:active {
+  transform: scale(0.97);
+}
+
+/* Liquid Glass Floating Pill Nav */
+.lg-glass-nav {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 9999px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    0 16px 40px -14px rgba(2, 8, 18, 0.65);
+}
+
+.lg-glass-nav-scrolled {
+  background: rgba(6, 18, 31, 0.78);
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 18px 46px -14px rgba(2, 8, 18, 0.82);
+}
+
+/* Apple Spring Fan Physics */
+.lg-fan-stage {
+  --fan-mx: 0;
+  --fan-my: 0;
+  --fan-rx: 0deg;
+  --fan-ry: 0deg;
+  --spec-x: 50%;
+  --spec-y: 35%;
+  perspective: 1400px;
+  perspective-origin: 50% 44%;
+}
+
+.lg-fan-gimbal {
+  transform-style: preserve-3d;
+  transform: rotateX(var(--fan-rx)) rotateY(var(--fan-ry));
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.lg-fan-card {
+  transform-style: preserve-3d;
+  transition:
+    transform 700ms cubic-bezier(0.22, 1.2, 0.36, 1),
+    opacity 360ms ease,
+    filter 320ms ease;
+  will-change: transform, opacity;
+}
+
+.lg-fan-card.lg-fan-open {
+  transition:
+    transform 420ms cubic-bezier(0.22, 1.2, 0.36, 1),
+    opacity 280ms ease,
+    filter 260ms ease;
+}
+
+/* Moving specular glass sheen following cursor across cards */
+.lg-card-specular {
+  background: radial-gradient(
+    260px circle at var(--spec-x, 50%) var(--spec-y, 20%),
+    rgba(255, 255, 255, 0.18) 0%,
+    rgba(255, 255, 255, 0.04) 40%,
+    transparent 70%
+  );
+}
+
+/* Subtle floating glass gate orbs (Hero trinkets G1-G6) */
+@keyframes lgOrbFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -14px, 0); }
+}
+
+.lg-gate-orb {
+  background: rgba(255, 255, 255, 0.075);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 12px 26px -10px rgba(2, 8, 18, 0.55);
+  animation: lgOrbFloat var(--orb-dur, 7s) ease-in-out var(--orb-delay, 0s) infinite;
+  will-change: transform;
+}
+
+@media (max-width: 1023px), (hover: none), (prefers-reduced-motion: reduce) {
+  .lg-blob-teal,
+  .lg-blob-cyan,
+  .lg-blob-violet,
+  .lg-gate-orb {
+    animation: none !important;
+    will-change: auto;
+  }
+
+  .lg-fan-gimbal {
+    transform: none !important;
+    transition: none !important;
+    will-change: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-fan-card,
+  .lg-fan-card.lg-fan-open,
+  .lg-btn-pill,
+  .lg-btn-teal {
+    transition: none !important;
+    will-change: auto;
+  }
+}
+
+html[data-reduced-motion="true"] .lg-blob-teal,
+html[data-reduced-motion="true"] .lg-blob-cyan,
+html[data-reduced-motion="true"] .lg-blob-violet,
+html[data-reduced-motion="true"] .lg-gate-orb,
+html[data-reduced-motion="true"] .lg-fan-gimbal,
+html[data-reduced-motion="true"] .lg-fan-card,
+html[data-reduced-motion="true"] .lg-fan-card.lg-fan-open {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+  will-change: auto;
+}
+
 /* Keep Hero Media Stage foreground inks crisp white over bg-black/25 scrim in both themes */
 [data-hero-media-stage="true"] .media-ink-white,
 html.light [data-hero-media-stage="true"] .media-ink-white {
